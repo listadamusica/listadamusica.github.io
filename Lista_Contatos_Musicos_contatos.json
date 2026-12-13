@@ -1198,5 +1198,18 @@
     "abcDisponibilidade": "nao",
     "instagram": "paulaeotaviooficiall",
     "whatsapp": ""
+  },
+  {
+    "nome": "Gabriell Ferrari",
+    "categoria": "artista",
+    "foto": "gabriell-ferrari.jpg",
+    "cidades": ["Piumhi/MG"],
+    "instrumentos": [],
+    "selos": ["ABC"],
+    "abcDisponibilidade": "nao",
+    "instagram": "gabriellferrarioficial",
+    "whatsapp": "37998398939",
+    "tipoWhatsapp": "Comercial",
+    "contatoWhatsapp": "Kássio Ferreira"
   }
 ]
