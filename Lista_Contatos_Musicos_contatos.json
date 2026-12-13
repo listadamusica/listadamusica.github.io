@@ -1211,5 +1211,17 @@
     "whatsapp": "37998398939",
     "tipoWhatsapp": "Comercial",
     "contatoWhatsapp": "Kássio Ferreira"
+  },
+  {
+    "nome": "Banda Interlúdio",
+    "categoria": "artista",
+    "foto": "banda-interludio.jpg",
+    "cidades": ["Passos/MG"],
+    "instrumentos": [],
+    "selos": ["ABC"],
+    "abcDisponibilidade": "nao",
+    "instagram": "banda_interludio",
+    "whatsapp": "",
+    "observacoes": "🎶 Música que conecta Pop|Rock|MPB · 🍻 Bares, Eventos e Casamentos"
   }
 ]
