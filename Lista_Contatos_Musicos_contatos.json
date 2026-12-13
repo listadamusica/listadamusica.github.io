@@ -1163,5 +1163,16 @@
     "whatsapp": "37999355474",
     "tipoWhatsapp": "Pessoal",
     "bio": "MÚSICA, ALEGRIA E INTERAÇÃO !🎶\n📱37 9 9935-5474 @leticialisi\nCasamentos | Formaturas | 15 anos | Aniversários | Eventos corporativos\nFALE CONOSCO👇🏾"
+  },
+  {
+    "nome": "Henrique & Maicon",
+    "categoria": "artista",
+    "foto": "henrique-e-maicon.jpg",
+    "cidades": ["Passos/MG"],
+    "instrumentos": [],
+    "selos": ["ABC"],
+    "abcDisponibilidade": "nao",
+    "instagram": "henriqueemaiconoficial",
+    "whatsapp": ""
   }
 ]
