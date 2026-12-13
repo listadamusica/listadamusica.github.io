@@ -1174,5 +1174,17 @@
     "abcDisponibilidade": "nao",
     "instagram": "henriqueemaiconoficial",
     "whatsapp": ""
+  },
+  {
+    "nome": "Adriano Ribeiro",
+    "categoria": "artista",
+    "foto": "adriano-ribeiro.jpg",
+    "cidades": ["Passos/MG"],
+    "instrumentos": [],
+    "selos": ["ABC"],
+    "abcDisponibilidade": "nao",
+    "instagram": "adrianoribeirooficiall",
+    "whatsapp": "35991302203",
+    "tipoWhatsapp": "Pessoal"
   }
 ]
