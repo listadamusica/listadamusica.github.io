@@ -1223,5 +1223,28 @@
     "instagram": "banda_interludio",
     "whatsapp": "",
     "observacoes": "🎶 Música que conecta Pop|Rock|MPB · 🍻 Bares, Eventos e Casamentos"
+  },
+  {
+    "nome": "Wilgner",
+    "categoria": "musico",
+    "foto": "wilgner.jpg",
+    "cidades": ["Passos/MG"],
+    "instrumentos": ["Guitarra", "Violão", "VS Player", "Produtor musical"],
+    "instagram": "wilgnerpatrick",
+    "email": "wilgnerpatrick329@gmail.com",
+    "whatsapp": "35997000633",
+    "tipoWhatsapp": "Pessoal"
+  },
+  {
+    "nome": "Alysson (Prego Batera)",
+    "categoria": "musico",
+    "foto": "alysson-prego-batera.jpg",
+    "cidades": ["Paraguaçu/MG"],
+    "instrumentos": ["Bateria", "Cajon"],
+    "instagram": "pregocastilho",
+    "youtube": "https://youtube.com/@pregobatera?si=MukCPTNf1Y9amx6X",
+    "email": "alysson_cs@yahoo.com.br",
+    "whatsapp": "35988155294",
+    "tipoWhatsapp": "Pessoal"
   }
 ]
