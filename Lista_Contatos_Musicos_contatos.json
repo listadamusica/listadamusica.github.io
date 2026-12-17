@@ -1257,5 +1257,17 @@
     "email": "luisfilipegarciao@gmail.com",
     "whatsapp": "35988577771",
     "tipoWhatsapp": "Pessoal"
+  },
+  {
+    "nome": "Lais Braz",
+    "categoria": "artista",
+    "foto": "lais-braz.jpg",
+    "cidades": ["Passos/MG"],
+    "instrumentos": [],
+    "selos": ["ABC"],
+    "abcDisponibilidade": "nao",
+    "instagram": "laisbrazoficial",
+    "whatsapp": "35988070462",
+    "tipoWhatsapp": "Pessoal"
   }
 ]
