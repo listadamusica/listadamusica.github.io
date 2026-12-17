@@ -60,13 +60,14 @@
   .titulo-lista{margin:4px 0 12px; font-size:1.2rem}
   .grupo-area{grid-column:1 / -1; margin:10px 0 0; padding:0 3px; color:var(--muted)}
   .grupo-area h3{margin:0; font-size:.92rem; font-weight:750}
-  .meta{display:flex; justify-content:space-between; align-items:center; gap:6px; margin-top:7px; font-size:.8rem; color:var(--muted)}
+  .meta{display:flex; justify-content:space-between; align-items:center; gap:5px; flex-wrap:nowrap; margin-top:7px; font-size:.76rem; color:var(--muted)}
   .shuffle{
     background:none; border:1px solid var(--line); color:var(--muted); border-radius:999px;
-    padding:4px 9px; font-size:.78rem; cursor:pointer;
+    padding:4px 7px; font-size:.73rem; letter-spacing:-.01em; cursor:pointer;
   }
   .shuffle:active{background:var(--accent-soft)}
-  .botoes{display:flex; gap:5px; flex-wrap:wrap; justify-content:flex-end}
+  .botoes{display:flex; align-items:center; gap:4px; flex:0 0 auto; flex-wrap:nowrap; justify-content:flex-end; max-width:78%; overflow-x:auto; scrollbar-width:none}
+  .botoes::-webkit-scrollbar{display:none}
   .status{margin:0 0 8px; font-size:.8rem; color:var(--muted)}
   .status:empty{display:none}
   ul{list-style:none; margin:0; padding:0; display:grid; gap:10px}
@@ -125,10 +126,13 @@
   }
 
   /* botões de atuação e filtros de instrumentos/funções profissionais */
-  /* o contador pode ter o nome dos instrumentos marcados: usa até 2 linhas e os botões ao lado não quebram */
-  #contador{flex:1 1 auto; min-width:0; overflow-wrap:anywhere; padding-right:8px; line-height:1.25;
-    display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden}
-  .botoes{flex:0 1 auto; flex-wrap:wrap; justify-content:flex-end}
+  /* v39.1: contador e botões ficam alinhados na mesma linha no celular */
+  #contador{flex:1 1 auto; min-width:0; padding-right:2px; line-height:1.2; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  @media (max-width:390px){
+    .meta{gap:4px; font-size:.72rem}
+    .botoes{gap:3px}
+    .shuffle{padding:3px 6px; font-size:.7rem}
+  }
   .shuffle{white-space:nowrap}
   .shuffle.ativo{background:var(--accent-soft); border-color:var(--accent); color:var(--accent); font-weight:700}
   .filtros{position:relative; margin-top:8px}
@@ -391,9 +395,10 @@
     .busca-linha{order:1; flex:none}
     .search{padding:12px 13px; text-overflow:ellipsis}   /* na coluna os filtros de atuação encolhem e rolam */
     .abas{margin:0 0 8px}
-    .meta{order:2; flex:none; flex-direction:column; align-items:stretch; gap:8px; margin-top:10px}
-    #contador{-webkit-line-clamp:3; padding-right:0}
-    .botoes{flex-wrap:wrap; justify-content:flex-start}
+    .meta{order:2; flex:none; flex-direction:column; align-items:stretch; gap:8px; margin-top:10px; font-size:.82rem}
+    #contador{white-space:normal; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:3; overflow-wrap:anywhere; padding-right:0}
+    .botoes{flex:0 1 auto; max-width:none; flex-wrap:wrap; justify-content:flex-start; overflow:visible; gap:6px}
+    .shuffle{padding:5px 11px; font-size:.8rem; letter-spacing:0}
     .filtros{
       order:4; margin:10px -6px 0; padding:6px; min-height:0; overflow-y:auto; overscroll-behavior:contain;
       scrollbar-width:thin; scrollbar-color:var(--line) transparent;
@@ -1163,7 +1168,7 @@
     <div id="status" class="status"></div>
     A ordem começa aleatória a cada abertura. Você pode ordenar por localização (ela fica só no seu aparelho) ou em ordem alfabética (A–Z).
     <div class="creditos">Criado por <strong>Saulo Henrique Fernandes</strong> · <a href="https://www.instagram.com/saulohenriquef" target="_blank" rel="noopener">@saulohenriquef</a></div>
-    Lista de Contatos de Músicos · v39.0
+    Lista de Contatos de Músicos · v39.1
   </footer>
 </div>
 
@@ -2673,7 +2678,7 @@ function criarIcone(id){
    Para não contar os próprios toques (o dono, testando): abra a lista uma vez com ?naoContar=1 no fim do endereço,
    em cada aparelho (?contar=1 volta a contar). */
 const FIREBASE = {projectId: "contatomusicos", apiKey: "AIzaSyCTDRjRPv_yIgXg2-yLyYnv31U3njzOPac"};   // vazio = não registra nada
-const VERSAO_LISTA = "v39.0";
+const VERSAO_LISTA = "v39.1";
 let naoContarCliques = false;
 try{
   const q = new URLSearchParams(location.search);
@@ -5632,7 +5637,7 @@ iniciar();
 <!--
 ================================================================
  LISTA DE CONTATOS DE MÚSICOS — CHANGELOG
- Arquivo: Lista_Contatos_Musicos_v39.0.html
+ Arquivo: Lista_Contatos_Musicos_v39.1.html
  Dados:   o HTML lê os mesmos arquivos do GitHub,
           Lista_Contatos_Musicos_contatos.json (com campos opcionais de referência,
           categoria, selos, disponibilidade, oculto, perfil e contatos) e
@@ -6717,6 +6722,11 @@ v39.0 — 2026-12-17
     ("📍 Perto de mim") e Ordem Alfabética ("🔤 A–Z") em vez de "Só
     aleatório" (guardando a posição já obtida para alternar sem pedir GPS
     novamente; se GPS não estiver liberado, alterna entre A–Z e aleatória).
+
+v39.1 — 2026-12-17
+  - Botões de localização/A–Z, Cidade/Raio e S Order alinhados sempre na
+    mesma linha do contador de contatos no celular (sem quebrar para uma
+    segunda linha, mantendo espaçamento confortável no computador).
   - Pendências:
       * A questão de contatos ocultos (que permanecem no contatos.json
         público com "oculto": true) e cadastros excluídos (cujo documento
