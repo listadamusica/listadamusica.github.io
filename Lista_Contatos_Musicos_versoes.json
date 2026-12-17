@@ -1,7 +1,7 @@
 {
   "formato": "versoes-plataforma",
   "versao": 1,
-  "atualizadoEm": "2026-12-17T14:39:24-03:00",
+  "atualizadoEm": "2026-12-17T14:39:39-03:00",
   "atualizadoPor": "Painel_Contatos_v46.0",
   "painel": {
     "base": "Painel_Contatos",
@@ -56,9 +56,9 @@
     "Acordeonistas_index": {
       "caminho": "acordeonistas/index.html",
       "nome": "Acordeonistas",
-      "versao": "v1.0",
-      "arquivo": "Acordeonistas_index_v1.0.html",
-      "atualizadoEm": "2026-12-01"
+      "versao": "v1.1",
+      "arquivo": "Acordeonistas_index_v1.1.html",
+      "atualizadoEm": "2026-12-17"
     }
   },
   "extras": {
