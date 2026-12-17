@@ -40,33 +40,35 @@
     font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
     padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0);
   }
-  .wrap{max-width:720px; margin:0 auto; padding:12px 16px 40px}
+  .wrap{max-width:720px; margin:0 auto; padding:8px 14px 36px}
   header{padding:12px 0 16px}
   header.rodape-titulo{max-width:560px; margin:0 auto 18px; padding:0; text-align:center}
   header.rodape-titulo h1{color:var(--text); font-size:1.38rem}
   h1{margin:0 0 4px; font-size:1.55rem; letter-spacing:-.01em}
   .sub{margin:0; color:var(--muted); font-size:.95rem}
-  .tools{position:sticky; top:0; z-index:5; background:var(--bg); padding:6px 0 12px}
+  .tools{position:sticky; top:0; z-index:5; background:var(--bg); padding:5px 0 8px}
+  .busca-linha{display:flex; align-items:stretch; gap:6px}
   .search{
-    width:100%; padding:13px 14px; font-size:1rem; color:var(--text);
+    flex:1 1 auto; min-width:0; width:100%; min-height:42px; padding:10px 13px; font-size:1rem; color:var(--text);
     background:var(--card); border:1px solid var(--line); border-radius:12px; outline:none;
   }
   .search:focus{border-color:var(--accent)}
-  .abas,.subabas{display:flex; gap:7px; flex-wrap:wrap; margin:10px 0}
-  .aba{border:1px solid var(--line); border-radius:999px; padding:7px 12px; background:var(--card); color:var(--muted); font:inherit; font-size:.84rem; cursor:pointer}
+  .abas,.subabas{display:flex; gap:6px; flex-wrap:wrap; margin:7px 0 0}
+  .aba{border:1px solid var(--line); border-radius:999px; padding:6px 10px; background:var(--card); color:var(--muted); font:inherit; font-size:.82rem; cursor:pointer}
   .aba[aria-pressed="true"]{background:var(--accent-soft); border-color:var(--accent); color:var(--accent); font-weight:700}
   .resultados{min-width:0}
   .titulo-lista{margin:4px 0 12px; font-size:1.2rem}
   .grupo-area{grid-column:1 / -1; margin:10px 0 0; padding:0 3px; color:var(--muted)}
   .grupo-area h3{margin:0; font-size:.92rem; font-weight:750}
-  .meta{display:flex; justify-content:space-between; align-items:center; margin-top:8px; font-size:.82rem; color:var(--muted)}
+  .meta{display:flex; justify-content:space-between; align-items:center; gap:6px; margin-top:7px; font-size:.8rem; color:var(--muted)}
   .shuffle{
     background:none; border:1px solid var(--line); color:var(--muted); border-radius:999px;
-    padding:5px 11px; font-size:.8rem; cursor:pointer;
+    padding:4px 9px; font-size:.78rem; cursor:pointer;
   }
   .shuffle:active{background:var(--accent-soft)}
-  .botoes{display:flex; gap:6px; flex-wrap:wrap; justify-content:flex-end}
-  .status{margin-top:7px; font-size:.8rem; color:var(--muted); min-height:1.1em}
+  .botoes{display:flex; gap:5px; flex-wrap:wrap; justify-content:flex-end}
+  .status{margin:0 0 8px; font-size:.8rem; color:var(--muted)}
+  .status:empty{display:none}
   ul{list-style:none; margin:0; padding:0; display:grid; gap:10px}
   li.card{
     background:var(--card); border:1px solid var(--line); border-radius:14px;
@@ -386,11 +388,12 @@
     header{flex:none; padding:2px 0 12px}
     h1{font-size:1.4rem}
     .tools{position:static; background:transparent; padding:0; display:flex; flex-direction:column; flex:1 1 auto; min-height:0}
-    .search{order:1; flex:none; text-overflow:ellipsis}   /* na coluna os filtros de atuação encolhem e rolam */
+    .busca-linha{order:1; flex:none}
+    .search{padding:12px 13px; text-overflow:ellipsis}   /* na coluna os filtros de atuação encolhem e rolam */
+    .abas{margin:0 0 8px}
     .meta{order:2; flex:none; flex-direction:column; align-items:stretch; gap:8px; margin-top:10px}
     #contador{-webkit-line-clamp:3; padding-right:0}
     .botoes{flex-wrap:wrap; justify-content:flex-start}
-    .status{order:3; flex:none; margin-top:6px}
     .filtros{
       order:4; margin:10px -6px 0; padding:6px; min-height:0; overflow-y:auto; overscroll-behavior:contain;
       scrollbar-width:thin; scrollbar-color:var(--line) transparent;
@@ -462,15 +465,25 @@
   button.tag{border:0; margin:0; font-family:inherit; line-height:inherit; cursor:pointer; -webkit-tap-highlight-color:transparent}
   .tag-abrev{text-decoration:underline dotted; text-decoration-thickness:1px; text-underline-offset:3px}
   .tag-abrev:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
-  .abrir-filtros{display:flex; align-items:center; gap:8px; width:100%; margin-top:8px; min-height:42px; padding:0 14px;
-    border-radius:12px; border:1px solid var(--line); background:var(--card); color:var(--text);
-    font:inherit; font-size:.92rem; font-weight:650; cursor:pointer; text-align:left; -webkit-tap-highlight-color:transparent}
+  .abrir-filtros{
+    position:relative; display:inline-flex; align-items:center; justify-content:center; flex:none;
+    width:44px; min-height:42px; padding:0; border-radius:12px; border:1px solid var(--line);
+    background:var(--card); color:var(--text); font:inherit; cursor:pointer;
+    -webkit-tap-highlight-color:transparent; transition:background-color .15s, border-color .15s, color .15s;
+  }
   .abrir-filtros[hidden]{display:none}
-  #abrirFiltrosTexto{flex:1 1 auto; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
-  .abrir-filtros::after{content:""; flex:none; width:8px; height:8px; margin-right:2px; border-right:2px solid currentColor; border-bottom:2px solid currentColor; transform:translateY(-2px) rotate(45deg); transition:transform .2s}
-  .abrir-filtros[aria-expanded="true"]::after{transform:translateY(2px) rotate(-135deg)}
+  .abrir-filtros .ico-filtro{width:20px; height:20px; display:block}
   .abrir-filtros.com-filtro{border-color:var(--accent); background:var(--accent-soft); color:var(--accent)}
+  .abrir-filtros[aria-expanded="true"]{border-color:var(--accent); background:var(--accent); color:#fff}
+  .abrir-filtros[aria-expanded="true"] .ico-filtro circle{fill:var(--accent)}
   .abrir-filtros:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
+  .abrir-filtros-badge{
+    position:absolute; top:-5px; right:-5px; min-width:18px; height:18px; padding:0 4px;
+    border-radius:999px; background:var(--accent); color:#fff; font-size:.68rem; font-weight:750;
+    line-height:18px; text-align:center; box-shadow:0 0 0 2px var(--bg);
+  }
+  .abrir-filtros[aria-expanded="true"] .abrir-filtros-badge{background:var(--text); color:var(--card)}
+  .abrir-filtros-badge[hidden]{display:none}
   .filtros-topo{display:none; align-items:center; justify-content:space-between; gap:8px; margin:0 0 8px}
   .filtros-topo span{font-size:.76rem; font-weight:700; letter-spacing:.07em; text-transform:uppercase; color:var(--muted)}
   .filtros-topo button{border:0; border-radius:999px; padding:8px 16px; background:var(--accent); color:#fff; font:inherit; font-size:.88rem; font-weight:700; cursor:pointer}
@@ -1033,18 +1046,28 @@
   <p id="avisoVista" class="aviso-vista" hidden></p>
 
   <div class="tools">
-    <input id="busca" class="search" type="search" placeholder="Buscar por nome, cidade ou instrumento…" autocomplete="off" aria-label="Buscar na lista: nome, cidade, instrumento ou função">
+    <div class="busca-linha">
+      <input id="busca" class="search" type="search" placeholder="Buscar por nome, cidade ou instrumento…" autocomplete="off" aria-label="Buscar na lista: nome, cidade, instrumento ou função">
+      <button id="abrirFiltros" class="abrir-filtros" type="button" aria-expanded="false" aria-controls="filtros" aria-label="Escolher instrumento ou função" title="Escolher instrumento ou função" hidden>
+        <svg class="ico-filtro" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M4 6h16M4 12h16M4 18h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          <circle cx="9" cy="6" r="2.2" fill="var(--card)" stroke="currentColor" stroke-width="1.9"/>
+          <circle cx="15" cy="12" r="2.2" fill="var(--card)" stroke="currentColor" stroke-width="1.9"/>
+          <circle cx="10" cy="18" r="2.2" fill="var(--card)" stroke="currentColor" stroke-width="1.9"/>
+        </svg>
+        <span id="abrirFiltrosBadge" class="abrir-filtros-badge" hidden></span>
+      </button>
+    </div>
     <div id="sugestoes" class="sugestoes" role="group" aria-label="Sugestões de instrumentos e funções" hidden></div>
     <nav class="abas" aria-label="Categorias da lista">
       <button id="abaMusicos" class="aba" type="button" aria-pressed="true">Instrumentos e Funções</button>
-      <button id="abaArtistas" class="aba" type="button" aria-pressed="false">Artistas / Bandas / Cantores</button>
+      <button id="abaArtistas" class="aba" type="button" aria-pressed="false">Artistas</button>
       <button id="abaEmpresas" class="aba" type="button" aria-pressed="false">Empresas</button>
     </nav>
     <div id="atuacoes" class="filtros" hidden>
       <div class="filtros-titulo">Atuações</div>
       <div id="areas-rail" class="filtros-rail" role="group" aria-label="Selecionar atuações"></div>
     </div>
-    <button id="abrirFiltros" class="abrir-filtros" type="button" aria-expanded="false" aria-controls="filtros" hidden><span aria-hidden="true">🎛️</span><span id="abrirFiltrosTexto">Escolher instrumento ou função</span></button>
     <div id="filtros" class="filtros" hidden>
       <div class="filtros-topo"><span>Instrumentos e funções</span><button id="fecharFiltros" type="button">Pronto</button></div>
       <div id="filtrosTitulo" class="filtros-titulo" aria-hidden="true">Instrumentos</div>
@@ -1084,7 +1107,6 @@
         <button id="limparLocal" class="shuffle" type="button" hidden>Limpar local</button>
       </div>
     </div>
-    <div id="status" class="status"></div>
   </div>
   </div>
 
@@ -1138,9 +1160,10 @@
       <span class="editar">Já tem cadastro? <a id="linkEditar" href="cadastro.html#editar" rel="noopener">Editar meu cadastro</a></span>
     </div>
     <div class="sair-lista">Não quer ter seu nome nesta lista? <a id="linkSair" href="excluir-cadastro.html" rel="noopener">Ocultar ou excluir meu cadastro</a></div>
-    A ordem muda toda vez que a página é aberta. Se você liberar a localização, os mais próximos aparecem primeiro; ela fica só no seu aparelho.
+    <div id="status" class="status"></div>
+    A ordem começa aleatória a cada abertura. Você pode ordenar por localização (ela fica só no seu aparelho) ou em ordem alfabética (A–Z).
     <div class="creditos">Criado por <strong>Saulo Henrique Fernandes</strong> · <a href="https://www.instagram.com/saulohenriquef" target="_blank" rel="noopener">@saulohenriquef</a></div>
-    Lista de Contatos de Músicos · v38.2
+    Lista de Contatos de Músicos · v39.0
   </footer>
 </div>
 
@@ -1724,7 +1747,10 @@ function embaralhar(arr){
 }
 
 const FAIXA_KM = 0;   // 0 = só empata quem está na mesma cidade; ex.: 25 = quem difere menos de 25 km fica embaralhado
-let pos = null;       // posição da pessoa; fica só na memória do aparelho
+let pos = null;       // posição ativa da pessoa; fica só na memória do aparelho
+let posSalva = null;  // v39.0: guarda a posição já obtida para alternar entre Localização e A–Z sem pedir GPS de novo
+let geoIndisponivel = false; // v39.0: se GPS foi negado/indisponível, o botão alterna para A–Z sem travar
+let ordemAlfabetica = false; // v39.0: true = lista em ordem alfabética (A–Z)
 let filtroRegiao = "", filtroCidade = "", filtroRaio = "";   // v27: filtro por UF/país, cidade, referência e raio
 
 function pontoRef(){
@@ -1749,9 +1775,11 @@ function distanciaDe(c){
   return Math.min(...c.coords.map(p => distKm([ref.lat, ref.lon], p)));
 }
 
-// 1º sorteia tudo; 2º, se houver localização (GPS ou cidade de referência), ordena por distância (a ordenação é estável,
-// então os empates mantêm a ordem aleatória do sorteio)
+// v39.0: ordem alfabética (A–Z) quando ativa; senão sorteia e, se houver localização (GPS ou cidade de referência), ordena por distância
 function ordenar(){
+  if(ordemAlfabetica){
+    return CONTATOS.slice().sort((a, b) => String(a.nome || "").localeCompare(String(b.nome || ""), "pt-BR", {sensitivity: "base"}));
+  }
   const base = embaralhar(CONTATOS);
   if(!pontoRef()) return base;
   const chave = c => {
@@ -1778,9 +1806,28 @@ function textoDist(d, exato){
   return "≈ " + Math.round(d) + " km";
 }
 function status(t){ $("status").textContent = t; }
-function atualizarBotao(){ $("perto").textContent = pos ? "📍 Só aleatório" : "📍 Perto de mim"; }
+function atualizarBotao(){
+  const b = $("perto");
+  if(pos){
+    b.textContent = "🔤 A–Z";
+    b.title = "Trocar de localização para ordem alfabética (A–Z)";
+  }else if(ordemAlfabetica && geoIndisponivel){
+    b.textContent = "🔀 Aleatória";
+    b.title = "Voltar para ordem aleatória";
+  }else if(geoIndisponivel){
+    b.textContent = "🔤 A–Z";
+    b.title = "Ordenar em ordem alfabética (A–Z)";
+  }else{
+    b.textContent = "📍 Perto de mim";
+    b.title = "Ordenar dos mais próximos para os mais longe (clique de novo para ordem alfabética A–Z)";
+  }
+}
 
 function atualizarStatusLocal(){
+  if(ordemAlfabetica){
+    status("🔤 Lista em ordem alfabética (A–Z).");
+    return;
+  }
   const ref = pontoRef();
   const raioKm = Number(filtroRaio) || 0;
   if(ref && ref.origem === "cidade"){
@@ -1794,20 +1841,30 @@ function atualizarStatusLocal(){
 
 function pedirLocalizacao(){
   if(!("geolocation" in navigator)){
-    status("Seu navegador não oferece localização. Lista em ordem aleatória.");
+    geoIndisponivel = true;
+    ordemAlfabetica = true;
+    ordem = ordenar();
+    atualizarBotao(); atualizarPainelLocal(); render();
+    status("Seu navegador não oferece localização. Lista em ordem alfabética (A–Z).");
     return;
   }
   status("Pedindo sua localização…");
   navigator.geolocation.getCurrentPosition(p => {
     pos = {lat:p.coords.latitude, lon:p.coords.longitude};
+    posSalva = pos;
+    geoIndisponivel = false;
+    ordemAlfabetica = false;
     ordem = ordenar();
     atualizarBotao(); atualizarPainelLocal(); render();
     atualizarStatusLocal();
   }, err => {
-    atualizarBotao();
+    geoIndisponivel = true;
+    ordemAlfabetica = true;
+    ordem = ordenar();
+    atualizarBotao(); atualizarPainelLocal(); render();
     status(err && err.code === 1
-      ? "Localização não liberada. Lista em ordem aleatória. Para usar, libere nas configurações do navegador."
-      : "Não consegui pegar sua localização. Lista em ordem aleatória.");
+      ? "Localização não liberada. Lista em ordem alfabética (A–Z). Para usar localização, libere nas configurações do navegador."
+      : "Não consegui pegar sua localização. Lista em ordem alfabética (A–Z).");
   }, {enableHighAccuracy:false, timeout:10000, maximumAge:600000});
 }
 
@@ -2616,7 +2673,7 @@ function criarIcone(id){
    Para não contar os próprios toques (o dono, testando): abra a lista uma vez com ?naoContar=1 no fim do endereço,
    em cada aparelho (?contar=1 volta a contar). */
 const FIREBASE = {projectId: "contatomusicos", apiKey: "AIzaSyCTDRjRPv_yIgXg2-yLyYnv31U3njzOPac"};   // vazio = não registra nada
-const VERSAO_LISTA = "v38.2";
+const VERSAO_LISTA = "v39.0";
 let naoContarCliques = false;
 try{
   const q = new URLSearchParams(location.search);
@@ -3830,18 +3887,25 @@ function limparTudo(){
 /* ---------- celular e tablet: os botões de instrumento abrem num balão, todos à vista (como no computador) ---------- */
 function abrirSeletor(){
   const btn = $("abrirFiltros"), f = $("filtros");
-  if(!TELA_GRANDE.matches) f.style.top = (btn.offsetTop + btn.offsetHeight + 6) + "px";   // o balão abre logo embaixo do botão
+  const linha = btn.closest(".busca-linha") || btn;
+  if(!TELA_GRANDE.matches) f.style.top = (linha.offsetTop + linha.offsetHeight + 6) + "px";   // o balão abre logo embaixo da barra de busca
   f.classList.add("aberto");
   btn.setAttribute("aria-expanded", "true");
 }
 function fecharSeletor(){ const f = $("filtros"); f.classList.remove("aberto"); f.style.top = ""; $("abrirFiltros").setAttribute("aria-expanded", "false"); }
 function sincronizarSeletor(){
-  const btn = $("abrirFiltros");
+  const btn = $("abrirFiltros"), badge = $("abrirFiltrosBadge");
   btn.hidden = $("filtros").hidden;
   if(btn.hidden) fecharSeletor();
   const nomes = [...filtroInstr].map(k => nomesInstr.get(k) || k);
   const padrao = categoriaAtiva === "artista" ? "Escolher tipo de projeto" : categoriaAtiva === "empresa" ? "Escolher categoria" : "Escolher instrumento ou função";
-  $("abrirFiltrosTexto").textContent = nomes.length ? nomes.join(", ") : padrao;
+  const rotulo = nomes.length ? ("Filtros ativos: " + nomes.join(", ")) : padrao;
+  btn.setAttribute("aria-label", rotulo);
+  btn.title = rotulo;
+  if(badge){
+    badge.textContent = nomes.length > 0 ? String(nomes.length) : "";
+    badge.hidden = nomes.length === 0;
+  }
   btn.classList.toggle("com-filtro", nomes.length > 0);
   atualizarSugestoes();
 }
@@ -4828,7 +4892,7 @@ function bateBusca(c, busca){
   if(busca.palavras.length <= 1) return false;
   return busca.palavras.every(w => texto.includes(w.q) || !!(w.instr && instrC.some(i => w.instr.has(chaveInstr(i)))));
 }
-const NOMES_ABAS = {musico: "Instrumentos e Funções", artista: "Artistas / Bandas / Cantores", empresa: "Empresas"};
+const NOMES_ABAS = {musico: "Instrumentos e Funções", artista: "Artistas", empresa: "Empresas"};
 
 function secoesSmartOrder(contatosVisiveis, areasSelecionadas){
   const grupos = new Map();   // chave -> {nome, emoji, matiz, fallback, contatos: [], vistos: Set}
@@ -4965,7 +5029,7 @@ function render(){
     : areasSelecionadas.length === 1 ? rotuloArea(areasSelecionadas[0]) : "Atuações";
   const nomeLista = categoriaAtiva === "musico"
     ? "Instrumentos e Funções · " + tituloAreas
-    : categoriaAtiva === "artista" ? "Artistas / Bandas / Cantores" : "Empresas";
+    : categoriaAtiva === "artista" ? "Artistas" : "Empresas";
   const modoEspecial = soFavoritos || !!equipeCompartilhada;
   $("tituloLista").textContent = contatoCompartilhado ? "Contato compartilhado"
     : equipeCompartilhada ? ("⭐ " + (equipeCompartilhada.titulo || "Equipe compartilhada"))
@@ -5082,6 +5146,7 @@ function render(){
   if(Number(filtroRaio) > 0 && pontoRef()) extras.push("≤ " + filtroRaio + " km");
   const qtdSecoesSmart = smartOrder ? secoesSmartAtual.filter(s => !s.fallback).length : 0;
   if(smartOrder) extras.push(qtdSecoesSmart ? ("S Order · " + qtdSecoesSmart + (qtdSecoesSmart === 1 ? " seção" : " seções")) : "S Order");
+  else if(ordemAlfabetica) extras.push("A–Z");
   const sufixo = [...marcados, ...extras];
   $("contador").textContent = unicosVisiveisAtual + (unicosVisiveisAtual === 1 ? " contato" : " contatos") + (sufixo.length ? " · " + sufixo.join(", ") : "");
 }
@@ -5142,16 +5207,37 @@ function atualizarBotaoSmartOrder(){
 $("smartOrder").addEventListener("click", () => {
   smartOrder = !smartOrder;
   atualizarBotaoSmartOrder();
-  if(!smartOrder) ordem = ordenar();   // v33.0: ao desativar S Order, volta ao normal embaralhado novamente
+  if(!smartOrder){
+    ordemAlfabetica = false;
+    ordem = ordenar();   // v33.0 / v39.0: ao desativar S Order, volta ao normal embaralhado novamente
+    atualizarBotao();
+    atualizarStatusLocal();
+  }
   render();
   if(TELA_GRANDE.matches) voltarAoInicio();
 });
 $("perto").addEventListener("click", () => {
   if(pos){
-    pos = null; ordem = ordenar();
+    // v39.0: sai da localização e vai para ordem alfabética (A–Z), preservando posSalva para voltar rápido
+    posSalva = pos;
+    pos = null;
+    ordemAlfabetica = true;
+    ordem = ordenar();
     atualizarBotao(); atualizarPainelLocal(); render();
-    if(pontoRef()) atualizarStatusLocal();
+    atualizarStatusLocal();
+  }else if(geoIndisponivel){
+    ordemAlfabetica = !ordemAlfabetica;
+    ordem = ordenar();
+    atualizarBotao(); atualizarPainelLocal(); render();
+    if(ordemAlfabetica) atualizarStatusLocal();
+    else if(pontoRef()) atualizarStatusLocal();
     else status("Ordem aleatória.");
+  }else if(posSalva){
+    pos = posSalva;
+    ordemAlfabetica = false;
+    ordem = ordenar();
+    atualizarBotao(); atualizarPainelLocal(); render();
+    atualizarStatusLocal();
   }else{
     pedirLocalizacao();
   }
@@ -5164,6 +5250,8 @@ $("btnLocal").addEventListener("click", () => {
 });
 const aoMudarLocal = (reordenar) => {
   sairContatoCompartilhado();
+  if(reordenar && filtroCidade && filtroRaio) ordemAlfabetica = false;
+  atualizarBotao();
   atualizarPainelLocal();
   if(reordenar) ordem = ordenar();
   atualizarStatusLocal();
@@ -5544,7 +5632,7 @@ iniciar();
 <!--
 ================================================================
  LISTA DE CONTATOS DE MÚSICOS — CHANGELOG
- Arquivo: Lista_Contatos_Musicos_v38.2.html
+ Arquivo: Lista_Contatos_Musicos_v39.0.html
  Dados:   o HTML lê os mesmos arquivos do GitHub,
           Lista_Contatos_Musicos_contatos.json (com campos opcionais de referência,
           categoria, selos, disponibilidade, oculto, perfil e contatos) e
@@ -6614,6 +6702,21 @@ v38.2 — 2026-12-17
   - Adicionada imagem de prévia social (og:image / twitter:image 1200x630
     em https://listadamusica.github.io/icons/og-preview.jpg) para exibir a
     logo da Lista da Música ao compartilhar o link no WhatsApp e Instagram.
+
+v39.0 — 2026-12-17
+  - Layout mobile compacto (redução significativa da altura da área
+    travada .tools no topo do celular):
+      * Avisos/instruções de localização (#status) movidos para o rodapé
+        (<footer>), liberando espaço no topo.
+      * Botão seletor de instrumentos/categorias (#abrirFiltros) integrado
+        ao lado direito da barra de busca (.busca-linha) com ícone SVG de
+        filtros/sliders e badge numérico com a quantidade de filtros ativos.
+      * Aba "Artistas / Bandas / Cantores" encurtada para "Artistas",
+        facilitando caber todas as abas em uma única linha no celular.
+  - Botão de ordenação (#perto) agora alterna entre Localização
+    ("📍 Perto de mim") e Ordem Alfabética ("🔤 A–Z") em vez de "Só
+    aleatório" (guardando a posição já obtida para alternar sem pedir GPS
+    novamente; se GPS não estiver liberado, alterna entre A–Z e aleatória).
   - Pendências:
       * A questão de contatos ocultos (que permanecem no contatos.json
         público com "oculto": true) e cadastros excluídos (cujo documento
