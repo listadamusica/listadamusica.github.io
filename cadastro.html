@@ -466,6 +466,7 @@
   .cadastros-do-numero[hidden]{display:none}
   .convite-musico{border-left-color:#a855f7}
   #boxOutroCadastro{margin-top:10px}
+  .logo-titulo{width:1.22em; height:1.22em; vertical-align:-.22em; margin-right:8px; border-radius:22%; display:inline-block}
 </style>
 </head>
 <body>
@@ -507,7 +508,7 @@
 
 <div class="wrap">
   <header>
-    <h1><a class="link-titulo" href="index.html" title="Ver a lista de contatos">🪗 Cadastro para a lista de música</a></h1>
+    <h1><a class="link-titulo" href="index.html" title="Ver a lista de contatos"><img class="logo-titulo" src="icons/icon-192.png" alt="">Cadastro para a lista de música</a></h1>
     <p class="sub">Cadastre músicos, artistas, bandas, cantores e empresas ligadas à música. O cadastro é conferido antes de aparecer na lista.</p>
     <p class="ver-lista"><a href="index.html">📋 Ver a lista de contatos</a></p>
     <p id="avisoDemo" class="demo" hidden>🧪 <strong>Modo demonstração.</strong> Nada do que você preencher é enviado a lugar nenhum: pode testar à vontade.</p>
@@ -1010,7 +1011,7 @@
 
   <footer>
     <div class="creditos">Criado por <strong>Saulo Henrique Fernandes</strong> · <a href="https://www.instagram.com/saulohenriquef" target="_blank" rel="noopener">@saulohenriquef</a></div>
-    Cadastro de Músicos · Lista de Contatos de Músicos · v23.2
+    Cadastro de Músicos · Lista de Contatos de Músicos · v23.3
   </footer>
 </div>
 
@@ -1465,7 +1466,7 @@ const reduzMovimento = () => !!(window.matchMedia && matchMedia("(prefers-reduce
 const rolarPara = (el, bloco) => el.scrollIntoView({block: bloco || "center", behavior: reduzMovimento() ? "auto" : "smooth"});
 
 /* ---------- ajustes ---------- */
-const VERSAO = "v23.2";
+const VERSAO = "v23.3";
 const PAGINA = "Cadastro_Musicos_" + VERSAO;
 // Firebase = o banco onde os cadastros chegam (Firestore). Estes dois dados NÃO são segredos: qualquer página que usa o Firebase os mostra.
 // Quem protege o banco são as regras do Firestore (arquivo Firestore_Regras_Cadastros_v14.rules: publique-as ANTES desta página).
@@ -5809,7 +5810,7 @@ funilCadastro.iniciar();
 <!--
 ================================================================
  CADASTRO DE MÚSICOS — LISTA DE CONTATOS DE MÚSICOS — CHANGELOG
- Arquivo: Cadastro_Musicos_v23.2.html
+ Arquivo: Cadastro_Musicos_v23.3.html
  Dados:   cada cadastro vira um documento na pasta "cadastros" do
           Firestore (Firebase) do projeto, com o WhatsApp (só dígitos)
           como nome e status "pendente",
@@ -5822,6 +5823,10 @@ funilCadastro.iniciar();
           nada: fica em modo demonstração, como na v1.
 ================================================================
 
+v23.3 — 2026-12-17
+  - Emoji do acordeon no título substituído pela nova logo da Lista da
+    Música (icons/icon-192.png).
+----------------------------------------------------------------
 v23.2 — 2026-12-17
   - Ícone da aba e tela inicial atualizado para os novos ícones da Lista
     da Música (icons/favicon-32.png e icons/apple-touch-icon.png).

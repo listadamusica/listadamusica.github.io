@@ -133,6 +133,7 @@
   .abrir-link{flex:none; white-space:nowrap; padding-left:12px; padding-right:12px}
   .com-abrir:has(.entrada:placeholder-shown) .abrir-link{display:none}
   #jaExiste .btn{margin:4px 8px 0 0}   /* v4.0: dois botões */
+  .logo-titulo{width:1.22em; height:1.22em; vertical-align:-.22em; margin-right:8px; border-radius:22%; display:inline-block}
 </style>
 </head>
 <body>
@@ -143,7 +144,7 @@
 
   <header class="topo">
     <span class="selo-rapido">⚡ Cadastro rápido · 1 minuto</span>
-    <h1><a class="link-titulo" href="index.html" title="Ver a lista de contatos">Entre na Lista de Contatos de Músicos</a></h1>
+    <h1><a class="link-titulo" href="index.html" title="Ver a lista de contatos"><img class="logo-titulo" src="icons/icon-192.png" alt="">Entre na Lista de Contatos de Músicos</a></h1>
     <p class="sub">Só a sua cidade, o seu WhatsApp e o seu Instagram. O organizador completa o resto com você.</p>
     <p class="ver-lista"><a href="index.html">📋 Ver a lista de contatos</a></p>
   </header>
@@ -233,14 +234,14 @@
     <pre id="demoPayload" hidden></pre>
   </section>
 
-  <footer>Cadastro rápido · Lista de Contatos de Músicos · v7.3</footer>
+  <footer>Cadastro rápido · Lista de Contatos de Músicos · v7.4</footer>
 </main>
 
 <script>
 const $ = id => document.getElementById(id);
 
 /* ---------- ajustes ---------- */
-const VERSAO = "v7.3";
+const VERSAO = "v7.4";
 const PAGINA = "Cadastro_Rapido_Musicos_" + VERSAO;
 // o mesmo Firebase da página de cadastro completo (estes dados não são segredo; quem protege o banco são as regras do Firestore,
 // arquivo Firestore_Regras_Cadastros_v14.rules: publique-as ANTES desta página). Vazio, ou ?demo=1 no endereço = modo demonstração.
@@ -1047,7 +1048,7 @@ funilRapido.iniciar();
 <!--
 ================================================================
  Cadastro rápido · Lista de Contatos de Músicos
- Arquivo: Cadastro_Rapido_Musicos_v7.3.html
+ Arquivo: Cadastro_Rapido_Musicos_v7.4.html
  No site: publique como cadastro-rapido.html, na mesma pasta do
  index.html e do cadastro.html (ela lê o contatos.json e o
  cidades.json de lá e manda para o cadastro.html quem quiser
@@ -1056,6 +1057,10 @@ funilRapido.iniciar();
  (publique ANTES desta página).
 ================================================================
  HISTÓRICO DE VERSÕES (mais recente primeiro)
+----------------------------------------------------------------
+v7.4 — 2026-12-17
+  - Adicionada a nova logo da Lista da Música (icons/icon-192.png) no
+    cabeçalho da página.
 ----------------------------------------------------------------
 v7.3 — 2026-12-17
   - Ícone da aba e tela inicial atualizado para os novos ícones da Lista
