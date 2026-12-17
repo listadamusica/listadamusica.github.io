@@ -1,36 +1,36 @@
 {
   "formato": "versoes-plataforma",
   "versao": 1,
-  "atualizadoEm": "2026-12-17T14:45:39-03:00",
-  "atualizadoPor": "Painel_Contatos_v46.1",
+  "atualizadoEm": "2026-12-17T14:58:06-03:00",
+  "atualizadoPor": "Painel_Contatos_v46.2",
   "painel": {
     "base": "Painel_Contatos",
     "nome": "Painel de Contatos",
-    "versao": "v46.1",
-    "arquivo": "Painel_Contatos_v46.1.html",
+    "versao": "v46.2",
+    "arquivo": "Painel_Contatos_v46.2.html",
     "atualizadoEm": "2026-12-17"
   },
   "paginas": {
     "Lista_Contatos_Musicos": {
       "caminho": "index.html",
       "nome": "Lista",
-      "versao": "v38.1",
-      "arquivo": "Lista_Contatos_Musicos_v38.1.html",
-      "atualizadoEm": "2026-12-10"
+      "versao": "v38.2",
+      "arquivo": "Lista_Contatos_Musicos_v38.2.html",
+      "atualizadoEm": "2026-12-17"
     },
     "Cadastro_Musicos": {
       "caminho": "cadastro.html",
       "nome": "Cadastro",
-      "versao": "v23.0",
-      "arquivo": "Cadastro_Musicos_v23.0.html",
-      "atualizadoEm": "2026-12-09"
+      "versao": "v23.1",
+      "arquivo": "Cadastro_Musicos_v23.1.html",
+      "atualizadoEm": "2026-12-17"
     },
     "Cadastro_Rapido_Musicos": {
       "caminho": "cadastro-rapido.html",
       "nome": "Cadastro rápido",
-      "versao": "v7.1",
-      "arquivo": "Cadastro_Rapido_Musicos_v7.1.html",
-      "atualizadoEm": "2026-12-08"
+      "versao": "v7.2",
+      "arquivo": "Cadastro_Rapido_Musicos_v7.2.html",
+      "atualizadoEm": "2026-12-17"
     },
     "Excluir_Cadastro_Musicos": {
       "caminho": "excluir-cadastro.html",
