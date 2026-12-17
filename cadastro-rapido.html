@@ -7,8 +7,16 @@
 <meta name="theme-color" content="#f6f4ef" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#14120f" media="(prefers-color-scheme: dark)">
 <meta name="description" content="Entre na Lista de Contatos de Músicos em 1 minuto: só a sua cidade, o seu WhatsApp e o seu Instagram.">
-<meta property="og:title" content="Cadastro rápido · Lista de Contatos de Músicos">
+<meta property="og:title" content="Cadastro rápido · Lista da Música">
 <meta property="og:description" content="Entre na lista em 1 minuto: só a sua cidade, o seu WhatsApp e o seu Instagram.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://listadamusica.github.io/cadastro-rapido.html">
+<meta property="og:image" content="https://listadamusica.github.io/icons/og-preview.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://listadamusica.github.io/icons/og-preview.jpg">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23b4531a'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-size='38'%3E%F0%9F%AA%97%3C/text%3E%3C/svg%3E">
 <title>Cadastro rápido · Lista de Contatos de Músicos</title>
 <style>
@@ -224,14 +232,14 @@
     <pre id="demoPayload" hidden></pre>
   </section>
 
-  <footer>Cadastro rápido · Lista de Contatos de Músicos · v7.1</footer>
+  <footer>Cadastro rápido · Lista de Contatos de Músicos · v7.2</footer>
 </main>
 
 <script>
 const $ = id => document.getElementById(id);
 
 /* ---------- ajustes ---------- */
-const VERSAO = "v7.1";
+const VERSAO = "v7.2";
 const PAGINA = "Cadastro_Rapido_Musicos_" + VERSAO;
 // o mesmo Firebase da página de cadastro completo (estes dados não são segredo; quem protege o banco são as regras do Firestore,
 // arquivo Firestore_Regras_Cadastros_v14.rules: publique-as ANTES desta página). Vazio, ou ?demo=1 no endereço = modo demonstração.
@@ -1038,7 +1046,7 @@ funilRapido.iniciar();
 <!--
 ================================================================
  Cadastro rápido · Lista de Contatos de Músicos
- Arquivo: Cadastro_Rapido_Musicos_v7.1.html
+ Arquivo: Cadastro_Rapido_Musicos_v7.2.html
  No site: publique como cadastro-rapido.html, na mesma pasta do
  index.html e do cadastro.html (ela lê o contatos.json e o
  cidades.json de lá e manda para o cadastro.html quem quiser
@@ -1047,6 +1055,11 @@ funilRapido.iniciar();
  (publique ANTES desta página).
 ================================================================
  HISTÓRICO DE VERSÕES (mais recente primeiro)
+----------------------------------------------------------------
+v7.2 — 2026-12-17
+  - Adicionada imagem de prévia social (og:image / twitter:image 1200x630
+    em https://listadamusica.github.io/icons/og-preview.jpg) para exibir a
+    logo da Lista da Música ao compartilhar o link no WhatsApp e Instagram.
 ----------------------------------------------------------------
 v7.1 — 2026-12-08
   - Filtro anti-prévia e anti-prefetch no funil ("abriu_cadastro"):
