@@ -7,7 +7,8 @@
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#f6f4ef" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#14120f" media="(prefers-color-scheme: dark)">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23b4531a'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-size='38'%3E%F0%9F%AA%97%3C/text%3E%3C/svg%3E">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <title>Ocultar ou excluir meu cadastro · Lista de Contatos de Músicos</title>
 <style>
   :root{
@@ -133,13 +134,13 @@
 
   <footer>
     <div>Criado por <strong>Saulo Henrique Fernandes</strong> · <a href="https://www.instagram.com/saulohenriquef" target="_blank" rel="noopener">@saulohenriquef</a></div>
-    Ocultar ou excluir cadastro · Lista de Contatos de Músicos · v3.0
+    Ocultar ou excluir cadastro · Lista de Contatos de Músicos · v3.1
   </footer>
 </div>
 <script>
 "use strict";
 const $ = id => document.getElementById(id);
-const VERSAO = "v3.0";
+const VERSAO = "v3.1";
 const PAGINA = "Excluir_Cadastro_Musicos_" + VERSAO;
 const ORGANIZADOR_WHATSAPP = "35988089192";   // WhatsApp do organizador, só dígitos com DDD; vazio = sem o botão "Falar com o organizador" e sem os pedidos de ocultar/excluir (v12.0)
 const FIREBASE = {projectId: "contatomusicos", apiKey: "AIzaSyCTDRjRPv_yIgXg2-yLyYnv31U3njzOPac"};
@@ -499,9 +500,13 @@ $("fBusca").addEventListener("input", () => { esconderEscolha(); $("semWhatsBox"
 </html>
 <!--
 ================================================================
- Arquivo: Excluir_Cadastro_Musicos_v3.0.html
+ Arquivo: Excluir_Cadastro_Musicos_v3.1.html
  No GitHub: excluir-cadastro.html (ao lado do index.html e do cadastro.html)
 ================================================================
+v3.1 — 2026-12-17
+  - Ícone da aba e tela inicial atualizado para os novos ícones da Lista
+    da Música (icons/favicon-32.png e icons/apple-touch-icon.png).
+----------------------------------------------------------------
 v3.0 — 2026-11-29
   - Cadastro encontrado sem WhatsApp (ex.: pré-cadastrado só com
     @instagram): agora exibe o botão "📲 Falar com o organizador no

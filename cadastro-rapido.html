@@ -17,7 +17,8 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://listadamusica.github.io/icons/og-preview.jpg">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23b4531a'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-size='38'%3E%F0%9F%AA%97%3C/text%3E%3C/svg%3E">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <title>Cadastro rápido · Lista de Contatos de Músicos</title>
 <style>
   :root{
@@ -232,14 +233,14 @@
     <pre id="demoPayload" hidden></pre>
   </section>
 
-  <footer>Cadastro rápido · Lista de Contatos de Músicos · v7.2</footer>
+  <footer>Cadastro rápido · Lista de Contatos de Músicos · v7.3</footer>
 </main>
 
 <script>
 const $ = id => document.getElementById(id);
 
 /* ---------- ajustes ---------- */
-const VERSAO = "v7.2";
+const VERSAO = "v7.3";
 const PAGINA = "Cadastro_Rapido_Musicos_" + VERSAO;
 // o mesmo Firebase da página de cadastro completo (estes dados não são segredo; quem protege o banco são as regras do Firestore,
 // arquivo Firestore_Regras_Cadastros_v14.rules: publique-as ANTES desta página). Vazio, ou ?demo=1 no endereço = modo demonstração.
@@ -1046,7 +1047,7 @@ funilRapido.iniciar();
 <!--
 ================================================================
  Cadastro rápido · Lista de Contatos de Músicos
- Arquivo: Cadastro_Rapido_Musicos_v7.2.html
+ Arquivo: Cadastro_Rapido_Musicos_v7.3.html
  No site: publique como cadastro-rapido.html, na mesma pasta do
  index.html e do cadastro.html (ela lê o contatos.json e o
  cidades.json de lá e manda para o cadastro.html quem quiser
@@ -1055,6 +1056,10 @@ funilRapido.iniciar();
  (publique ANTES desta página).
 ================================================================
  HISTÓRICO DE VERSÕES (mais recente primeiro)
+----------------------------------------------------------------
+v7.3 — 2026-12-17
+  - Ícone da aba e tela inicial atualizado para os novos ícones da Lista
+    da Música (icons/favicon-32.png e icons/apple-touch-icon.png).
 ----------------------------------------------------------------
 v7.2 — 2026-12-17
   - Adicionada imagem de prévia social (og:image / twitter:image 1200x630

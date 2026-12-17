@@ -1,7 +1,7 @@
 /*
 ============================================================================
  SERVICE WORKER (PWA + MODO OFFLINE) - LISTA DE CONTATOS DE MUSICOS
- Arquivo: Lista_Contatos_Musicos_sw_v2.js
+ Arquivo: Lista_Contatos_Musicos_sw_v3.js
  No GitHub: sw.js (na mesma pasta do index.html)
 
  Serve para a lista abrir sem internet (num palco, num ensaio sem sinal)
@@ -23,7 +23,7 @@
    e atualiza icones e manifest.
 ============================================================================
 */
-const VERSAO = "27.2";
+const VERSAO = "38.2";
 const CACHE = "contatomusicos-" + VERSAO;
 const PREFIXO_CACHE = "contatomusicos-";
 const PRAZO_REDE_MS = 3000;
@@ -145,7 +145,7 @@ self.addEventListener("fetch", (e) => {
 /*
 ================================================================
  CHANGELOG
- Arquivo: Lista_Contatos_Musicos_sw_v2.js
+ Arquivo: Lista_Contatos_Musicos_sw_v3.js
  No GitHub: sw.js
 ================================================================
  v1 - 2026-11-29
