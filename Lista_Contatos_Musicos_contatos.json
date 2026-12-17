@@ -1246,5 +1246,16 @@
     "email": "alysson_cs@yahoo.com.br",
     "whatsapp": "35988155294",
     "tipoWhatsapp": "Pessoal"
+  },
+  {
+    "nome": "Luis Filipe Garcia Oliveira",
+    "categoria": "musico",
+    "foto": "luis-filipe-garcia-oliveira.jpg",
+    "cidades": ["Itaú de Minas/MG"],
+    "instrumentos": ["Cajon", "Violão", "Vocal", "Trompete"],
+    "instagram": "Luisfilipegarciaa",
+    "email": "luisfilipegarciao@gmail.com",
+    "whatsapp": "35988577771",
+    "tipoWhatsapp": "Pessoal"
   }
 ]
