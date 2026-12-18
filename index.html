@@ -214,10 +214,11 @@
   .btn{max-width:100%}
   .btn span{overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
   .obs{
-    margin-top:10px; padding:8px 11px; background:var(--bg); border-left:3px solid var(--line); border-radius:6px;
-    color:var(--muted); font-size:.88rem; line-height:1.45; white-space:pre-line; overflow-wrap:anywhere;
+    margin-top:9px; padding:5px 8px; background:rgba(0,0,0,.032); border-radius:5px;
+    color:var(--muted); font-size:.83rem; line-height:1.42; white-space:pre-line; overflow-wrap:anywhere;
   }
-  .obs-vazio{margin-top:10px; height:calc(.88rem * 1.45 + 16px)}   /* mesma altura de um recado de 1 linha, mas vazio */
+  @media (prefers-color-scheme: dark){ .obs{background:rgba(255,255,255,.045)} }
+  .obs-vazio{margin-top:9px; height:calc(.83rem * 1.42 + 10px)}   /* mesma altura de um recado de 1 linha, mas vazio */
   .btn.so-icone{padding:10px 12px}
   .fone .rotulo{flex-basis:100%; margin-bottom:-6px; color:var(--muted); font-size:.82rem}
   .wpp-mini{
@@ -428,6 +429,7 @@
   .balao-cor{margin:-1px 0 6px; font-size:.86rem}
   .balao-cor[hidden]{display:none}
   .balao-cor strong{font-weight:800; letter-spacing:.03em}
+  #balao-texto strong{display:block; margin-top:6px; font-size:.82rem; font-weight:800; letter-spacing:.03em; text-transform:uppercase}
   .balao-verde .balao-cor strong, .balao-verde #balao-texto strong{color:#15803d}
   .balao-amarelo .balao-cor strong, .balao-amarelo #balao-texto strong{color:#a16207}
   .balao-vermelho .balao-cor strong, .balao-vermelho #balao-texto strong{color:#b91c1c}
@@ -1066,7 +1068,7 @@
     <div id="sugestoes" class="sugestoes" role="group" aria-label="Sugestões de instrumentos e funções" hidden></div>
     <nav class="abas" aria-label="Categorias da lista">
       <button id="abaMusicos" class="aba" type="button" aria-pressed="true">Instrumentos e Funções</button>
-      <button id="abaArtistas" class="aba" type="button" aria-pressed="false">Artistas</button>
+      <button id="abaArtistas" class="aba" type="button" aria-pressed="false">Artistas/Bandas</button>
       <button id="abaEmpresas" class="aba" type="button" aria-pressed="false">Empresas</button>
     </nav>
     <div id="atuacoes" class="filtros" hidden>
@@ -1168,7 +1170,7 @@
     <div id="status" class="status"></div>
     A ordem começa aleatória a cada abertura. Você pode ordenar por localização (ela fica só no seu aparelho) ou em ordem alfabética (A–Z).
     <div class="creditos">Criado por <strong>Saulo Henrique Fernandes</strong> · <a href="https://www.instagram.com/saulohenriquef" target="_blank" rel="noopener">@saulohenriquef</a></div>
-    Lista de Contatos de Músicos · v39.1
+    Lista de Contatos de Músicos · v39.2
   </footer>
 </div>
 
@@ -1919,7 +1921,7 @@ function dadosDoSelo(id, c){
       : null;
     return {...SELOS.IFC, classe: "selo-" + tom, tom, cor: tom, vinculos: bandas, vinculosSecao,
       texto: tom === "verde" ? base + " Sua disponibilidade é limitada e depende da conciliação com a agenda do conjunto." : base,
-      destaque: tom === "verde" ? "Aceita free-lances." : tom === "amarelo" ? "Raramente aceita free-lances." : "Não aceita free-lances."};
+      destaque: tom === "verde" ? "ACEITA FREE-LANCES." : tom === "amarelo" ? "RARAMENTE ACEITA FREE-LANCES." : "NÃO ACEITA FREE-LANCES."};
   }
   if(id === "ABC" && c.categoria === "musico"){
     // v26 / v35.1 / v38.1: Membro ABC: exibe o(s) artista(s)/banda(s) como mini cards no rodapé do balão (também quando vinculados pelo mesmo WhatsApp)
@@ -1936,7 +1938,7 @@ function dadosDoSelo(id, c){
       : null;
     return {sigla: "ABC", nome: "Membro de Artista, Banda ou Cantor", classe: "selo-" + tom, tom, cor: tom, vinculos: projetos, vinculosSecao, vinculoTipo: "abc",
       texto: tom === "verde" ? base + " Sua disponibilidade é limitada e depende da conciliação com a agenda do projeto." : base,
-      destaque: tom === "verde" ? "Aceita free-lances." : tom === "amarelo" ? "Raramente aceita free-lances." : "Não aceita free-lances."};
+      destaque: tom === "verde" ? "ACEITA FREE-LANCES." : tom === "amarelo" ? "RARAMENTE ACEITA FREE-LANCES." : "NÃO ACEITA FREE-LANCES."};
   }
   if(id === "ABC"){
     // v35.1 / v38.0 / v38.1: via de mão dupla no ABC — reúne abcMembros explícitos + todos os músicos que vincularam o @ deste artista em abcProjetos ou ifcBandas, em ordem alfabética, como mini cards no rodapé do balão
@@ -1964,7 +1966,7 @@ function dadosDoSelo(id, c){
       const base = "Este profissional tem um projeto artístico próprio (artista, banda ou cantor) e sua agenda principal vinculada aos compromissos dele.";
       return {...SELOS.ABC, classe: "selo-" + tom, tom, cor: tom, vinculos: membrosExp, vinculosSecao, vinculoTipo: "abc-membro",
         texto: tom === "verde" ? base + " Sua disponibilidade é limitada e depende da conciliação com a agenda do projeto." : base,
-        destaque: tom === "verde" ? "Aceita free-lances." : "Raramente aceita free-lances."};
+        destaque: tom === "verde" ? "ACEITA FREE-LANCES." : "RARAMENTE ACEITA FREE-LANCES."};
     }
     return {...SELOS.ABC, classe: "selo-abc", tom: "roxo", cor: "roxo", vinculos: membrosExp, vinculosSecao, vinculoTipo: "abc-membro",
       texto: "Artista, banda ou cantor com projeto próprio."};
@@ -2081,7 +2083,7 @@ function alternarBalao(btn, selo){
   cor.hidden = !selo.cor;
   if(selo.cor){ const forte = document.createElement("strong"); forte.textContent = selo.cor.toUpperCase(); cor.append("Selo ", forte); }
   $("balao-texto").textContent = selo.texto;
-  if(selo.destaque){ const d = document.createElement("strong"); d.textContent = selo.destaque; $("balao-texto").append(" ", d); }   // em negrito, na cor do selo
+  if(selo.destaque){ const d = document.createElement("strong"); d.textContent = String(selo.destaque).toUpperCase(); $("balao-texto").appendChild(d); }   // v39.2: em caixa alta e nova linha, na cor do selo
   const vincEl = $("balao-vinculos");
   const temVinculos = !!(vincEl && selo.vinculosSecao && Array.isArray(selo.vinculosSecao.itens) && selo.vinculosSecao.itens.length);
   if(vincEl){
@@ -2678,7 +2680,7 @@ function criarIcone(id){
    Para não contar os próprios toques (o dono, testando): abra a lista uma vez com ?naoContar=1 no fim do endereço,
    em cada aparelho (?contar=1 volta a contar). */
 const FIREBASE = {projectId: "contatomusicos", apiKey: "AIzaSyCTDRjRPv_yIgXg2-yLyYnv31U3njzOPac"};   // vazio = não registra nada
-const VERSAO_LISTA = "v39.1";
+const VERSAO_LISTA = "v39.2";
 let naoContarCliques = false;
 try{
   const q = new URLSearchParams(location.search);
@@ -4897,7 +4899,7 @@ function bateBusca(c, busca){
   if(busca.palavras.length <= 1) return false;
   return busca.palavras.every(w => texto.includes(w.q) || !!(w.instr && instrC.some(i => w.instr.has(chaveInstr(i)))));
 }
-const NOMES_ABAS = {musico: "Instrumentos e Funções", artista: "Artistas", empresa: "Empresas"};
+const NOMES_ABAS = {musico: "Instrumentos e Funções", artista: "Artistas/Bandas", empresa: "Empresas"};
 
 function secoesSmartOrder(contatosVisiveis, areasSelecionadas){
   const grupos = new Map();   // chave -> {nome, emoji, matiz, fallback, contatos: [], vistos: Set}
@@ -5034,7 +5036,7 @@ function render(){
     : areasSelecionadas.length === 1 ? rotuloArea(areasSelecionadas[0]) : "Atuações";
   const nomeLista = categoriaAtiva === "musico"
     ? "Instrumentos e Funções · " + tituloAreas
-    : categoriaAtiva === "artista" ? "Artistas" : "Empresas";
+    : categoriaAtiva === "artista" ? "Artistas/Bandas" : "Empresas";
   const modoEspecial = soFavoritos || !!equipeCompartilhada;
   $("tituloLista").textContent = contatoCompartilhado ? "Contato compartilhado"
     : equipeCompartilhada ? ("⭐ " + (equipeCompartilhada.titulo || "Equipe compartilhada"))
@@ -5637,7 +5639,7 @@ iniciar();
 <!--
 ================================================================
  LISTA DE CONTATOS DE MÚSICOS — CHANGELOG
- Arquivo: Lista_Contatos_Musicos_v39.1.html
+ Arquivo: Lista_Contatos_Musicos_v39.2.html
  Dados:   o HTML lê os mesmos arquivos do GitHub,
           Lista_Contatos_Musicos_contatos.json (com campos opcionais de referência,
           categoria, selos, disponibilidade, oculto, perfil e contatos) e
@@ -6727,6 +6729,13 @@ v39.1 — 2026-12-17
   - Botões de localização/A–Z, Cidade/Raio e S Order alinhados sempre na
     mesma linha do contador de contatos no celular (sem quebrar para uma
     segunda linha, mantendo espaçamento confortável no computador).
+
+v39.2 — 2026-12-18
+  - Nos balões explicativos dos selos (IFC, Membro ABC e ABC), o aviso de
+    free-lance agora aparece sempre em CAIXA ALTA e em nova linha.
+  - Aba "Artistas" renomeada para "Artistas/Bandas".
+  - Observações nos perfis (.obs) mais discretas: sem caixa/borda lateral,
+    apenas um leve escurecido de fundo e fonte levemente menor (.83rem).
   - Pendências:
       * A questão de contatos ocultos (que permanecem no contatos.json
         público com "oculto": true) e cadastros excluídos (cujo documento
