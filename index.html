@@ -214,11 +214,10 @@
   .btn{max-width:100%}
   .btn span{overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
   .obs{
-    margin-top:9px; padding:5px 8px; background:rgba(0,0,0,.032); border-radius:5px;
+    margin-top:10px; padding:8px 11px; background:var(--bg); border-left:3px solid var(--line); border-radius:6px;
     color:var(--muted); font-size:.83rem; line-height:1.42; white-space:pre-line; overflow-wrap:anywhere;
   }
-  @media (prefers-color-scheme: dark){ .obs{background:rgba(255,255,255,.045)} }
-  .obs-vazio{margin-top:9px; height:calc(.83rem * 1.42 + 10px)}   /* mesma altura de um recado de 1 linha, mas vazio */
+  .obs-vazio{margin-top:10px; height:calc(.83rem * 1.42 + 16px)}   /* mesma altura de um recado de 1 linha, mas vazio */
   .btn.so-icone{padding:10px 12px}
   .fone .rotulo{flex-basis:100%; margin-bottom:-6px; color:var(--muted); font-size:.82rem}
   .wpp-mini{
@@ -1170,7 +1169,7 @@
     <div id="status" class="status"></div>
     A ordem começa aleatória a cada abertura. Você pode ordenar por localização (ela fica só no seu aparelho) ou em ordem alfabética (A–Z).
     <div class="creditos">Criado por <strong>Saulo Henrique Fernandes</strong> · <a href="https://www.instagram.com/saulohenriquef" target="_blank" rel="noopener">@saulohenriquef</a></div>
-    Lista de Contatos de Músicos · v39.2
+    Lista de Contatos de Músicos · v39.3
   </footer>
 </div>
 
@@ -2680,7 +2679,7 @@ function criarIcone(id){
    Para não contar os próprios toques (o dono, testando): abra a lista uma vez com ?naoContar=1 no fim do endereço,
    em cada aparelho (?contar=1 volta a contar). */
 const FIREBASE = {projectId: "contatomusicos", apiKey: "AIzaSyCTDRjRPv_yIgXg2-yLyYnv31U3njzOPac"};   // vazio = não registra nada
-const VERSAO_LISTA = "v39.2";
+const VERSAO_LISTA = "v39.3";
 let naoContarCliques = false;
 try{
   const q = new URLSearchParams(location.search);
@@ -5639,7 +5638,7 @@ iniciar();
 <!--
 ================================================================
  LISTA DE CONTATOS DE MÚSICOS — CHANGELOG
- Arquivo: Lista_Contatos_Musicos_v39.2.html
+ Arquivo: Lista_Contatos_Musicos_v39.3.html
  Dados:   o HTML lê os mesmos arquivos do GitHub,
           Lista_Contatos_Musicos_contatos.json (com campos opcionais de referência,
           categoria, selos, disponibilidade, oculto, perfil e contatos) e
@@ -6736,6 +6735,10 @@ v39.2 — 2026-12-18
   - Aba "Artistas" renomeada para "Artistas/Bandas".
   - Observações nos perfis (.obs) mais discretas: sem caixa/borda lateral,
     apenas um leve escurecido de fundo e fonte levemente menor (.83rem).
+
+v39.3 — 2026-12-18
+  - Observações nos perfis (.obs): restaurado o balão clássico (fundo
+    var(--bg) + borda lateral 3px), mantendo a fonte um pouco menor (.83rem).
   - Pendências:
       * A questão de contatos ocultos (que permanecem no contatos.json
         público com "oculto": true) e cadastros excluídos (cujo documento
