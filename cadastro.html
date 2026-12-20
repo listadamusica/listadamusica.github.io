@@ -827,19 +827,19 @@
       </div>
       <label class="campo" for="fCidade">Cidade(s) onde você mora <b aria-hidden="true">*</b></label>
       <div class="linha-cidade">
-        <input id="fCidade" class="entrada" type="text" list="listaCidades" maxlength="70" autocomplete="off" placeholder="Ex.: Franca" aria-describedby="msgCidade">
+        <input id="fCidade" class="entrada" type="text" maxlength="70" autocomplete="off" placeholder="Ex.: Franca" aria-describedby="msgCidade">
         <select id="fUf" class="entrada" aria-label="Estado (UF)"><option value="">UF</option></select>
         <input id="fRegiao" class="entrada" type="text" maxlength="40" autocomplete="off" placeholder="Estado (opcional)" aria-label="Estado ou região (opcional)" hidden>
         <button id="addCidade" class="btn" type="button">Adicionar</button>
       </div>
+      <div id="sugestoesCidades" class="chips sugestoes-atuacao" role="group" aria-label="Sugestões de cidades" hidden></div>
       <label class="marcar" for="fFora" style="margin-top:6px"><input id="fFora" type="checkbox"><span>Moro fora do Brasil</span></label>
       <div id="boxPais" hidden>
         <label class="campo" for="fPais" style="margin-top:2px">País</label>
         <select id="fPais" class="entrada"><option value="BR">Brasil</option></select>
       </div>
-      <datalist id="listaCidades"></datalist>
       <div id="chipsCidades" class="chips"></div>
-      <p class="dica">Escolha a cidade e o estado e toque em Adicionar. Se mora em mais de uma cidade (trabalha numa e mora em outra, tem casa de praia…), adicione todas (até 5). A localização serve só para achar a cidade: ela não fica guardada.</p>
+      <p class="dica">Digite a cidade e toque no balão sugerido se ela já tiver cadastro (não precisa escolher o estado). Para cidade nova, escolha o estado e toque em Adicionar. Se mora em mais de uma cidade (trabalha numa e mora em outra, tem casa de praia…), adicione todas (até 5). A localização serve só para achar a cidade: ela não fica guardada.</p>
       <p id="msgCidade" class="dica" aria-live="polite"></p>
 
       <div id="blocoEnderecoEnm" hidden style="margin-top:16px; padding-top:14px; border-top:1px dashed var(--line)">
@@ -1121,7 +1121,7 @@
 
   <footer>
     <div class="creditos">Criado por <strong>Saulo Henrique Fernandes</strong> · <a href="https://www.instagram.com/saulohenriquef" target="_blank" rel="noopener">@saulohenriquef</a></div>
-    Cadastro de Músicos · Lista de Contatos de Músicos · v26.0
+    Cadastro de Músicos · Lista de Contatos de Músicos · v26.1
   </footer>
 </div>
 
@@ -1604,7 +1604,7 @@ const reduzMovimento = () => !!(window.matchMedia && matchMedia("(prefers-reduce
 const rolarPara = (el, bloco) => el.scrollIntoView({block: bloco || "center", behavior: reduzMovimento() ? "auto" : "smooth"});
 
 /* ---------- ajustes ---------- */
-const VERSAO = "v26.0";
+const VERSAO = "v26.1";
 const PAGINA = "Cadastro_Musicos_" + VERSAO;
 // Firebase = o banco onde os cadastros chegam (Firestore). Estes dois dados NÃO são segredos: qualquer página que usa o Firebase os mostra.
 // Quem protege o banco são as regras do Firestore (arquivo Firestore_Regras_Cadastros_v14.rules: publique-as ANTES desta página).
@@ -2458,11 +2458,90 @@ function adicionarInstrumentoDigitado(idCampo){
 
 /* ---------- cidades ---------- */
 function desenharSugestoes(){
-  const dl = $("listaCidades"), pais = $("fPais").value || "BR";
-  dl.textContent = "";
-  const lista = pais === "BR" ? cidadesConhecidas : cidadesDeFora.filter(k => partesCidade(k).pais === pais).map(cidadeSemPais);
-  lista.forEach(n => { const o = document.createElement("option"); o.value = n; dl.appendChild(o); });
   mapaConhecidas = new Map([...cidadesConhecidas, ...cidadesDeFora].map(n => [norm(n), n]));
+  atualizarSugestoesCidades();
+}
+
+// v26.1: busca nas cidades já cadastradas enquanto a pessoa digita (sem "mais frequentes", só os balões ao digitar)
+function buscarSugestoesCidades(texto){
+  const q = norm(String(texto || "").trim());
+  if(!q) return [];
+  const fora = $("fFora").checked;
+  const pais = fora ? ($("fPais").value || "") : "BR";
+  const ufSel = !fora ? ($("fUf").value || "") : "";
+  const base = !fora
+    ? cidadesConhecidas
+    : (pais ? cidadesDeFora.filter(k => partesCidade(k).pais === pais) : cidadesDeFora);
+  const pontuados = [], vistos = new Set();
+  base.forEach(k => {
+    const ch = norm(k);
+    if(vistos.has(ch)) return;
+    const p = partesCidade(k);
+    const nCid = norm(p.cidade);
+    const nSem = norm(cidadeSemPais(k));
+    const nTex = norm(textoCidade(k));
+    let score = 0;
+    if(nCid === q || nSem === q || nTex === q) score = 100;
+    else if(nCid.startsWith(q)) score = 85;
+    else if(nSem.startsWith(q)) score = 80;
+    else if(nCid.split(/\s+/).some(w => w.startsWith(q))) score = 70;
+    else if(nSem.includes(q) || nTex.includes(q)) score = 50;
+    if(score > 0){
+      if(ufSel && p.regiao === ufSel) score += 5;
+      vistos.add(ch);
+      pontuados.push({chave: k, score});
+    }
+  });
+  pontuados.sort((a, b) => (b.score - a.score) || COLACAO(textoCidade(a.chave), textoCidade(b.chave)));
+  return pontuados.slice(0, 10).map(x => x.chave);
+}
+
+function adicionarCidadeDireta(chave){
+  const k = norm(chave);
+  if(cidades.some(x => norm(x) === k)){
+    avisar("msgCidade", textoCidade(chave) + " já está na lista.", "aviso");
+    $("fCidade").value = "";
+    atualizarSugestoesCidades();
+    return true;
+  }
+  if(cidades.length >= MAX_CIDADES){
+    avisar("msgCidade", "Dá para adicionar até " + MAX_CIDADES + " cidades.", "erro");
+    return false;
+  }
+  const p = partesCidade(chave);
+  if(p.pais && !$("fPais").value){
+    $("fPais").value = p.pais;
+    aoTrocarPais();
+  }
+  cidades.push(chave);
+  $("fCidade").value = "";
+  limparErro("fCidade");
+  desenharCidades();
+  atualizarSugestoesCidades();
+  avisar("msgCidade", textoCidade(chave) + " adicionada.");
+  mudou();
+  $("fCidade").focus({preventScroll: true});
+  return true;
+}
+
+function atualizarSugestoesCidades(){
+  const campo = $("fCidade"), box = $("sugestoesCidades");
+  if(!campo || !box) return;
+  const bruto = campo.value.trim();
+  box.textContent = "";
+  if(!bruto){ box.hidden = true; return; }
+  const achados = buscarSugestoesCidades(bruto);
+  achados.forEach(chave => {
+    const ja = cidades.some(x => norm(x) === norm(chave));
+    const b = criar("button", "chip");
+    b.type = "button";
+    b.style.setProperty("--h", "24");
+    if(ja) b.setAttribute("aria-pressed", "true");
+    b.append(criar("span", "chip-emoji", "📍"), criar("span", "", textoCidade(chave)));
+    b.addEventListener("click", () => adicionarCidadeDireta(chave));
+    box.appendChild(b);
+  });
+  box.hidden = box.children.length === 0;
 }
 
 // se a página estiver no mesmo site da lista, as cidades que a lista já tem viram sugestões (aberta como arquivo, não tenta)
@@ -2545,6 +2624,7 @@ function desenharCidades(){
     box.appendChild(b);
   });
   atualizarNotaWhatsFora();
+  atualizarSugestoesCidades();
   if(typeof checarCidadeRepetidaEndereco === "function") checarCidadeRepetidaEndereco();
 }
 
@@ -2668,11 +2748,13 @@ function adicionarCidade(){
   if(cidades.some(x => norm(x) === k)){
     avisar("msgCidade", textoCidade(r.cidade) + " já está na lista.", "aviso");
     $("fCidade").value = "";
+    atualizarSugestoesCidades();
     return true;
   }
   if(cidades.length >= MAX_CIDADES){ avisar("msgCidade", "Dá para adicionar até " + MAX_CIDADES + " cidades.", "erro"); return false; }
   cidades.push(r.cidade);
   $("fCidade").value = "";
+  atualizarSugestoesCidades();
   avisar("msgCidade", textoCidade(r.cidade) + " adicionada.");
   limparErro("fCidade");
   desenharCidades();
@@ -5388,7 +5470,8 @@ $("addVideo").addEventListener("click", () => {
   desenharVideos("video-" + (videos.length - 1) + "-url");
   mudou();
 });
-$("fCidade").addEventListener("input", () => avisar("msgCidade", ""));
+$("fCidade").addEventListener("input", () => { avisar("msgCidade", ""); atualizarSugestoesCidades(); });
+$("fUf").addEventListener("change", () => atualizarSugestoesCidades());
 $("fOutroInstr").addEventListener("input", () => { avisar("msgInstr", ""); atualizarSugestoesAtuacao(false); });
 $("fOutraFuncao").addEventListener("input", () => { avisar("msgInstr", ""); atualizarSugestoesAtuacao(true); });
 $("addInstr").addEventListener("click", () => adicionarInstrumentoDigitado("fOutroInstr"));
@@ -6170,4 +6253,4 @@ funilCadastro.iniciar();
 </script>
 </body>
 </html>
-<!-- Arquivo: Cadastro_Musicos_v26.0.html -->
+<!-- Arquivo: Cadastro_Musicos_v26.1.html -->
