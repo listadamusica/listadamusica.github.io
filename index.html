@@ -157,7 +157,8 @@
     -webkit-tap-highlight-color:transparent; touch-action:manipulation;
     transition:background-color .15s, border-color .15s, box-shadow .15s, color .15s, transform .08s;
   }
-  .chip-emoji{font-size:1.1rem; line-height:1; margin-left:-2px}
+  .chip-emoji{font-size:1.1rem; line-height:1; margin-left:-2px; display:inline-flex; align-items:center}
+  .emoji-svg{display:inline-block; width:1.15em; height:1.15em; vertical-align:-.18em; flex:none}
   .chip-qtd{
     display:inline-flex; align-items:center; justify-content:center; min-width:24px; height:24px; padding:0 7px; margin-right:-5px;
     border-radius:999px; background:hsl(var(--h) var(--bs) var(--bl)); color:hsl(var(--h) var(--ts) var(--tl));
@@ -1169,7 +1170,7 @@
     <div id="status" class="status"></div>
     A ordem começa aleatória a cada abertura. Você pode ordenar por localização (ela fica só no seu aparelho) ou em ordem alfabética (A–Z).
     <div class="creditos">Criado por <strong>Saulo Henrique Fernandes</strong> · <a href="https://www.instagram.com/saulohenriquef" target="_blank" rel="noopener">@saulohenriquef</a></div>
-    Lista de Contatos de Músicos · v39.4
+    Lista de Contatos de Músicos · v39.6
   </footer>
 </div>
 
@@ -1534,6 +1535,27 @@ const AJ = (() => {
     "nomeCompleto = nome por extenso de uma abreviação (ex.: T. Som = Técnico de Som), que aparece ao passar o mouse ou tocar.";
   const txtJ = (v, max) => typeof v === "string" ? limpo(v).slice(0, max) : "";
   const matizJ = (v, nome) => Number.isFinite(v) ? ((Math.round(v) % 360) + 360) % 360 : hashNome(nome) % 360;
+  // v39.6: ícones SVG estilo emoji configuráveis pelo Lista_Contatos_Musicos_atuacoes.json ("icones" + campo "icone" em cada atuação)
+  const ICONES = {
+    cajon: '<svg class="emoji-svg" viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="21.6" rx="7" ry="1.2" fill="rgba(0,0,0,.18)"/><path d="M5.2 6.6 L12.4 3.2 L19.2 6 L19.2 18.8 L12.2 21.4 L5.2 18.8 Z" fill="#8f5226" stroke="#5a3014" stroke-width="1" stroke-linejoin="round"/><path d="M5.2 6.6 L12.4 3.2 L19.2 6 L12.2 9.1 Z" fill="#d99c62" stroke="#5a3014" stroke-width=".9" stroke-linejoin="round"/><path d="M5.2 6.6 L12.2 9.1 L12.2 21.4 L5.2 18.8 Z" fill="#f2cc96" stroke="#5a3014" stroke-width=".9" stroke-linejoin="round"/><circle cx="8.7" cy="14" r="2.2" fill="#3a1e0d" stroke="#78421d" stroke-width=".7"/><circle cx="6.6" cy="8.5" r=".48" fill="#6b3b18"/><circle cx="10.9" cy="10.1" r=".48" fill="#6b3b18"/><circle cx="6.6" cy="17.8" r=".48" fill="#6b3b18"/><circle cx="10.9" cy="19.4" r=".48" fill="#6b3b18"/></svg>'
+  };
+  const ICONE_POR_CHAVE = new Map([["cajon", "cajon"]]);
+  function svgSeguro(s){
+    const t = String(s || "").trim();
+    if(!t || t.length > 4000 || !/^<svg\b[^>]*>[\s\S]*<\/svg>$/i.test(t)) return "";
+    if(/<(?:script|foreignObject|iframe|object|embed|style|link)\b|\bon[a-z]+\s*=|javascript:/i.test(t)) return "";
+    return t;
+  }
+  function iconeSvg(nome){
+    const id = ICONE_POR_CHAVE.get(chave(nome));
+    return (id && ICONES[id]) ? ICONES[id] : "";
+  }
+  function registrarIconeItem(x){
+    if(!x || typeof x !== "object") return;
+    const id = txtJ(x.icone, 40).toLowerCase();
+    const k = chave(txtJ(x.nome, 50));
+    if(k && id && /^[a-z0-9_-]{1,40}$/.test(id)) ICONE_POR_CHAVE.set(k, id);
+  }
   function linhaDoJson(x, g){
     if(!x || typeof x !== "object") return null;
     const n = txtJ(x.nome, 40);
@@ -1543,18 +1565,25 @@ const AJ = (() => {
   }
   function usarCatalogo(j){
     if(!j || typeof j !== "object" || j.formato !== "atuacoes-musica") return false;
+    if(j.icones && typeof j.icones === "object" && !Array.isArray(j.icones)){
+      Object.entries(j.icones).slice(0, 100).forEach(([k, v]) => {
+        const id = String(k || "").trim().toLowerCase();
+        const svg = svgSeguro(v);
+        if(/^[a-z0-9_-]{1,40}$/.test(id) && svg) ICONES[id] = svg;
+      });
+    }
     const linhas = [];
     [["instrumentos", "i"], ["funcoes", "f"]].forEach(([campo, g]) =>
-      (Array.isArray(j[campo]) ? j[campo] : []).slice(0, 400).forEach(x => { const l = linhaDoJson(x, g); if(l) linhas.push(l); }));
+      (Array.isArray(j[campo]) ? j[campo] : []).slice(0, 400).forEach(x => { const l = linhaDoJson(x, g); if(l){ linhas.push(l); registrarIconeItem(x); } }));
     if(!linhas.length) return false;
     CATALOGO.splice(0, CATALOGO.length, ...linhas);
     montarMapa();
     const tipos = (Array.isArray(j.tiposArtista) ? j.tiposArtista : []).slice(0, 100)
-      .map(x => x && txtJ(x.nome, 50) ? {nome: txtJ(x.nome, 50), emoji: txtJ(x.emoji, 8) || "✨", matiz: matizJ(x.matiz, x.nome), emojiNaLista: x.emojiNaLista === true} : null).filter(Boolean);
+      .map(x => { if(x && txtJ(x.nome, 50)){ registrarIconeItem(x); return {nome: txtJ(x.nome, 50), emoji: txtJ(x.emoji, 8) || "✨", matiz: matizJ(x.matiz, x.nome), emojiNaLista: x.emojiNaLista === true}; } return null; }).filter(Boolean);
     if(tipos.length) TIPOS.splice(0, TIPOS.length, ...tipos);
     const catsEnm = (Array.isArray(j.categoriasEmpresa) ? j.categoriasEmpresa : []).slice(0, 100)
-      .map(x => x && txtJ(x.nome, 50) ? {nome: txtJ(x.nome, 50), emoji: txtJ(x.emoji, 8) || "🏢", matiz: matizJ(x.matiz, x.nome), emojiNaLista: x.emojiNaLista === true,
-        apelidos: Array.isArray(x.apelidos) ? x.apelidos.map(a => txtJ(a, 40)).filter(Boolean).slice(0, 40) : []} : null).filter(Boolean);
+      .map(x => { if(x && txtJ(x.nome, 50)){ registrarIconeItem(x); return {nome: txtJ(x.nome, 50), emoji: txtJ(x.emoji, 8) || "🏢", matiz: matizJ(x.matiz, x.nome), emojiNaLista: x.emojiNaLista === true,
+        apelidos: Array.isArray(x.apelidos) ? x.apelidos.map(a => txtJ(a, 40)).filter(Boolean).slice(0, 40) : []}; } return null; }).filter(Boolean);
     if(catsEnm.length){ CATEGORIAS_ENM.splice(0, CATEGORIAS_ENM.length, ...catsEnm); montarMapaEnm(); }
     return true;
   }
@@ -1735,7 +1764,7 @@ const AJ = (() => {
           ehFuncao, tiposArtista, tipoConhecido, infoTipo,
           categoriasEmpresa, categoriaEmpresaConhecida, categoriaEmpresa, categoriasEmpresaLista, infoCategoriaEmpresa,
           tagsBusca, TAGS_BUSCA_SUGERIDAS, endereco, localizacao,
-          ARQ_ATUACOES, usarCatalogo, carregarCatalogo, adicionarAtuacao, catalogoJson,
+          ARQ_ATUACOES, usarCatalogo, carregarCatalogo, adicionarAtuacao, catalogoJson, iconeSvg,
           nomeCompleto};
 })();
 
@@ -2682,7 +2711,7 @@ function criarIcone(id){
    Para não contar os próprios toques (o dono, testando): abra a lista uma vez com ?naoContar=1 no fim do endereço,
    em cada aparelho (?contar=1 volta a contar). */
 const FIREBASE = {projectId: "contatomusicos", apiKey: "AIzaSyCTDRjRPv_yIgXg2-yLyYnv31U3njzOPac"};   // vazio = não registra nada
-const VERSAO_LISTA = "v39.4";
+const VERSAO_LISTA = "v39.6";
 let naoContarCliques = false;
 try{
   const q = new URLSearchParams(location.search);
@@ -3813,14 +3842,18 @@ const passaVista = c => {
 };
 const rotuloArea = area => area === "instrumentos" ? "Instrumentos" : "Apenas funções";
 
+// v39.6: lê ícones SVG customizados dinamicamente do Lista_Contatos_Musicos_atuacoes.json (via AJ.iconeSvg)
 function criarChip(rotulo, qtd, matizCor, emoji, tom){
   const b = document.createElement("button");
   b.type = "button"; b.className = "chip"; b.setAttribute("aria-pressed", "false");
   b.setAttribute("aria-label", rotulo + ", " + qtd + (qtd === 1 ? " contato" : " contatos"));
   if(matizCor !== null) b.style.setProperty("--h", matizCor);
-  if(emoji){
+  const svg = emoji ? AJ.iconeSvg(rotulo) : "";
+  if(emoji || svg){
     const e = document.createElement("span");
-    e.className = "chip-emoji"; e.setAttribute("aria-hidden", "true"); e.textContent = emoji;
+    e.className = "chip-emoji"; e.setAttribute("aria-hidden", "true");
+    if(svg) e.innerHTML = svg;
+    else e.textContent = emoji;
     b.appendChild(e);
   }
   const t = document.createElement("span");
@@ -5650,7 +5683,7 @@ iniciar();
 <!--
 ================================================================
  LISTA DE CONTATOS DE MÚSICOS — CHANGELOG
- Arquivo: Lista_Contatos_Musicos_v39.4.html
+ Arquivo: Lista_Contatos_Musicos_v39.6.html
  Dados:   o HTML lê os mesmos arquivos do GitHub,
           Lista_Contatos_Musicos_contatos.json (com campos opcionais de referência,
           categoria, selos, disponibilidade, oculto, perfil e contatos) e
@@ -6760,6 +6793,16 @@ v39.4 — 2026-12-19
       * Quando marcado como restrito (ou registros antigos apenas no cofre):
         mantém exatamente o comportamento anterior com janela pedindo senha
         de cadastrado ou CPF verificado.
+
+v39.5 — 2026-12-19
+  - Ícone SVG próprio estilo emoji para o instrumento Cajon (substituindo
+    o emoji genérico 🥁 nos filtros e sugestões da lista).
+
+v39.6 — 2026-12-19
+  - Suporte genérico a ícones SVG customizados no Lista_Contatos_Musicos_atuacoes.json
+    (bloco "icones" + campo "icone" em qualquer instrumento, função, tipo
+    de artista ou categoria ENM, via AJ.iconeSvg), pronto para adicionar
+    outros instrumentos no futuro sem alterar o HTML.
   - Pendências:
       * A questão de contatos ocultos (que permanecem no contatos.json
         público com "oculto": true) e cadastros excluídos (cujo documento
