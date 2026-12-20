@@ -1269,5 +1269,16 @@
     "instagram": "laisbrazoficial",
     "whatsapp": "35988070462",
     "tipoWhatsapp": "Pessoal"
+  },
+  {
+    "nome": "Patrick Rodrigues",
+    "categoria": "musico",
+    "foto": "patrick-rodrigues.jpg",
+    "cidades": ["Passos/MG"],
+    "instrumentos": ["Bateria", "Cajon"],
+    "instagram": "patrickrodrigues110",
+    "email": "patrick_rodrigues7@hotmail.com",
+    "whatsapp": "35998136989",
+    "tipoWhatsapp": "Pessoal"
   }
 ]
