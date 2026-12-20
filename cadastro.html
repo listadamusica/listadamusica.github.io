@@ -57,13 +57,49 @@
     border-radius:10px; background:var(--card); font-size:.86rem; line-height:1.4;
   }
 
-  /* passos */
-  .passo{background:var(--card); border:1px solid var(--line); border-radius:14px; padding:14px; margin-top:12px}
-  .passo h2{margin:0 0 4px; font-size:1.02rem}
-  .passo h2::before{counter-increment:passo; content:counter(passo) ". "; color:var(--accent)}
+  /* passos — v25.0: visual mais acolhedor, leve destaque ao focar e emojis animados */
+  .passo{
+    background:var(--card); border:1px solid var(--line); border-radius:16px; padding:15px; margin-top:13px;
+    box-shadow:0 2px 10px rgba(29,27,22,.035); transition:border-color .2s, box-shadow .2s;
+  }
+  .passo:focus-within{border-color:color-mix(in srgb, var(--accent) 45%, var(--line)); box-shadow:0 5px 18px rgba(180,83,26,.08)}
+  .passo h2{margin:0 0 4px; font-size:1.05rem; display:flex; align-items:center; flex-wrap:wrap; gap:6px}
+  .passo h2::before{counter-increment:passo; content:counter(passo) ". "; color:var(--accent); font-weight:800}
   .passo.sem-numero h2::before{content:none}
-  .passo h2 small{font-weight:400; color:var(--muted); font-size:.85rem}
+  .passo h2 small{font-weight:400; color:var(--muted); font-size:.84rem}
   .passo.soltando{outline:3px dashed var(--accent); outline-offset:-6px}
+  .ico-sec{display:inline-block; font-size:1.12em; line-height:1; transform-origin:center; transition:transform .25s ease}
+  .passo:focus-within .ico-sec{animation:emojiPop .55s ease}
+  @keyframes emojiPop{
+    0%{transform:scale(1) rotate(0deg)}
+    35%{transform:scale(1.22) rotate(-8deg)}
+    70%{transform:scale(.96) rotate(6deg)}
+    100%{transform:scale(1) rotate(0deg)}
+  }
+  @keyframes entrarSuave{
+    from{opacity:0; transform:translateY(-4px)}
+    to{opacity:1; transform:translateY(0)}
+  }
+  @keyframes chipPop{
+    0%{transform:scale(1)}
+    45%{transform:scale(1.06)}
+    100%{transform:scale(1)}
+  }
+  .chip[aria-pressed="true"]{animation:chipPop .22s ease}
+  .chips-tabela:not([hidden]), .sugestoes-atuacao:not([hidden]){animation:entrarSuave .18s ease}
+  .box-recuperacao{
+    margin-top:16px; padding:12px 13px; border-radius:12px;
+    border:1px solid color-mix(in srgb, var(--accent) 32%, var(--line));
+    background:color-mix(in srgb, var(--accent-soft) 40%, var(--bg));
+  }
+  .box-recuperacao-cab{display:flex; align-items:center; gap:7px; font-size:.92rem; font-weight:750; color:var(--text)}
+  .box-recuperacao-cab span.badge-opt{font-size:.74rem; font-weight:600; color:var(--muted); background:var(--card); border:1px solid var(--line); border-radius:999px; padding:1px 8px}
+  .box-recuperacao .entrada{background:var(--card)}
+  .box-recuperacao .linha{margin-top:8px}
+  @media (prefers-reduced-motion: reduce){
+    .passo, .ico-sec{transition:none}
+    .passo:focus-within .ico-sec, .chip[aria-pressed="true"], .chips-tabela:not([hidden]), .sugestoes-atuacao:not([hidden]){animation:none}
+  }
   .dica{color:var(--muted); font-size:.82rem; line-height:1.4; margin:6px 0 0; overflow-wrap:anywhere}
   .dica.aviso{color:var(--aviso)}
   .dica.erro{color:var(--erro)}
@@ -551,7 +587,7 @@
   </div>
 
   <section id="sBusca" class="passo sem-numero busca" aria-labelledby="tbusca">
-    <h2 id="tbusca">Já tem cadastro?</h2>
+    <h2 id="tbusca"><span class="ico-sec" aria-hidden="true">🔍</span> Já tem cadastro?</h2>
     <p class="dica">Digite o seu WhatsApp ou o seu Instagram com @ na frente (ex.: @seuusuario): o seu cadastro aparece aqui, já preenchido, para você corrigir, completar ou atualizar sem refazer tudo. Depois de enviar, o organizador confere e atualiza a lista.</p>
     <label class="campo" for="fBusca">WhatsApp ou @Instagram do seu cadastro</label>
     <div class="linha">
@@ -573,7 +609,7 @@
     <p id="notaDoRapido" class="nota-rapido" role="status" hidden>✓ Trouxemos o que você preencheu no cadastro rápido. Complete o resto (nome, o que você toca, foto...) e envie.</p>
 
     <section class="passo" aria-labelledby="t1">
-      <h2 id="t1">Seus dados</h2>
+      <h2 id="t1"><span class="ico-sec" aria-hidden="true">🪪</span> Seus dados</h2>
 
       <div class="nome-apelido">
         <div>
@@ -650,50 +686,64 @@
         <p>O seu cadastro de músico é separado deste, com o mesmo WhatsApp. Depois de enviar este, toque em <strong>Criar meu cadastro de músico</strong>: lá você escolhe os instrumentos e marca o selo <strong>Membro ABC</strong>.</p>
       </div>
 
-      <div id="boxAtuacoes">
-      <div class="campo" id="rotInstr">Instrumentos e funções <b id="obrigatorioInstr" aria-hidden="true">*</b></div>
-      <p id="dicaInstr" class="dica">Digite seu instrumento ou função (os nomes aparecem automaticamente) ou abra a tabela de balões para escolher.</p>
+      <div id="boxMusicoEmpresas">
+        <label class="campo" for="fMusicoEmpresas">🏢 Tem uma empresa na música (ENM)? Informe o @ dela <span>(opcional)</span></label>
+        <input id="fMusicoEmpresas" class="entrada" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Ex.: @suaempresa">
+        <p class="dica">Se a empresa estiver cadastrada na lista, aparecerá junto aos seus instrumentos.</p>
+      </div>
+    </section>
+
+    <section id="secInstrumentos" class="passo" aria-labelledby="rotInstr">
+      <div class="atuacao-cab" style="margin-bottom:4px">
+        <h2 id="rotInstr"><span class="ico-sec" aria-hidden="true">🎸</span> Instrumentos <b id="obrigatorioInstr" aria-hidden="true">*</b></h2>
+        <button id="btnTabelaInstr" class="btn-tabela" type="button" aria-expanded="false" aria-controls="chipsInstr">📋 Abrir tabela</button>
+      </div>
+      <p id="dicaInstr" class="dica">Digite seu instrumento (os nomes aparecem automaticamente) ou abra a tabela de balões para escolher.</p>
 
       <div id="boxSelecionadosInstr" class="selecionados-box" hidden>
-        <p class="selecionados-rotulo">Selecionados (toque para remover)</p>
+        <p class="selecionados-rotulo">✨ Selecionados (toque para remover)</p>
         <div id="chipsSelecionados" class="chips"></div>
       </div>
 
       <div class="atuacao-bloco">
-        <div class="atuacao-cab">
-          <label class="campo" for="fOutroInstr">Instrumentos</label>
-          <button id="btnTabelaInstr" class="btn-tabela" type="button" aria-expanded="false" aria-controls="chipsInstr">📋 Abrir tabela</button>
-        </div>
         <div class="linha">
-          <input id="fOutroInstr" class="entrada" type="text" maxlength="30" autocomplete="off" placeholder="Digite o instrumento (ex.: Violão, Bateria, Sanfona…)" aria-describedby="msgInstr">
+          <input id="fOutroInstr" class="entrada" type="text" maxlength="30" autocomplete="off" placeholder="Digite o instrumento (ex.: Violão, Bateria, Sanfona…)" aria-label="Digite seu instrumento" aria-describedby="msgInstr">
           <button id="addInstr" class="btn" type="button">Adicionar</button>
         </div>
         <div id="sugestoesInstr" class="chips sugestoes-atuacao" role="group" aria-label="Sugestões de instrumentos" hidden></div>
         <div id="chipsInstr" class="chips chips-tabela" role="group" aria-labelledby="rotInstr" aria-describedby="dicaInstr" hidden></div>
       </div>
+    </section>
+
+    <section id="secFuncoes" class="passo" aria-labelledby="rotFuncoes">
+      <div class="atuacao-cab" style="margin-bottom:4px">
+        <h2 id="rotFuncoes"><span class="ico-sec" aria-hidden="true">🎛️</span> Funções <small>(opcional se já marcou instrumento)</small></h2>
+        <button id="btnTabelaFuncoes" class="btn-tabela" type="button" aria-expanded="false" aria-controls="chipsFuncoes">📋 Abrir tabela</button>
+      </div>
+      <p class="dica">Atua nos bastidores ou em produção (som, luz, roadie, produtor, vocal, arranjador…)? Digite abaixo ou abra a tabela.</p>
 
       <div class="atuacao-bloco">
-        <div class="atuacao-cab">
-          <label class="campo" for="fOutraFuncao">Funções</label>
-          <button id="btnTabelaFuncoes" class="btn-tabela" type="button" aria-expanded="false" aria-controls="chipsFuncoes">📋 Abrir tabela</button>
-        </div>
         <div class="linha">
-          <input id="fOutraFuncao" class="entrada" type="text" maxlength="30" autocomplete="off" placeholder="Digite a função (ex.: Técnico de som, Roadie, Produtor…)" aria-describedby="msgInstr">
+          <input id="fOutraFuncao" class="entrada" type="text" maxlength="30" autocomplete="off" placeholder="Digite a função (ex.: Técnico de som, Roadie, Produtor…)" aria-label="Digite sua função" aria-describedby="msgInstr">
           <button id="addFuncao" class="btn" type="button">Adicionar</button>
         </div>
         <div id="sugestoesFuncoes" class="chips sugestoes-atuacao" role="group" aria-label="Sugestões de funções" hidden></div>
-        <div id="chipsFuncoes" class="chips chips-tabela" role="group" aria-label="Funções" aria-describedby="dicaInstr" hidden></div>
+        <div id="chipsFuncoes" class="chips chips-tabela" role="group" aria-labelledby="rotFuncoes" aria-describedby="dicaInstr" hidden></div>
       </div>
       <p id="msgInstr" class="dica" aria-live="polite"></p>
 
       <div id="ordemInstr" class="ordem" hidden>
-        <p id="ordemTit" class="ordem-titulo">Sua ordem
-          <small>Use as setas para mudar a ordem.</small>
+        <p id="ordemTit" class="ordem-titulo">🔢 Sua ordem no perfil
+          <small>Use as setas para definir o que aparece primeiro.</small>
         </p>
         <ol id="listaOrdem" class="ordem-lista" aria-labelledby="ordemTit"></ol>
       </div>
+    </section>
 
-      </div>
+    <section id="secDisponibilidade" class="passo" aria-labelledby="tDisp">
+      <h2 id="tDisp"><span class="ico-sec" aria-hidden="true">📅</span> Disponibilidade <small>(opcional)</small></h2>
+      <p class="dica">Marque abaixo se você tem agenda fixa com algum conjunto, banda ou artista — os selos avisam a quem procura se você aceita free-lances.</p>
+
       <div id="boxIfc">
         <label class="marcar marcar-ifc" for="fIfc">
           <input id="fIfc" type="checkbox">
@@ -748,15 +798,10 @@
           <p class="dica">Se o @ estiver cadastrado na lista, aparecerá junto ao selo ABC (se ainda não estiver, fica salvo para o futuro).</p>
         </div>
       </div>
-      <div id="boxMusicoEmpresas">
-        <label class="campo" for="fMusicoEmpresas">Tem uma empresa na música (ENM)? Informe o @ dela <span>(opcional)</span></label>
-        <input id="fMusicoEmpresas" class="entrada" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Ex.: @suaempresa">
-        <p class="dica">Se a empresa estiver cadastrada na lista, aparecerá junto aos seus instrumentos.</p>
-      </div>
     </section>
 
     <section class="passo" aria-labelledby="t2">
-      <h2 id="t2">Onde você mora</h2>
+      <h2 id="t2"><span class="ico-sec" aria-hidden="true">📍</span> <span id="t2Texto">Onde você mora</span></h2>
 
       <div class="acoes" style="margin-top:6px"><button id="usarLocal" class="btn" type="button">📍 Usar minha localização</button></div>
       <div id="confirmaLocal" class="caixa-aviso" role="status" hidden>
@@ -804,7 +849,7 @@
     </section>
 
     <section class="passo" aria-labelledby="t3">
-      <h2 id="t3">Como falar com você</h2>
+      <h2 id="t3"><span class="ico-sec" aria-hidden="true">📱</span> Como falar com você</h2>
 
       <label class="campo" for="fWhats">WhatsApp (número de cadastro), com DDD <b aria-hidden="true">*</b></label>
       <input id="fWhats" class="entrada" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="(35) 98808-9192" aria-describedby="dicaWhats">
@@ -836,17 +881,34 @@
       </div>
 
       <div id="maisContatos">
-        <label class="campo" for="fEmail">E-mail</label>
+        <label class="campo" for="fEmail">📧 E-mail <span>(opcional)</span></label>
         <input id="fEmail" class="entrada" type="email" inputmode="email" maxlength="120" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="nome@exemplo.com">
 
-        <div class="campo" id="rotTels">Outros telefones</div>
+        <div id="boxRecuperacao" class="box-recuperacao">
+          <div class="box-recuperacao-cab">
+            <span>🆘 Telefone de recuperação</span>
+            <span class="badge-opt">opcional</span>
+          </div>
+          <p class="dica" style="margin-top:4px">Um número reserva (parente, cônjuge ou amigo) caso precisem te achar numa emergência ou você perca o telefone. Fica recolhido no botão “Telefone de Recuperação” (sem WhatsApp direto).</p>
+          <div class="linha">
+            <input id="fRecNumero" class="entrada" type="tel" inputmode="tel" maxlength="20" autocomplete="off" placeholder="(35) 99999-0000" aria-label="Número do telefone de recuperação" aria-describedby="msgRec">
+            <input id="fRecContato" class="entrada" type="text" maxlength="40" autocomplete="off" placeholder="Falar com (ex.: Mãe, Esposa, Irmão)" aria-label="Telefone de recuperação: falar com (opcional)">
+          </div>
+          <label class="marcar" for="fRecRestrito" style="margin-top:8px">
+            <input id="fRecRestrito" type="checkbox">
+            <span>🔒 Deixar restrito <small>(abre janela pedindo senha de cadastrado ou CPF verificado para ver o número; sem marcar, abre direto ao clicar)</small></span>
+          </label>
+          <p id="msgRec" class="dica" aria-live="polite"></p>
+        </div>
+
+        <div class="campo" id="rotTels">📞 Outros telefones <span>(opcional)</span></div>
         <div id="listaTels" class="itens" role="group" aria-labelledby="rotTels"></div>
         <div class="acoes"><button id="addTel" class="btn pequeno" type="button">+ Adicionar outro número</button></div>
       </div>
     </section>
 
     <section class="passo" aria-labelledby="t3b">
-      <h2 id="t3b">Redes sociais e internet</h2>
+      <h2 id="t3b"><span class="ico-sec" aria-hidden="true">🌐</span> Redes sociais e internet</h2>
 
       <label class="campo" for="fInsta">Instagram <span>(opcional)</span></label>
       <input id="fInsta" class="entrada" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="@seuusuario ou link do perfil" aria-describedby="dicaInsta">
@@ -866,7 +928,7 @@
     </section>
 
     <section id="sFoto" class="passo" aria-labelledby="t4">
-      <h2 id="t4">Foto e recado <small>(opcional)</small></h2>
+      <h2 id="t4"><span class="ico-sec" aria-hidden="true">📸</span> Foto e recado <small>(opcional)</small></h2>
 
       <div id="fotoVazia" class="foto-vazia">Com foto, fica mais fácil te reconhecerem; sem foto, aparecem as suas iniciais, e tudo bem. A foto é enquadrada aqui, no seu aparelho: só uma versão pequena (256 px) é enviada, nunca a original.</div>
 
@@ -929,7 +991,7 @@
     </section>
 
     <section class="passo" aria-labelledby="tperfil">
-      <h2 id="tperfil">Perfil completo <small>(opcional)</small></h2>
+      <h2 id="tperfil"><span class="ico-sec" aria-hidden="true">✨</span> Perfil completo <small>(opcional)</small></h2>
       <p class="dica">Fale mais sobre você. As hashtags aparecem no seu cartão, na lista. A bio, os serviços e os vídeos aparecem quando alguém toca em “Ver perfil completo”. Pode deixar tudo em branco.</p>
       <details id="maisPerfil">
         <summary>Escrever hashtags, bio, serviços e vídeos</summary>
@@ -954,7 +1016,7 @@
     </section>
 
     <section class="passo" aria-labelledby="t5">
-      <h2 id="t5">Conferir e enviar</h2>
+      <h2 id="t5"><span class="ico-sec" aria-hidden="true">🚀</span> Conferir e enviar</h2>
       <p class="dica">Assim você vai aparecer na lista. Tudo muda aqui na hora; toque nos botões do cartão para ver o telefone e o perfil completo.</p>
       <div class="previa-fundo">
         <iframe id="previaLista" class="previa-lista" title="Prévia: o seu cartão como vai aparecer na lista" hidden></iframe>
@@ -973,7 +1035,7 @@
 
       <div id="erros" class="erros" role="alert" hidden></div>
       <div class="enviar-bloco">
-        <button id="enviar" class="btn principal grande" type="submit">Enviar meu cadastro</button>
+        <button id="enviar" class="btn principal grande" type="submit">🚀 Enviar meu cadastro</button>
       </div>
       <p class="dica centro">Seus dados são usados só para esta lista.</p>
     </section>
@@ -1043,7 +1105,7 @@
 
   <footer>
     <div class="creditos">Criado por <strong>Saulo Henrique Fernandes</strong> · <a href="https://www.instagram.com/saulohenriquef" target="_blank" rel="noopener">@saulohenriquef</a></div>
-    Cadastro de Músicos · Lista de Contatos de Músicos · v24.0
+    Cadastro de Músicos · Lista de Contatos de Músicos · v25.0
   </footer>
 </div>
 
@@ -1498,7 +1560,7 @@ const reduzMovimento = () => !!(window.matchMedia && matchMedia("(prefers-reduce
 const rolarPara = (el, bloco) => el.scrollIntoView({block: bloco || "center", behavior: reduzMovimento() ? "auto" : "smooth"});
 
 /* ---------- ajustes ---------- */
-const VERSAO = "v24.0";
+const VERSAO = "v25.0";
 const PAGINA = "Cadastro_Musicos_" + VERSAO;
 // Firebase = o banco onde os cadastros chegam (Firestore). Estes dois dados NÃO são segredos: qualquer página que usa o Firebase os mostra.
 // Quem protege o banco são as regras do Firestore (arquivo Firestore_Regras_Cadastros_v14.rules: publique-as ANTES desta página).
@@ -2151,6 +2213,25 @@ function desenharSelecionados(){
   });
 }
 
+// v24.1: balão "✏️ Outros" no fim da tabela de instrumentos e da tabela de funções (leva o foco direto ao campo de digitar)
+function chipOutrosTabela(ehFuncao){
+  const b = criar("button", "chip");
+  b.type = "button";
+  b.style.setProperty("--h", "48");
+  const em = criar("span", "chip-emoji", "✏️");
+  em.setAttribute("aria-hidden", "true");
+  b.append(em, criar("span", "", "Outros"));
+  b.addEventListener("click", () => {
+    const campo = $(ehFuncao ? "fOutraFuncao" : "fOutroInstr");
+    rolarPara(campo, "center");
+    campo.focus({preventScroll: true});
+    avisar("msgInstr", ehFuncao
+      ? "Escreva o nome da sua função no campo acima e toque em Adicionar."
+      : "Escreva o nome do seu instrumento no campo acima e toque em Adicionar.");
+  });
+  return b;
+}
+
 function desenharInstrumentos(foco){
   const box = $("chipsInstr");
   box.textContent = "";
@@ -2160,9 +2241,11 @@ function desenharInstrumentos(foco){
   const listaInstr = nomes.filter(nome => !ehFuncaoAqui(nome));
   const listaFunc = nomes.filter(nome => ehFuncaoAqui(nome));
   listaInstr.forEach(nome => box.appendChild(chipInstrumento(nome)));
+  box.appendChild(chipOutrosTabela(false));
   const boxF = $("chipsFuncoes");
   boxF.textContent = "";
   listaFunc.forEach(nome => boxF.appendChild(chipInstrumento(nome)));
+  boxF.appendChild(chipOutrosTabela(true));
   atualizarBotaoTabela(false, listaInstr.length);
   atualizarBotaoTabela(true, listaFunc.length);
   desenharSelecionados();
@@ -2935,6 +3018,25 @@ function coletar(){
     if(t.restrito === true) o.restrito = true;
     tels.push(o.rotulo || o.contato || o.restrito ? o : d);
   });
+  // v25.0: campo dedicado opcional de Telefone de Recuperação (entra em c.telefones com rotulo "Recuperação")
+  const recBruto = String($("fRecNumero") ? $("fRecNumero").value : "").trim();
+  const recContato = limparContatoFone($("fRecContato") ? $("fRecContato").value : "");
+  const recRestrito = !!($("fRecRestrito") && $("fRecRestrito").checked);
+  if(recBruto || recContato){
+    const dRec = nacional(recBruto);
+    if(!foneValido(dRec)){
+      falha("fRecNumero", "Telefone de recuperação: precisa ter DDD e número (10 ou 11 dígitos); de outro país, + e o código do país.");
+    }else if(dRec !== whats && !tels.some(x => numeroDe(x) === dRec)){
+      if(tels.length >= MAX_TELEFONES){
+        falha("fRecNumero", "Dá para colocar até " + MAX_TELEFONES + " telefones extras no total (somando “Outros telefones” e “Recuperação”).");
+      }else{
+        const oRec = {numero: dRec, rotulo: TIPO_RECUPERACAO};
+        if(recContato) oRec.contato = recContato;
+        if(recRestrito) oRec.restrito = true;
+        tels.push(oRec);
+      }
+    }
+  }
 
   const lks = [];
   links.forEach((l, i) => {
@@ -3317,6 +3419,7 @@ function estadoVazio(e){
     !(e.instr || []).length && !(e.catsEmpresa || []).length && !(e.tagsBusca || []).length && !String(e.enderecoEnm || "").trim() && !e.localizacaoEnm &&
     !(e.cidades || []).length && !String(e.whats || "").trim() &&
     !String(e.insta || "").trim() && !String(e.email || "").trim() && !String(e.youtube || "").trim() && !(e.tels || []).length &&
+    !String(e.recNumero || "").trim() && !String(e.recContato || "").trim() &&
     !(e.links || []).length && !String(e.obs || "").trim() && !e.ifc && !e.membroAbc && !e.foto && !e.logo &&
     !String(e.hash || "").trim() && !String(e.bio || "").trim() && !String(e.servicos || "").trim() &&
     !(e.videos || []).some(u => String(u || "").trim()) && !e.edit;
@@ -3333,6 +3436,7 @@ function estadoAtual(){
     musicoEmpresas: $("fMusicoEmpresas") ? $("fMusicoEmpresas").value : "",
     whats: $("fWhats").value, tipoWhats: $("fTipoWhats").value, tipoWhatsOutro: $("fTipoWhatsOutro").value, tipoWhatsOriginalVazio,
     contatoWhats: $("fContatoWhats").value, ocultarWhats: $("fOcultarWhats").checked, insta: $("fInsta").value, email: $("fEmail").value, youtube: $("fYoutube").value,
+    recNumero: $("fRecNumero") ? $("fRecNumero").value : "", recContato: $("fRecContato") ? $("fRecContato").value : "", recRestrito: !!($("fRecRestrito") && $("fRecRestrito").checked),
     tels: telefones, links, obs: $("fObs").value,
     hash: $("fHashtags").value, bio: $("fBio").value, servicos: $("fServicos").value, videos: videos.map(v => v.url),
     edit: edit ? {fonte: edit.fonte, nome: edit.nome, publicado: edit.publicado, anterior: edit.anterior, docId: edit.docId,
@@ -3412,6 +3516,9 @@ function restaurarRascunho(){
     $("fInsta").value = cortar(e.insta, MAX_URL);
     $("fEmail").value = cortar(e.email, MAX_EMAIL);
     $("fYoutube").value = cortar(e.youtube, MAX_URL);
+    if($("fRecNumero")) $("fRecNumero").value = cortar(e.recNumero, 20);
+    if($("fRecContato")) $("fRecContato").value = cortar(e.recContato, MAX_CONTATO_FONE);
+    if($("fRecRestrito")) $("fRecRestrito").checked = e.recRestrito === true;
     telefones = (Array.isArray(e.tels) ? e.tels : []).slice(0, MAX_TELEFONES).map(t => ({   // rascunho antigo tem "rotulo"; o novo, tipo/outro
       ...(t && typeof t.tipo === "string" && (TIPOS_FONE.includes(t.tipo) || t.tipo === TIPO_OUTRO) ? {tipo: t.tipo, outro: cortar(t.outro, MAX_ROTULO)} : tipoDoRotulo(cortar(t && t.rotulo, MAX_ROTULO))),
       numero: cortar(t && t.numero, 20), contato: cortar(t && t.contato, MAX_CONTATO_FONE), restrito: !!(t && t.restrito)}));
@@ -3892,8 +3999,26 @@ function preencherContato(c){
   $("fInsta").value = c.instagram ? "@" + c.instagram : "";
   $("fEmail").value = c.email || "";
   $("fYoutube").value = c.youtube || "";
-  telefones = (c.telefones || []).map(t => typeof t === "string" ? {...tipoDoRotulo(""), numero: formatarTel(t), contato: "", restrito: false}
-    : (t && t.numero ? {...tipoDoRotulo(t.rotulo || ""), numero: formatarTel(t.numero), contato: t.contato || "", restrito: t.restrito === true} : null)).filter(Boolean);
+  if($("fRecNumero")) $("fRecNumero").value = "";
+  if($("fRecContato")) $("fRecContato").value = "";
+  if($("fRecRestrito")) $("fRecRestrito").checked = false;
+  let recPreenchido = false;
+  telefones = [];
+  (c.telefones || []).forEach(t => {
+    if(typeof t === "string"){
+      telefones.push({...tipoDoRotulo(""), numero: formatarTel(t), contato: "", restrito: false});
+      return;
+    }
+    if(!t || !t.numero) return;
+    if(!recPreenchido && (t.recuperacao === true || norm(t.rotulo || "") === norm(TIPO_RECUPERACAO)) && $("fRecNumero")){
+      recPreenchido = true;
+      $("fRecNumero").value = formatarTel(t.numero);
+      if($("fRecContato")) $("fRecContato").value = t.contato || "";
+      if($("fRecRestrito")) $("fRecRestrito").checked = t.restrito === true;
+      return;
+    }
+    telefones.push({...tipoDoRotulo(t.rotulo || ""), numero: formatarTel(t.numero), contato: t.contato || "", restrito: t.restrito === true});
+  });
   links = (c.links || []).map(l => ({rotulo: l.rotulo || "", url: l.url}));
   $("fObs").value = c.observacoes || "";
   $("fHashtags").value = (c.hashtags || []).map(h => "#" + h).join(" ");
@@ -3909,6 +4034,7 @@ function formularioVazio(){
   return !String($("fNome").value).trim() && !String($("fApelido").value).trim() && !String($("fReferencia").value).trim() && $("fCategoria").value === "musico" &&
     !instr.length && !cidades.length && !String($("fWhats").value).trim() && !String($("fInsta").value).trim() && !String($("fEmail").value).trim() && !String($("fYoutube").value).trim() &&
     !telefones.some(t => String(t.numero || "").trim() || String(t.contato || "").trim()) && !String($("fContatoWhats").value).trim() &&
+    !String($("fRecNumero") ? $("fRecNumero").value : "").trim() && !String($("fRecContato") ? $("fRecContato").value : "").trim() &&
     !links.some(l => String(l.url || "").trim() || String(l.rotulo || "").trim()) && !String($("fObs").value).trim() &&
     !$("fIfc").checked && !$("fMembroAbc").checked && !fonte && !logoNova && !String($("fHashtags").value).trim() && !String($("fBio").value).trim() &&
     !String($("fServicos").value).trim() && !videos.some(v => String(v.url || "").trim()) && !edit;
@@ -4964,7 +5090,9 @@ function zerarTudo(){
   logoNova = ""; logoLista = ""; logoRemovida = false; atualizarLogoUI();
   previaFoneAberto = false; previaPerfilAberto = false;
   funcoesDigitadas = new Set(); tipoOutroAberto = false;
-  ["fNome", "fApelido", "fCidade", "fOutroInstr", "fOutraFuncao", "fTipoOutro", "fCatEnmOutro", "fTagBusca", "fEnderecoEnm", "fCoordEnm", "fIfcBandas", "fAbcProjetos", "fAbcMembros", "fEnmProprietarios", "fMusicoEmpresas", "fWhats", "fInsta", "fEmail", "fYoutube", "fObs", "fHashtags", "fBio", "fServicos", "campoIsca"].forEach(id => { if($(id)) $(id).value = ""; });
+  ["fNome", "fApelido", "fCidade", "fOutroInstr", "fOutraFuncao", "fTipoOutro", "fCatEnmOutro", "fTagBusca", "fEnderecoEnm", "fCoordEnm", "fIfcBandas", "fAbcProjetos", "fAbcMembros", "fEnmProprietarios", "fMusicoEmpresas", "fWhats", "fRecNumero", "fRecContato", "fInsta", "fEmail", "fYoutube", "fObs", "fHashtags", "fBio", "fServicos", "campoIsca"].forEach(id => { if($(id)) $(id).value = ""; });
+  if($("fRecRestrito")) $("fRecRestrito").checked = false;
+  if($("msgRec")) avisar("msgRec", "");
   if($("boxCatEnmOutro")) $("boxCatEnmOutro").hidden = true;
   if($("detTagsSugeridas")) $("detTagsSugeridas").open = false;
   if($("detCoordEnm")) $("detCoordEnm").open = false;
@@ -5059,14 +5187,17 @@ function atualizarCamposCategoria(){
   if($("blocoEnderecoEnm")) $("blocoEnderecoEnm").hidden = !empresa;
   $("boxConviteMusico").hidden = !artista;  // v16.0: no lugar da pergunta do free-lance (o músico é outro cadastro, com o mesmo número)
   $("boxOcultarWhats").hidden = !artista;   // "Ocultar número de cadastro" é só para artista/banda (ABC)
-  $("boxAtuacoes").hidden = !musico;        // v16.0: instrumentos e funções só no cadastro de músico
+  if($("secInstrumentos")) $("secInstrumentos").hidden = !musico;         // v25.0: balões separados para Instrumentos, Funções e Disponibilidade
+  if($("secFuncoes")) $("secFuncoes").hidden = !musico;
+  if($("secDisponibilidade")) $("secDisponibilidade").hidden = !musico;
   $("obrigatorioInstr").hidden = !musico;
   $("boxIfc").hidden = !musico;
   $("boxMembroAbc").hidden = !musico;
   $("opcoesIfc").hidden = !musico || !$("fIfc").checked;
   $("opcoesMembroAbc").hidden = !musico || !$("fMembroAbc").checked;
   if($("boxMusicoEmpresas")) $("boxMusicoEmpresas").hidden = empresa;
-  if($("t2")) $("t2").textContent = empresa ? "Onde fica a empresa" : "Onde você mora";
+  if($("t2Texto")) $("t2Texto").textContent = empresa ? "Onde fica a empresa" : "Onde você mora";
+  else if($("t2")) $("t2").textContent = empresa ? "Onde fica a empresa" : "Onde você mora";
 }
 ["fIfcBandas", "fAbcProjetos", "fAbcMembros", "fEnmProprietarios", "fMusicoEmpresas"].forEach(id => { if($(id)) $(id).addEventListener("input", mudou); });
 const apelidoDe = n => { const m = String(n || "").match(/^(.*?)\s*(\([^()]*\))$/); return m ? [m[1], " " + m[2]] : [String(n || ""), ""]; };
@@ -5109,7 +5240,16 @@ $("fTipoWhats").addEventListener("change", () => {
   if(!outro.hidden) outro.focus();
   mudou();
 });
-["fTipoWhatsOutro", "fContatoWhats"].forEach(id => $(id).addEventListener("input", mudou));
+["fTipoWhatsOutro", "fContatoWhats", "fRecContato"].forEach(id => { if($(id)) $(id).addEventListener("input", mudou); });
+if($("fRecNumero")){
+  $("fRecNumero").addEventListener("input", () => { avisar("msgRec", ""); mudou(); });
+  $("fRecNumero").addEventListener("blur", () => {
+    const d = nacional($("fRecNumero").value);
+    if(foneValido(d)) $("fRecNumero").value = formatarTel(d);
+    mudou();
+  });
+}
+if($("fRecRestrito")) $("fRecRestrito").addEventListener("change", mudou);
 $("fOcultarWhats").addEventListener("change", mudou);
 $("fWhats").addEventListener("blur", () => {
   const d = nacional($("fWhats").value);
@@ -5152,11 +5292,11 @@ $("addInstr").addEventListener("click", () => adicionarInstrumentoDigitado("fOut
 $("addFuncao").addEventListener("click", () => adicionarInstrumentoDigitado("fOutraFuncao"));
 $("btnTabelaInstr").addEventListener("click", () => {
   $("chipsInstr").hidden = !$("chipsInstr").hidden;
-  atualizarBotaoTabela(false, $("chipsInstr").children.length);
+  atualizarBotaoTabela(false, $("chipsInstr").querySelectorAll(".chip[data-k]").length);
 });
 $("btnTabelaFuncoes").addEventListener("click", () => {
   $("chipsFuncoes").hidden = !$("chipsFuncoes").hidden;
-  atualizarBotaoTabela(true, $("chipsFuncoes").children.length);
+  atualizarBotaoTabela(true, $("chipsFuncoes").querySelectorAll(".chip[data-k]").length);
 });
 $("fTipoOutro").addEventListener("input", () => {
   if(!tipoOutroAberto) return;
@@ -5929,7 +6069,7 @@ funilCadastro.iniciar();
 <!--
 ================================================================
  CADASTRO DE MÚSICOS — LISTA DE CONTATOS DE MÚSICOS — CHANGELOG
- Arquivo: Cadastro_Musicos_v24.0.html
+ Arquivo: Cadastro_Musicos_v25.0.html
  Dados:   cada cadastro vira um documento na pasta "cadastros" do
           Firestore (Firebase) do projeto, com o WhatsApp (só dígitos)
           como nome e status "pendente",
@@ -5942,6 +6082,24 @@ funilCadastro.iniciar();
           nada: fica em modo demonstração, como na v1.
 ================================================================
 
+v25.0 — 2026-12-19
+  - Reorganização visual do formulário em balões/cartões independentes:
+      * Cartão exclusivo para "🎸 Instrumentos", cartão exclusivo para
+        "🎛️ Funções" e cartão exclusivo chamado "📅 Disponibilidade" para
+        os selos IFC e Membro ABC (ocultos automaticamente para ABC/ENM).
+  - Telefone de Recuperação opcional já exposto em destaque na seção de
+    contato ("🆘 Telefone de recuperação"), com campo de número, "Falar
+    com" e checkbox "🔒 Deixar restrito" (desmarcado por padrão), sem
+    precisar clicar em "+ Adicionar outro número" — totalmente integrado
+    ao rascunho, edição, validação e limite de telefones do Firestore.
+  - Visual mais bonito e animado com emojis em todas as seções, destaque
+    suave no cartão em foco e micro-animações leves (respeitando
+    prefers-reduced-motion).
+----------------------------------------------------------------
+v24.1 — 2026-12-19
+  - Balão "✏️ Outros" mantido no final da tabela de Instrumentos e da
+    tabela de Funções (ao tocar, leva direto para o campo de digitar).
+----------------------------------------------------------------
 v24.0 — 2026-12-19
   - Seção de Instrumentos e Funções compactada (página muito menor
     verticalmente):
