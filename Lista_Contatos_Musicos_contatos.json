@@ -10,7 +10,7 @@
     "email": "saulohenriqueev@gmail.com",
     "whatsapp": "35988089192",
     "tipoWhatsapp": "Pessoal",
-    "telefones": [{ "rotulo": "Recuperação", "recuperacao": true, "cofre": "35988089192_0" }]
+    "telefones": [{ "rotulo": "Recuperação", "recuperacao": true, "restrito": true, "cofre": "35988089192_0" }]
   },
   {
     "nome": "Zezé",
@@ -1283,5 +1283,16 @@
     "email": "patrick_rodrigues7@hotmail.com",
     "whatsapp": "35998136989",
     "tipoWhatsapp": "Pessoal"
+  },
+  {
+    "nome": "Igor Faria (Igor Batera)",
+    "categoria": "musico",
+    "foto": "igor-faria-igor-batera.jpg",
+    "cidades": ["Franca/SP"],
+    "instrumentos": ["Bateria", "Cajon"],
+    "instagram": "igor_faria_19",
+    "whatsapp": "16992831831",
+    "tipoWhatsapp": "Pessoal",
+    "contatoWhatsapp": "Igor"
   }
 ]
