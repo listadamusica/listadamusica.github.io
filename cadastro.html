@@ -210,6 +210,16 @@
   .btn-tabela:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
   .sugestoes-atuacao{margin-top:8px; row-gap:8px}
   .sugestoes-atuacao[hidden]{display:none}
+  .freq-box{margin-top:8px}
+  .freq-box[hidden]{display:none}
+  .freq-rotulo{margin:0 0 6px; font-size:.74rem; font-weight:650; color:var(--muted)}
+  .freq-box .chips{row-gap:8px}
+  .freq-box .chip{position:relative}
+  .freq-box .chip[data-ordem]::after{
+    content:attr(data-ordem); position:absolute; top:-9px; right:-6px; min-width:22px; height:22px; padding:0 6px;
+    display:grid; place-items:center; border-radius:11px; box-shadow:0 0 0 2px var(--card);
+    background:hsl(var(--h) 66% 26%); color:#fff; font-size:.78rem; font-weight:800; line-height:1;
+  }
   .chips-tabela{
     margin-top:10px; padding:12px 10px 10px; border:1px solid var(--line); border-radius:12px;
     background:var(--bg); row-gap:12px;
@@ -712,6 +722,10 @@
           <button id="addInstr" class="btn" type="button">Adicionar</button>
         </div>
         <div id="sugestoesInstr" class="chips sugestoes-atuacao" role="group" aria-label="Sugestões de instrumentos" hidden></div>
+        <div id="boxFreqInstr" class="freq-box">
+          <p class="freq-rotulo">Mais frequentes</p>
+          <div id="chipsFreqInstr" class="chips" role="group" aria-label="Instrumentos mais frequentes"></div>
+        </div>
         <div id="chipsInstr" class="chips chips-tabela" role="group" aria-labelledby="rotInstr" aria-describedby="dicaInstr" hidden></div>
       </div>
 
@@ -725,6 +739,10 @@
           <button id="addFuncao" class="btn" type="button">Adicionar</button>
         </div>
         <div id="sugestoesFuncoes" class="chips sugestoes-atuacao" role="group" aria-label="Sugestões de funções" hidden></div>
+        <div id="boxFreqFuncoes" class="freq-box">
+          <p class="freq-rotulo">Mais frequentes</p>
+          <div id="chipsFreqFuncoes" class="chips" role="group" aria-label="Funções mais frequentes"></div>
+        </div>
         <div id="chipsFuncoes" class="chips chips-tabela" role="group" aria-label="Funções" aria-describedby="dicaInstr" hidden></div>
       </div>
       <p id="msgInstr" class="dica" aria-live="polite"></p>
@@ -1102,7 +1120,7 @@
 
   <footer>
     <div class="creditos">Criado por <strong>Saulo Henrique Fernandes</strong> · <a href="https://www.instagram.com/saulohenriquef" target="_blank" rel="noopener">@saulohenriquef</a></div>
-    Cadastro de Músicos · Lista de Contatos de Músicos · v25.1
+    Cadastro de Músicos · Lista de Contatos de Músicos · v25.2
   </footer>
 </div>
 
@@ -1557,7 +1575,7 @@ const reduzMovimento = () => !!(window.matchMedia && matchMedia("(prefers-reduce
 const rolarPara = (el, bloco) => el.scrollIntoView({block: bloco || "center", behavior: reduzMovimento() ? "auto" : "smooth"});
 
 /* ---------- ajustes ---------- */
-const VERSAO = "v25.1";
+const VERSAO = "v25.2";
 const PAGINA = "Cadastro_Musicos_" + VERSAO;
 // Firebase = o banco onde os cadastros chegam (Firestore). Estes dois dados NÃO são segredos: qualquer página que usa o Firebase os mostra.
 // Quem protege o banco são as regras do Firestore (arquivo Firestore_Regras_Cadastros_v14.rules: publique-as ANTES desta página).
@@ -2179,6 +2197,53 @@ function atualizarSugestoesAtuacao(ehFuncao){
   box.hidden = box.children.length === 0;
 }
 
+// v25.2: 5 instrumentos e 5 funções mais frequentes na lista (inicia com o top 5 atual e atualiza ao ler contatos.json)
+let topInstr = ["Cajon", "Acordeon", "Bateria", "Teclado", "Violão"];
+let topFuncoes = ["Vocal", "T. Som", "VS Player", "Roadie", "Produtor geral"];
+
+function atualizarMaisFrequentes(contatos){
+  if(!Array.isArray(contatos) || !contatos.length) return;
+  const contI = new Map(), contF = new Map();
+  contatos.forEach(c => {
+    if(!c || c.oculto) return;
+    if(c.categoria && c.categoria !== "musico") return;
+    (Array.isArray(c.instrumentos) ? c.instrumentos : []).forEach(raw => {
+      const nome = AJ.instrumento(String(raw || "").trim());
+      if(!nome || !INSTRUMENTOS.some(x => mesmoInstr(x, nome))) return;
+      const mapa = ehFuncaoAqui(nome) ? contF : contI;
+      mapa.set(nome, (mapa.get(nome) || 0) + 1);
+    });
+  });
+  const pegarTop5 = (mapa, fallback) => {
+    const ord = [...mapa.entries()].sort((a, b) => (b[1] - a[1]) || COLACAO(a[0], b[0])).map(x => x[0]);
+    const res = [];
+    for(const n of [...ord, ...fallback]){
+      if(res.length >= 5) break;
+      if(INSTRUMENTOS.some(x => mesmoInstr(x, n)) && !res.some(x => mesmoInstr(x, n))) res.push(n);
+    }
+    return res;
+  };
+  topInstr = pegarTop5(contI, topInstr);
+  topFuncoes = pegarTop5(contF, topFuncoes);
+  desenharMaisFrequentes();
+}
+
+function desenharMaisFrequentes(){
+  const montar = (ehFuncao, lista) => {
+    const box = $(ehFuncao ? "boxFreqFuncoes" : "boxFreqInstr");
+    const wrap = $(ehFuncao ? "chipsFreqFuncoes" : "chipsFreqInstr");
+    const tab = $(ehFuncao ? "chipsFuncoes" : "chipsInstr");
+    if(!box || !wrap) return;
+    wrap.textContent = "";
+    const tabAberta = !!(tab && !tab.hidden);
+    const validos = (lista || []).filter(n => INSTRUMENTOS.some(x => mesmoInstr(x, n))).slice(0, 5);
+    validos.forEach(nome => wrap.appendChild(chipInstrumento(nome)));
+    box.hidden = tabAberta || validos.length === 0;
+  };
+  montar(false, topInstr);
+  montar(true, topFuncoes);
+}
+
 function atualizarBotaoTabela(ehFuncao, qtd){
   const btn = $(ehFuncao ? "btnTabelaFuncoes" : "btnTabelaInstr");
   const tab = $(ehFuncao ? "chipsFuncoes" : "chipsInstr");
@@ -2188,6 +2253,8 @@ function atualizarBotaoTabela(ehFuncao, qtd){
   btn.textContent = aberta
     ? "▲ Fechar tabela"
     : ("📋 Abrir tabela" + (qtd ? " (" + qtd + ")" : ""));
+  const boxFreq = $(ehFuncao ? "boxFreqFuncoes" : "boxFreqInstr");
+  if(boxFreq) boxFreq.hidden = aberta || !$(ehFuncao ? "chipsFreqFuncoes" : "chipsFreqInstr").children.length;
 }
 
 function desenharSelecionados(){
@@ -2245,6 +2312,7 @@ function desenharInstrumentos(foco){
   boxF.appendChild(chipOutrosTabela(true));
   atualizarBotaoTabela(false, listaInstr.length);
   atualizarBotaoTabela(true, listaFunc.length);
+  desenharMaisFrequentes();
   desenharSelecionados();
   atualizarSugestoesAtuacao(false);
   atualizarSugestoesAtuacao(true);
@@ -6036,6 +6104,7 @@ function iniciar(){
   atualizarPrevia();
   carregarCidadesDoSite();
   carregarAtuacoesDoSite();
+  carregarLista().then(r => { if(r && r.estado === "ok") atualizarMaisFrequentes(r.contatos); });
   if(location.hash === "#editar") irParaBusca();            // o link "Editar meu cadastro" da lista abre direto no cartão "Já tem cadastro?"
   // vindo do cadastro rápido (o que vem depois do # não vai para o servidor):
   //   #buscar=35988089192 (ou ?buscar=, ou @usuario): o "Completar meu cadastro agora" do pedido enviado; já busca esse cadastro
@@ -6065,7 +6134,7 @@ funilCadastro.iniciar();
 <!--
 ================================================================
  CADASTRO DE MÚSICOS — LISTA DE CONTATOS DE MÚSICOS — CHANGELOG
- Arquivo: Cadastro_Musicos_v25.1.html
+ Arquivo: Cadastro_Musicos_v25.2.html
  Dados:   cada cadastro vira um documento na pasta "cadastros" do
           Firestore (Firebase) do projeto, com o WhatsApp (só dígitos)
           como nome e status "pendente",
@@ -6078,6 +6147,13 @@ funilCadastro.iniciar();
           nada: fica em modo demonstração, como na v1.
 ================================================================
 
+v25.2 — 2026-12-19
+  - Atalhos rápidos "Mais frequentes" logo abaixo dos campos de Instrumentos
+    e Funções: mostra os 5 instrumentos e as 5 funções mais comuns na lista
+    (calculados automaticamente de Lista_Contatos_Musicos_contatos.json, com
+    fallback imediato dos 5 principais); recolhem automaticamente enquanto a
+    tabela completa do grupo estiver aberta.
+----------------------------------------------------------------
 v25.1 — 2026-12-19
   - Instrumentos e Funções reunidos no mesmo cartão ("🎸 Instrumentos e
     funções", separado de "🪪 Seus dados"), mantendo "📅 Disponibilidade"

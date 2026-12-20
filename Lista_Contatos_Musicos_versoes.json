@@ -1,7 +1,7 @@
 {
   "formato": "versoes-plataforma",
   "versao": 1,
-  "atualizadoEm": "2026-12-19T22:48:30-03:00",
+  "atualizadoEm": "2026-12-19T22:49:33-03:00",
   "atualizadoPor": "Painel_Contatos_v47.0",
   "painel": {
     "base": "Painel_Contatos",
@@ -21,8 +21,8 @@
     "Cadastro_Musicos": {
       "caminho": "cadastro.html",
       "nome": "Cadastro",
-      "versao": "v25.1",
-      "arquivo": "Cadastro_Musicos_v25.1.html",
+      "versao": "v25.2",
+      "arquivo": "Cadastro_Musicos_v25.2.html",
       "atualizadoEm": "2026-12-19"
     },
     "Cadastro_Rapido_Musicos": {
