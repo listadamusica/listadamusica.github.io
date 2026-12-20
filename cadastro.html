@@ -532,6 +532,42 @@
   .convite-musico{border-left-color:#a855f7}
   #boxOutroCadastro{margin-top:10px}
   .logo-titulo{width:1.22em; height:1.22em; vertical-align:-.22em; margin-right:8px; border-radius:22%; display:inline-block}
+
+  /* ---------- v26.2: tela inicial (cards Novo / Editar + iniciar com WhatsApp/Instagram) ---------- */
+  .com-icone{position:relative}
+  .com-icone .entrada{padding-left:46px}
+  .com-icone > svg{position:absolute; left:14px; top:50%; transform:translateY(-50%); width:21px; height:21px; pointer-events:none}
+  .ico-wpp{fill:var(--wpp)}
+  .inicio-wrap{margin-top:16px}
+  .inicio-wrap[hidden]{display:none}
+  .inicio-opcoes{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:14px}
+  .inicio-opcao{
+    display:flex; flex-direction:column; align-items:flex-start; gap:3px; padding:14px 16px;
+    border-radius:14px; border:1.5px solid var(--line); background:var(--card); color:var(--text);
+    font:inherit; text-align:left; cursor:pointer;
+    transition:border-color .16s, background-color .16s, box-shadow .16s, transform .08s;
+  }
+  .inicio-opcao:hover{border-color:var(--accent)}
+  .inicio-opcao:active{transform:scale(.98)}
+  .inicio-opcao:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
+  .inicio-opcao strong{font-size:1.02rem; display:flex; align-items:center; gap:7px}
+  .inicio-opcao small{font-size:.82rem; color:var(--muted); line-height:1.35}
+  .inicio-opcao[aria-pressed="true"]{
+    border-color:var(--accent); background:var(--accent-soft);
+    box-shadow:0 4px 14px rgba(180,83,26,.14);
+  }
+  .inicio-opcao[aria-pressed="true"] strong{color:var(--accent)}
+  .inicio-wrap > .passo{margin-top:0}
+  .voltar-inicio{
+    display:inline-flex; align-items:center; gap:6px; margin:12px 0 -4px; padding:6px 12px;
+    border:1px solid var(--line); border-radius:999px; background:var(--card); color:var(--muted);
+    font:inherit; font-size:.84rem; font-weight:600; cursor:pointer;
+  }
+  .voltar-inicio:hover{border-color:var(--accent); color:var(--accent)}
+  @media (max-width:480px){
+    .inicio-opcoes{grid-template-columns:1fr}
+  }
+  @media (prefers-reduced-motion: reduce){ .inicio-opcao{transition:none} .inicio-opcao:active{transform:none} }
 </style>
 </head>
 <body>
@@ -597,25 +633,63 @@
     <button id="cancelarEdicao" class="btn pequeno" type="button">Cancelar</button>
   </div>
 
-  <section id="sBusca" class="passo sem-numero busca" aria-labelledby="tbusca">
-    <h2 id="tbusca"><span class="ico-sec" aria-hidden="true">🔍</span> Já tem cadastro?</h2>
-    <p class="dica">Digite o seu WhatsApp ou o seu Instagram com @ na frente (ex.: @seuusuario): o seu cadastro aparece aqui, já preenchido, para você corrigir, completar ou atualizar sem refazer tudo. Depois de enviar, o organizador confere e atualiza a lista.</p>
-    <label class="campo" for="fBusca">WhatsApp ou @Instagram do seu cadastro</label>
-    <div class="linha">
-      <input id="fBusca" class="entrada" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="(35) 98808-9192 ou @seuusuario" aria-describedby="msgBusca">
-      <button id="buscar" class="btn" type="button">Buscar</button>
+  <div id="telaInicio" class="inicio-wrap">
+    <div class="inicio-opcoes" role="group" aria-label="Escolha como começar">
+      <button id="cardModoNovo" class="inicio-opcao" type="button" aria-pressed="true">
+        <strong>✨ Novo cadastro</strong>
+        <small>Quero entrar na lista</small>
+      </button>
+      <button id="cardModoEditar" class="inicio-opcao" type="button" aria-pressed="false">
+        <strong>✏️ Editar cadastro</strong>
+        <small>Já tenho cadastro ou pré-cadastro</small>
+      </button>
     </div>
-    <p id="msgBusca" class="dica" aria-live="polite"></p>
-    <div id="escolhaCadastros" class="caixa-aviso" role="status" hidden>
-      <p id="textoEscolha"></p>
-      <div id="botoesEscolha" class="cadastros-do-numero"></div>
-    </div>
-    <div id="buscaAcoes" class="busca-acoes" hidden>
-      <button id="novoComNumero" class="btn pequeno" type="button">Fazer um cadastro novo com este número</button>
-    </div>
-  </section>
 
-  <form id="formulario" novalidate>
+    <section id="cardIniciarNovo" class="passo sem-numero" aria-labelledby="tIniciar">
+      <h2 id="tIniciar"><span class="ico-sec" aria-hidden="true">🚀</span> Iniciar</h2>
+      <p class="dica">Informe seu WhatsApp e/ou Instagram (os dois são opcionais aqui). Já conferimos se existe um pré-cadastro seu na lista e levamos esses dados direto para o formulário.</p>
+
+      <label class="campo" for="fIniWhats">WhatsApp <span>(opcional)</span></label>
+      <div class="com-icone"><svg class="ico-wpp" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.04 2a9.93 9.93 0 0 0-8.5 15.07L2 22l5.07-1.5A9.93 9.93 0 1 0 12.04 2Zm5.8 14.1c-.25.7-1.45 1.33-2 1.4-.52.07-1.17.1-1.9-.12a17 17 0 0 1-1.72-.64c-3.03-1.31-5-4.37-5.15-4.57-.15-.2-1.23-1.64-1.23-3.13 0-1.49.78-2.22 1.06-2.52.28-.3.6-.38.8-.38l.58.01c.19.01.43-.07.67.5.25.6.85 2.07.92 2.22.08.15.13.33.03.52-.1.2-.15.32-.3.5-.15.17-.32.38-.45.51-.15.15-.3.31-.13.6.17.3.77 1.27 1.65 2.06 1.13 1 2.09 1.32 2.39 1.47.3.15.47.12.65-.07.17-.2.75-.87.95-1.17.2-.3.4-.25.67-.15.28.1 1.76.83 2.06.98.3.15.5.22.57.35.08.12.08.72-.17 1.42Z"/></svg><input id="fIniWhats" class="entrada" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="(35) 98808-9192"></div>
+
+      <label class="campo" for="fIniInsta">Instagram <span>(opcional · não precisa de @)</span></label>
+      <div class="com-icone"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-ig"/></svg><input id="fIniInsta" class="entrada" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="seuusuario"></div>
+
+      <p id="msgInicio" class="dica" aria-live="polite"></p>
+      <div id="boxAchouInicio" class="caixa-aviso" role="status" hidden>
+        <p id="textoAchouInicio" style="margin:0 0 8px"></p>
+        <div id="botoesAchouInicio" class="cadastros-do-numero"></div>
+        <div class="acoes" style="margin-top:8px">
+          <button id="continuarNovoMesmo" class="btn pequeno" type="button">Continuar como cadastro novo mesmo</button>
+        </div>
+      </div>
+
+      <div class="acoes" style="margin-top:14px">
+        <button id="btnIniciarCadastro" class="btn principal grande" type="button" style="width:100%; margin-top:0">Continuar para o cadastro →</button>
+      </div>
+    </section>
+
+    <section id="sBusca" class="passo sem-numero busca" aria-labelledby="tbusca" hidden>
+      <h2 id="tbusca"><span class="ico-sec" aria-hidden="true">🔍</span> Editar cadastro</h2>
+      <p class="dica">Digite o seu WhatsApp ou o seu Instagram (não precisa de @): o seu cadastro aparece já preenchido para você corrigir, completar ou atualizar sem refazer tudo.</p>
+      <label class="campo" for="fBusca">WhatsApp ou Instagram do seu cadastro</label>
+      <div class="linha">
+        <input id="fBusca" class="entrada" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="(35) 98808-9192 ou seuusuario" aria-describedby="msgBusca">
+        <button id="buscar" class="btn principal" type="button">Buscar</button>
+      </div>
+      <p id="msgBusca" class="dica" aria-live="polite"></p>
+      <div id="escolhaCadastros" class="caixa-aviso" role="status" hidden>
+        <p id="textoEscolha"></p>
+        <div id="botoesEscolha" class="cadastros-do-numero"></div>
+      </div>
+      <div id="buscaAcoes" class="busca-acoes" hidden>
+        <button id="novoComNumero" class="btn pequeno" type="button">Fazer um cadastro novo com estes dados</button>
+      </div>
+    </section>
+  </div>
+
+  <form id="formulario" novalidate hidden>
+    <button id="voltarInicio" class="voltar-inicio" type="button">← Voltar ao início</button>
     <p id="notaMusico" class="nota-rapido" role="status" hidden>🎸 Agora o seu cadastro de músico: o seu nome, os instrumentos e, no selo Membro ABC, se aceita free-lances. O WhatsApp e as cidades já vieram do cadastro do projeto.</p>
     <p id="notaDoRapido" class="nota-rapido" role="status" hidden>✓ Trouxemos o que você preencheu no cadastro rápido. Complete o resto (nome, o que você toca, foto...) e envie.</p>
 
@@ -697,11 +771,6 @@
         <p>O seu cadastro de músico é separado deste, com o mesmo WhatsApp. Depois de enviar este, toque em <strong>Criar meu cadastro de músico</strong>: lá você escolhe os instrumentos e marca o selo <strong>Membro ABC</strong>.</p>
       </div>
 
-      <div id="boxMusicoEmpresas">
-        <label class="campo" for="fMusicoEmpresas">🏢 Tem uma empresa na música (ENM)? Informe o @ dela <span>(opcional)</span></label>
-        <input id="fMusicoEmpresas" class="entrada" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Ex.: @suaempresa">
-        <p class="dica">Se a empresa estiver cadastrada na lista, aparecerá junto aos seus instrumentos.</p>
-      </div>
     </section>
 
     <section id="secAtuacoes" class="passo" aria-labelledby="rotInstr">
@@ -1010,7 +1079,7 @@
       <h2 id="tperfil"><span class="ico-sec" aria-hidden="true">✨</span> Perfil completo <small>(opcional)</small></h2>
       <p class="dica">Fale mais sobre você. As hashtags aparecem no seu cartão, na lista. A bio, os serviços e os vídeos aparecem quando alguém toca em “Ver perfil completo”. Pode deixar tudo em branco.</p>
       <details id="maisPerfil">
-        <summary>Escrever hashtags, bio, serviços e vídeos</summary>
+        <summary>Escrever hashtags, bio, serviços, vídeos e empresa (ENM)</summary>
 
         <label class="campo" for="fHashtags">Hashtags <span>(palavras-chave sobre você)</span></label>
         <input id="fHashtags" class="entrada" type="text" maxlength="300" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="#rock #sertanejo #pontualidade" aria-describedby="dicaHashtags">
@@ -1028,6 +1097,16 @@
         <div id="listaVideos" class="itens" role="group" aria-labelledby="rotVideos"></div>
         <div class="acoes"><button id="addVideo" class="btn pequeno" type="button">+ Adicionar vídeo</button></div>
         <p class="dica">Cole o link do vídeo. Ele toca na própria lista, sem sair dela.</p>
+
+        <div id="boxMusicoEmpresas" class="box-recuperacao" style="margin-top:16px">
+          <div class="box-recuperacao-cab">
+            <span>🏢 Empresa na música (ENM)</span>
+            <span class="badge-opt">opcional</span>
+          </div>
+          <label class="campo" for="fMusicoEmpresas" style="margin-top:6px">Tem uma empresa na música (ENM)? Informe o @ dela</label>
+          <input id="fMusicoEmpresas" class="entrada" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Ex.: @suaempresa">
+          <p class="dica">Se a empresa estiver cadastrada na lista, aparecerá vinculada junto aos seus instrumentos.</p>
+        </div>
       </details>
     </section>
 
@@ -1121,7 +1200,7 @@
 
   <footer>
     <div class="creditos">Criado por <strong>Saulo Henrique Fernandes</strong> · <a href="https://www.instagram.com/saulohenriquef" target="_blank" rel="noopener">@saulohenriquef</a></div>
-    Cadastro de Músicos · Lista de Contatos de Músicos · v26.1
+    Cadastro de Músicos · Lista de Contatos de Músicos · v26.2
   </footer>
 </div>
 
@@ -1604,7 +1683,7 @@ const reduzMovimento = () => !!(window.matchMedia && matchMedia("(prefers-reduce
 const rolarPara = (el, bloco) => el.scrollIntoView({block: bloco || "center", behavior: reduzMovimento() ? "auto" : "smooth"});
 
 /* ---------- ajustes ---------- */
-const VERSAO = "v26.1";
+const VERSAO = "v26.2";
 const PAGINA = "Cadastro_Musicos_" + VERSAO;
 // Firebase = o banco onde os cadastros chegam (Firestore). Estes dois dados NÃO são segredos: qualquer página que usa o Firebase os mostra.
 // Quem protege o banco são as regras do Firestore (arquivo Firestore_Regras_Cadastros_v14.rules: publique-as ANTES desta página).
@@ -3714,7 +3793,7 @@ function restaurarRascunho(){
     $("fBio").value = cortar(e.bio, MAX_BIO);
     $("fServicos").value = cortar(e.servicos, MAX_TEXTO_SERVICOS);
     videos = (Array.isArray(e.videos) ? e.videos : []).slice(0, MAX_VIDEOS).map(u => ({url: cortar(u, MAX_URL_VIDEO)}));
-    if(String(e.hash || "").trim() || String(e.bio || "").trim() || String(e.servicos || "").trim() || videos.length) $("maisPerfil").open = true;
+    if(String(e.hash || "").trim() || String(e.bio || "").trim() || String(e.servicos || "").trim() || videos.length || String(e.musicoEmpresas || "").trim()) $("maisPerfil").open = true;
     // edição em andamento: volta para a mesma edição (o mesmo cadastro, os mesmos números de origem)
     edit = null; fotoLista = ""; fotoRemovida = false; tipoWhatsOriginalVazio = e.tipoWhatsOriginalVazio === true;
     const ed = e.edit;
@@ -4211,7 +4290,7 @@ function preencherContato(c){
   $("fBio").value = c.bio || "";
   $("fServicos").value = (c.servicos || []).join("\n");
   videos = (c.videos || []).map(u => ({url: u}));
-  if(c.hashtags || c.bio || c.servicos || c.videos) $("maisPerfil").open = true;
+  if(c.hashtags || c.bio || c.servicos || c.videos || (c.musicoEmpresas && c.musicoEmpresas.length)) $("maisPerfil").open = true;
   desenharInstrumentos(); desenharCidades(); desenharTelefones(); desenharLinks(); desenharVideos();
   dicaNome(); dicaWhats(false); dicaInsta(false); dicaObs(); dicaHashtags(); dicaBio(); dicaServicos();
 }
@@ -4234,10 +4313,30 @@ function textoDataCurta(iso){
   return p(d.getDate()) + "/" + p(d.getMonth() + 1) + " às " + p(d.getHours()) + ":" + p(d.getMinutes());
 }
 
-// a faixa "Editando…" e o cartão "Já tem cadastro?" (um aparece quando o outro some)
+// v26.2: tela inicial única (cards Novo cadastro / Editar cadastro) antes do formulário
+let cadastroIniciado = false;
+let modoInicio = "novo";         // "novo" ou "editar"
+
+function definirModoInicio(modo){
+  modoInicio = modo === "editar" ? "editar" : "novo";
+  if($("cardModoNovo")) $("cardModoNovo").setAttribute("aria-pressed", String(modoInicio === "novo"));
+  if($("cardModoEditar")) $("cardModoEditar").setAttribute("aria-pressed", String(modoInicio === "editar"));
+  if($("cardIniciarNovo")) $("cardIniciarNovo").hidden = modoInicio !== "novo";
+  if($("sBusca")) $("sBusca").hidden = modoInicio !== "editar";
+}
+
+function atualizarTelaInicio(){
+  const mostrarInicio = !cadastroIniciado && !edit && !finalizado;
+  if($("telaInicio")) $("telaInicio").hidden = !mostrarInicio;
+  if($("formulario")) $("formulario").hidden = mostrarInicio || finalizado;
+  if($("voltarInicio")) $("voltarInicio").hidden = !!edit;
+  if(mostrarInicio) definirModoInicio(modoInicio);
+}
+
+// a faixa "Editando…" e a tela inicial (um aparece quando o outro some)
 function mostrarEdicao(){
   $("avisoEdicao").hidden = !edit || finalizado;
-  $("sBusca").hidden = !!edit || finalizado;
+  atualizarTelaInicio();
   if(edit) $("tituloEdicao").textContent = "✏️ Editando o cadastro" + (edit.nome ? " de " + edit.nome : "") +
     (edit.letra ? " (" + SECOES[edit.secao || "musico"] + ", cadastro " + textoDoCadastro(edit.docId || edit.publicado, edit.letra) + ")" : "");
   const pend = !!(edit && edit.pendente);
@@ -4258,6 +4357,7 @@ function mostrarEdicao(){
 // entra no modo edição com o cadastro de "o" (veja escolherOrigem)
 function entrarEdicao(o){
   finalizado = false;
+  cadastroIniciado = true;
   $("sucesso").hidden = true;
   $("formulario").hidden = false;
   zerarTudo();
@@ -4302,8 +4402,11 @@ function entrarEdicao(o){
 
 $("cancelarEdicao").addEventListener("click", () => {
   if(!confirm("Cancelar a edição? O que você mudou aqui é descartado; o seu cadastro continua como está.")) return;
+  cadastroIniciado = false;
+  modoInicio = "novo";
   zerarTudo();
   apagarRascunho();
+  atualizarTelaInicio();
   window.scrollTo({top: 0, behavior: reduzMovimento() ? "auto" : "smooth"});
 });
 
@@ -4643,12 +4746,14 @@ let buscando = false;
 async function buscarEEditar(){
   if(buscando) return;
   const campo = $("fBusca");
-  if(campo.value.trim().startsWith("@")) return buscarEEditarInstagram();   // com @ na frente: é o Instagram
-  const {numero: tel, letra} = numeroELetra(campo.value);                   // v16.0: pode vir com a letra do cadastro (35988089192a)
+  const brutoBusca = campo.value.trim();
+  const {numero: tel, letra} = numeroELetra(brutoBusca);                    // v16.0: pode vir com a letra do cadastro (35988089192a)
+  const pareceInsta = brutoBusca.startsWith("@") || (/instagram\.com\//i.test(brutoBusca)) || (/[A-Za-z]/.test(brutoBusca) && !foneValido(tel));
+  if(pareceInsta) return buscarEEditarInstagram();                          // v26.2: aceita Instagram com ou sem @
   $("buscaAcoes").hidden = true; esconderEscolha();
   if(!foneValido(tel)){
     campo.setAttribute("aria-invalid", "true");
-    avisar("msgBusca", "Digite o WhatsApp com DDD (10 ou 11 números; de outro país, + e o código do país) ou o Instagram com @ na frente (ex.: @seuusuario).", "erro");
+    avisar("msgBusca", "Digite o WhatsApp com DDD (10 ou 11 números; de outro país, + e o código do país) ou o seu Instagram (ex.: seuusuario).", "erro");
     campo.focus();
     return;
   }
@@ -4683,12 +4788,162 @@ $("fBusca").addEventListener("blur", () => {
   if(!$("fBusca").value.trim().startsWith("@") && foneValido(d)) $("fBusca").value = formatarTel(d) + (letra ? " " + letra : "");
 });
 $("novoComNumero").addEventListener("click", () => {
-  const d = nacional($("fBusca").value);
-  if(foneValido(d)){ $("fWhats").value = formatarTel(d); dicaWhats(false); mudou(); conferirNumero(); }
+  const bruto = $("fBusca").value.trim();
+  const d = nacional(bruto);
+  cadastroIniciado = true;
+  atualizarTelaInicio();
+  ajustarCanvas();
+  if(foneValido(d)){ $("fWhats").value = formatarTel(d); dicaWhats(false); conferirNumero(); }
+  else{
+    const ig = instaDoCampo(bruto);
+    if(ig.valor){ $("fInsta").value = "@" + ig.valor; dicaInsta(false); conferirInstagram(); }
+  }
+  mudou();
   $("buscaAcoes").hidden = true;
   avisar("msgBusca", "");
   rolarPara($("fNome"), "center");
   $("fNome").focus({preventScroll: true});
+});
+
+// ---- v26.2: card "Iniciar" (WhatsApp e Instagram opcionais + conferência rápida de pré-cadastro)
+function copiarInicioParaFormulario(irParaForm){
+  const wBruto = $("fIniWhats") ? $("fIniWhats").value.trim() : "";
+  const iBruto = $("fIniInsta") ? $("fIniInsta").value.trim() : "";
+  const d = nacional(wBruto);
+  if(foneValido(d)){ $("fWhats").value = formatarTel(d); dicaWhats(false); conferirNumero(); }
+  else if(wBruto){ $("fWhats").value = wBruto; dicaWhats(false); }
+  const ig = instaDoCampo(iBruto);
+  if(ig.valor){ $("fInsta").value = "@" + ig.valor; dicaInsta(false); conferirInstagram(); }
+  else if(iBruto){ $("fInsta").value = iBruto; dicaInsta(false); }
+  if(irParaForm){
+    cadastroIniciado = true;
+    if($("boxAchouInicio")) $("boxAchouInicio").hidden = true;
+    avisar("msgInicio", "");
+    atualizarTelaInicio();
+    ajustarCanvas();
+    mudou();
+    atualizarPrevia();
+    rolarPara($("fNome"), "start");
+    $("fNome").focus({preventScroll: true});
+  }
+}
+
+let iniciandoCadastro = false;
+async function processarInicioCadastro(){
+  if(iniciandoCadastro) return;
+  const wBruto = $("fIniWhats").value.trim();
+  const iBruto = $("fIniInsta").value.trim();
+  $("boxAchouInicio").hidden = true;
+  $("botoesAchouInicio").textContent = "";
+  avisar("msgInicio", "");
+
+  const d = nacional(wBruto);
+  const temTel = foneValido(d);
+  const igRes = iBruto ? instaDoCampo(iBruto) : {valor: ""};
+  const temIg = !!igRes.valor;
+
+  if(!temTel && !temIg){
+    copiarInicioParaFormulario(true);
+    return;
+  }
+
+  iniciandoCadastro = true;
+  const btn = $("btnIniciarCadastro");
+  btn.disabled = true;
+  btn.textContent = "Conferindo se já existe pré-cadastro…";
+  avisar("msgInicio", "Conferindo rapidamente se você já tem um cadastro ou pré-cadastro…");
+
+  const achados = [], chavesVistas = new Set();
+  const incluir = o => {
+    if(!o || !o.contato) return;
+    const chave = [
+      String(o.docId || o.publicado || ""),
+      String(o.letra || ""),
+      String(o.instagram || (o.contato && o.contato.instagram) || "").toLowerCase(),
+      norm(o.contato.nome || "")
+    ].join("|");
+    if(chavesVistas.has(chave)) return;
+    chavesVistas.add(chave);
+    achados.push(o);
+  };
+
+  try{
+    const tarefas = [];
+    if(temTel) tarefas.push(origensDoNumero(d).then(r => { if(r && Array.isArray(r.origens)) r.origens.forEach(incluir); }).catch(() => {}));
+    if(temIg) tarefas.push(origemPeloInstagram(igRes.valor).then(r => {
+      if(!r) return;
+      if(r.estado === "achou" && r.o) incluir(r.o);
+      else if(r.estado === "varios" && Array.isArray(r.origens)) r.origens.forEach(incluir);
+    }).catch(() => {}));
+    await Promise.all(tarefas);
+  }finally{
+    iniciandoCadastro = false;
+    btn.disabled = false;
+    btn.textContent = "Continuar para o cadastro →";
+  }
+
+  if(!achados.length){
+    copiarInicioParaFormulario(true);
+    return;
+  }
+
+  avisar("msgInicio", "");
+  $("textoAchouInicio").textContent = achados.length === 1
+    ? "🎉 Encontramos um cadastro (ou pré-cadastro) seu já na lista! Quer abrir para completar ou atualizar sem precisar preencher tudo do zero?"
+    : "🎉 Encontramos " + achados.length + " cadastros ligados a esses dados. Toque no seu para abrir já preenchido:";
+  const boxBtns = $("botoesAchouInicio");
+  boxBtns.textContent = "";
+  achados.forEach(o => {
+    const c = o.contato || {};
+    const sec = SECOES[secaoDe(c)] || "Músicos";
+    const nomeTxt = (c.nome || "(sem nome)").trim();
+    const semWhats = !whatsDe(c);
+    const b = criar("button", "btn principal pequeno", "✏️ Abrir " + nomeTxt + " (" + sec + ")" + (semWhats ? " · pré-cadastro" : ""));
+    b.type = "button";
+    b.addEventListener("click", () => {
+      $("boxAchouInicio").hidden = true;
+      entrarEdicao(o);
+      // Se era um pré-cadastro só com Instagram e a pessoa já informou o WhatsApp no card inicial, leva o número junto!
+      if(temTel && !$("fWhats").value.trim()){
+        $("fWhats").value = formatarTel(d);
+        dicaWhats(false);
+        mudou();
+      }
+      if(temIg && !$("fInsta").value.trim()){
+        $("fInsta").value = "@" + igRes.valor;
+        dicaInsta(false);
+        mudou();
+      }
+    });
+    boxBtns.appendChild(b);
+  });
+  $("boxAchouInicio").hidden = false;
+}
+
+if($("cardModoNovo")) $("cardModoNovo").addEventListener("click", () => {
+  definirModoInicio("novo");
+  $("fIniWhats").focus({preventScroll: true});
+});
+if($("cardModoEditar")) $("cardModoEditar").addEventListener("click", () => {
+  definirModoInicio("editar");
+  $("fBusca").focus({preventScroll: true});
+});
+if($("btnIniciarCadastro")) $("btnIniciarCadastro").addEventListener("click", processarInicioCadastro);
+if($("continuarNovoMesmo")) $("continuarNovoMesmo").addEventListener("click", () => copiarInicioParaFormulario(true));
+if($("fIniWhats")){
+  $("fIniWhats").addEventListener("input", () => { avisar("msgInicio", ""); $("boxAchouInicio").hidden = true; });
+  $("fIniWhats").addEventListener("blur", () => { const d = nacional($("fIniWhats").value); if(foneValido(d)) $("fIniWhats").value = formatarTel(d); });
+  $("fIniWhats").addEventListener("keydown", e => { if(e.key === "Enter"){ e.preventDefault(); processarInicioCadastro(); } });
+}
+if($("fIniInsta")){
+  $("fIniInsta").addEventListener("input", () => { avisar("msgInicio", ""); $("boxAchouInicio").hidden = true; });
+  $("fIniInsta").addEventListener("keydown", e => { if(e.key === "Enter"){ e.preventDefault(); processarInicioCadastro(); } });
+}
+if($("voltarInicio")) $("voltarInicio").addEventListener("click", () => {
+  cadastroIniciado = false;
+  modoInicio = "novo";
+  atualizarTelaInicio();
+  window.scrollTo({top: 0, behavior: reduzMovimento() ? "auto" : "smooth"});
 });
 // ---- v8.0: achar o cadastro pelo Instagram (o organizador cadastra em lote só com o Instagram)
 // o contato da lista pública com este Instagram, ou null
@@ -4754,8 +5009,9 @@ async function buscarEEditarInstagram(){
     return;
   }
   avisar("msgBusca", res && res.estado === "nao"
-    ? "Não achei nenhum cadastro com o Instagram @" + r.valor + ". Confira se digitou certo ou busque pelo WhatsApp. Se você ainda não tem cadastro, é só preencher o formulário abaixo."
-    : "Não consegui conferir agora (confira a internet e tente de novo). Se você ainda não tem cadastro, é só preencher o formulário abaixo.", res && res.estado === "nao" ? "" : "aviso");
+    ? "Não achei nenhum cadastro com o Instagram @" + r.valor + ". Confira se digitou certo, busque pelo WhatsApp ou clique abaixo para começar um cadastro novo."
+    : "Não consegui conferir agora (confira a internet e tente de novo). Você pode tentar novamente ou iniciar um cadastro novo abaixo.", res && res.estado === "nao" ? "" : "aviso");
+  $("buscaAcoes").hidden = false;
 }
 // a pessoa escreveu no formulário um Instagram que já tem cadastro na lista: pergunta se é ela e oferece abrir o cadastro para editar
 let conferenciaInsta = 0, relogioInsta = 0;
@@ -4880,12 +5136,18 @@ function preencherDoRapido(whats, insta, cidade){
   if(foneValido(w)){ $("fWhats").value = formatarTel(w); dicaWhats(true); conferirNumero(); }
   if(ig){ $("fInsta").value = "@" + ig; dicaInsta(true); }
   if(temCidade && !cidades.some(x => norm(x) === norm(cid)) && cidades.length < MAX_CIDADES){ cidades.push(cid); desenharCidades(); }
+  cadastroIniciado = true;
+  atualizarTelaInicio();
+  ajustarCanvas();
   $("notaDoRapido").hidden = false;
   mudou();
 }
 
 function irParaBusca(){
   if(edit || finalizado) return;
+  cadastroIniciado = false;
+  modoInicio = "editar";
+  atualizarTelaInicio();
   rolarPara($("sBusca"), "start");
   $("fBusca").focus({preventScroll: true});
 }
@@ -5284,6 +5546,10 @@ function zerarTudo(){
   if($("detCoordEnm")) $("detCoordEnm").open = false;
   ["msgCatEnm", "msgTagsBusca", "stCoordEnm"].forEach(id => { if($(id)) avisar(id, ""); });
   if($("avisoCidadeEndEnm")){ $("avisoCidadeEndEnm").textContent = ""; $("avisoCidadeEndEnm").hidden = true; }
+  if($("fIniWhats")) $("fIniWhats").value = "";
+  if($("fIniInsta")) $("fIniInsta").value = "";
+  if($("msgInicio")) avisar("msgInicio", "");
+  if($("boxAchouInicio")) $("boxAchouInicio").hidden = true;
   desenharCategoriasEmpresa(); desenharTagsBusca(); renderCoordEnm();
   $("fUf").value = ""; $("fRegiao").value = ""; $("fFora").checked = false; $("boxPais").hidden = true; $("fPais").value = "BR"; aoTrocarPais();
   $("confirmaLocal").hidden = true; cidadeDaLocal = "";
@@ -5537,9 +5803,12 @@ $("addLink").addEventListener("click", () => {
 
 $("recomecar").addEventListener("click", () => {
   if(!confirm("Apagar o que você preencheu e começar de novo?")) return;
+  cadastroIniciado = false;
+  modoInicio = "novo";
   zerarTudo();
   apagarRascunho();
   $("avisoRascunho").hidden = true;
+  atualizarTelaInicio();
   window.scrollTo({top: 0, behavior: reduzMovimento() ? "auto" : "smooth"});
 });
 $("corrigirCadastro").addEventListener("click", () => {      // volta para o cadastro que acabou de ser enviado, preenchido, para corrigir
@@ -5559,9 +5828,11 @@ $("criarMusico").addEventListener("click", () => {          // v16.0: o cadastro
   const u = ultimoEnviado, base = u && u.payload ? u.payload.contato : null;
   ultimoEnviado = null;
   finalizado = false;
+  cadastroIniciado = true;
   $("sucesso").hidden = true;
   $("formulario").hidden = false;
   zerarTudo();
+  atualizarTelaInicio();
   ajustarCanvas();
   if(base){
     $("fCategoria").value = "musico";
@@ -5579,12 +5850,12 @@ $("criarMusico").addEventListener("click", () => {          // v16.0: o cadastro
 $("outroCadastro").addEventListener("click", () => {
   ultimoEnviado = null;
   finalizado = false;
+  cadastroIniciado = false;
+  modoInicio = "novo";
   $("sucesso").hidden = true;
-  $("formulario").hidden = false;
   zerarTudo();
-  ajustarCanvas();
+  atualizarTelaInicio();
   window.scrollTo({top: 0, behavior: reduzMovimento() ? "auto" : "smooth"});
-  $("fNome").focus({preventScroll: true});
 });
 $("copiarDemo").addEventListener("click", async () => {
   const ok = await copiarTexto(textoCompletoDemo);
@@ -5659,7 +5930,7 @@ const funilCadastro = (() => {
     abandonoEtapaEnviada = sessionStorage.getItem(chAband) || "";
   }catch(e){}
   const ETAPAS_VALIDAS = new Set(["busca", "dados", "cidade", "contato", "redes", "foto", "perfil", "enviar"]);
-  const MAPA_SECAO = {sBusca: "busca", t1: "dados", t2: "cidade", t3: "contato", t3b: "redes", t4: "foto", sFoto: "foto", tperfil: "perfil", t5: "enviar"};
+  const MAPA_SECAO = {cardIniciarNovo: "inicio", sBusca: "busca", t1: "dados", t2: "cidade", t3: "contato", t3b: "redes", t4: "foto", sFoto: "foto", tperfil: "perfil", t5: "enviar"};
 
   function etapaDoAlvo(el){
     if(!el || !el.closest) return "";
@@ -5814,6 +6085,7 @@ const funilCadastro = (() => {
   ["input", "change"].forEach(ev => {
     $("formulario").addEventListener(ev, e => registrarInteracao(e.target), true);
     $("sBusca").addEventListener(ev, e => registrarInteracao(e.target), true);
+    if($("cardIniciarNovo")) $("cardIniciarNovo").addEventListener(ev, e => registrarInteracao(e.target), true);
   });
   $("formulario").addEventListener("click", e => {
     const b = e.target && e.target.closest ? e.target.closest("button, label") : null;
@@ -6219,7 +6491,7 @@ function iniciar(){
   renderCoordEnm();
   desenharInstrumentos(); desenharCidades(); desenharTelefones(); desenharLinks(); desenharVideos();
   dicaObs(); dicaBio(); dicaServicos();
-  if(restaurarRascunho()) $("avisoRascunho").hidden = false;
+  if(restaurarRascunho()){ cadastroIniciado = true; $("avisoRascunho").hidden = false; }
   mostrarEdicao();
   atualizarFotoUI();
   desenhar();
@@ -6253,4 +6525,4 @@ funilCadastro.iniciar();
 </script>
 </body>
 </html>
-<!-- Arquivo: Cadastro_Musicos_v26.1.html -->
+<!-- Arquivo: Cadastro_Musicos_v26.2.html -->
