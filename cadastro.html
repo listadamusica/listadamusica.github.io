@@ -160,13 +160,31 @@
   }
   @media (prefers-reduced-motion: reduce){ .chip{transition:none} .chip:active{transform:none} }
 
-  /* separação instrumentos/funções, número da ordem no balão e a lista "Sua ordem" */
+  /* v24.0: instrumentos e funções — digitar com sugestões automáticas ou abrir a tabela de balões */
+  .atuacao-bloco{margin-top:12px}
+  .atuacao-cab{display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:6px}
+  .atuacao-cab label.campo{margin:0}
+  .btn-tabela{
+    display:inline-flex; align-items:center; gap:5px; padding:5px 11px; min-height:32px;
+    border-radius:999px; border:1px solid var(--line); background:var(--card); color:var(--accent);
+    font:inherit; font-size:.8rem; font-weight:700; cursor:pointer; white-space:nowrap;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .btn-tabela[aria-expanded="true"]{background:var(--accent-soft); border-color:var(--accent)}
+  .btn-tabela:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
+  .sugestoes-atuacao{margin-top:8px; row-gap:8px}
+  .sugestoes-atuacao[hidden]{display:none}
+  .chips-tabela{
+    margin-top:10px; padding:12px 10px 10px; border:1px solid var(--line); border-radius:12px;
+    background:var(--bg); row-gap:12px;
+  }
+  .chips-tabela[hidden]{display:none}
+  .selecionados-box{margin-top:12px}
+  .selecionados-box[hidden]{display:none}
+  .selecionados-rotulo{margin:0 0 6px; font-size:.76rem; font-weight:700; letter-spacing:.05em; text-transform:uppercase; color:var(--muted)}
   #chipsInstr, #chipsFuncoes{row-gap:12px}
-  #chipsFuncoes{margin-top:16px}
-  .grupo-titulo{flex:0 0 100%; margin:8px 0 -4px; padding-top:7px; border-top:1px solid var(--line); color:var(--muted); font-size:.76rem; font-weight:700; letter-spacing:.05em; text-transform:uppercase}
-  .grupo-titulo:first-child{margin-top:0}
-  #chipsInstr .chip, #chipsFuncoes .chip{position:relative}
-  #chipsInstr .chip[data-ordem]::after, #chipsFuncoes .chip[data-ordem]::after{
+  #chipsInstr .chip, #chipsFuncoes .chip, .sugestoes-atuacao .chip{position:relative}
+  #chipsInstr .chip[data-ordem]::after, #chipsFuncoes .chip[data-ordem]::after, .sugestoes-atuacao .chip[data-ordem]::after{
     content:attr(data-ordem); position:absolute; top:-9px; right:-6px; min-width:22px; height:22px; padding:0 6px;
     display:grid; place-items:center; border-radius:11px; box-shadow:0 0 0 2px var(--card);
     background:hsl(var(--h) 66% 26%); color:#fff; font-size:.78rem; font-weight:800; line-height:1;
@@ -634,23 +652,37 @@
 
       <div id="boxAtuacoes">
       <div class="campo" id="rotInstr">Instrumentos e funções <b id="obrigatorioInstr" aria-hidden="true">*</b></div>
-      <p id="dicaInstr" class="dica">Marque os instrumentos e funções em que você quer prestar serviços. A ordem escolhida define como aparecerão no perfil.</p>
-      <div id="chipsInstr" class="chips" role="group" aria-labelledby="rotInstr" aria-describedby="dicaInstr"></div>
-      <div id="boxOutroInstr" hidden>
-      <label class="campo" for="fOutroInstr">Qual instrumento? Escreva aqui</label>
-      <div class="linha">
-        <input id="fOutroInstr" class="entrada" type="text" maxlength="30" autocomplete="off" placeholder="Ex.: Gaita de foles" aria-describedby="msgInstr">
-        <button id="addInstr" class="btn" type="button">Adicionar</button>
-      </div>
+      <p id="dicaInstr" class="dica">Digite seu instrumento ou função (os nomes aparecem automaticamente) ou abra a tabela de balões para escolher.</p>
+
+      <div id="boxSelecionadosInstr" class="selecionados-box" hidden>
+        <p class="selecionados-rotulo">Selecionados (toque para remover)</p>
+        <div id="chipsSelecionados" class="chips"></div>
       </div>
 
-      <div id="chipsFuncoes" class="chips" role="group" aria-label="Funções" aria-describedby="dicaInstr"></div>
-      <div id="boxOutraFuncao" hidden>
-      <label class="campo" for="fOutraFuncao">Qual função? Escreva aqui</label>
-      <div class="linha">
-        <input id="fOutraFuncao" class="entrada" type="text" maxlength="30" autocomplete="off" placeholder="Ex.: Urso Panda de Palco" aria-describedby="msgInstr">
-        <button id="addFuncao" class="btn" type="button">Adicionar</button>
+      <div class="atuacao-bloco">
+        <div class="atuacao-cab">
+          <label class="campo" for="fOutroInstr">Instrumentos</label>
+          <button id="btnTabelaInstr" class="btn-tabela" type="button" aria-expanded="false" aria-controls="chipsInstr">📋 Abrir tabela</button>
+        </div>
+        <div class="linha">
+          <input id="fOutroInstr" class="entrada" type="text" maxlength="30" autocomplete="off" placeholder="Digite o instrumento (ex.: Violão, Bateria, Sanfona…)" aria-describedby="msgInstr">
+          <button id="addInstr" class="btn" type="button">Adicionar</button>
+        </div>
+        <div id="sugestoesInstr" class="chips sugestoes-atuacao" role="group" aria-label="Sugestões de instrumentos" hidden></div>
+        <div id="chipsInstr" class="chips chips-tabela" role="group" aria-labelledby="rotInstr" aria-describedby="dicaInstr" hidden></div>
       </div>
+
+      <div class="atuacao-bloco">
+        <div class="atuacao-cab">
+          <label class="campo" for="fOutraFuncao">Funções</label>
+          <button id="btnTabelaFuncoes" class="btn-tabela" type="button" aria-expanded="false" aria-controls="chipsFuncoes">📋 Abrir tabela</button>
+        </div>
+        <div class="linha">
+          <input id="fOutraFuncao" class="entrada" type="text" maxlength="30" autocomplete="off" placeholder="Digite a função (ex.: Técnico de som, Roadie, Produtor…)" aria-describedby="msgInstr">
+          <button id="addFuncao" class="btn" type="button">Adicionar</button>
+        </div>
+        <div id="sugestoesFuncoes" class="chips sugestoes-atuacao" role="group" aria-label="Sugestões de funções" hidden></div>
+        <div id="chipsFuncoes" class="chips chips-tabela" role="group" aria-label="Funções" aria-describedby="dicaInstr" hidden></div>
       </div>
       <p id="msgInstr" class="dica" aria-live="polite"></p>
 
@@ -1011,7 +1043,7 @@
 
   <footer>
     <div class="creditos">Criado por <strong>Saulo Henrique Fernandes</strong> · <a href="https://www.instagram.com/saulohenriquef" target="_blank" rel="noopener">@saulohenriquef</a></div>
-    Cadastro de Músicos · Lista de Contatos de Músicos · v23.4
+    Cadastro de Músicos · Lista de Contatos de Músicos · v24.0
   </footer>
 </div>
 
@@ -1466,7 +1498,7 @@ const reduzMovimento = () => !!(window.matchMedia && matchMedia("(prefers-reduce
 const rolarPara = (el, bloco) => el.scrollIntoView({block: bloco || "center", behavior: reduzMovimento() ? "auto" : "smooth"});
 
 /* ---------- ajustes ---------- */
-const VERSAO = "v23.4";
+const VERSAO = "v24.0";
 const PAGINA = "Cadastro_Musicos_" + VERSAO;
 // Firebase = o banco onde os cadastros chegam (Firestore). Estes dois dados NÃO são segredos: qualquer página que usa o Firebase os mostra.
 // Quem protege o banco são as regras do Firestore (arquivo Firestore_Regras_Cadastros_v14.rules: publique-as ANTES desta página).
@@ -1908,7 +1940,7 @@ function irPara(campo){
   if(!el) return;
   const det = el.closest("details");
   if(det) det.open = true;
-  if(campo === "chipsInstr") el = el.querySelector("button") || el;
+  if(campo === "chipsInstr") el = $("chipsInstr").hidden ? $("fOutroInstr") : ($("chipsInstr").querySelector("button") || $("fOutroInstr"));
   rolarPara(el, "center");
   el.focus({preventScroll: true});
 }
@@ -2023,24 +2055,100 @@ function selecionarTipoArtista(valor){
   campo.dispatchEvent(new Event("change", {bubbles: true}));
 }
 
-// "Outros" no fim de cada bloco: abre o campo para escrever o instrumento ou a função que não está nos balões
-function chipOutros(idBox, idCampo){
-  const caixa = $(idBox);
-  if($(idCampo).value.trim()) caixa.hidden = false;          // texto ainda não adicionado: o campo fica à vista
-  const b = criar("button", "chip");
-  b.type = "button";
-  b.style.setProperty("--h", "48");
-  b.setAttribute("aria-pressed", String(!caixa.hidden));
-  b.setAttribute("aria-controls", idBox);
-  const em = criar("span", "chip-emoji", "✏️");
-  em.setAttribute("aria-hidden", "true");
-  b.append(em, criar("span", "", "Outros"));
-  b.addEventListener("click", () => {
-    caixa.hidden = !caixa.hidden;
-    b.setAttribute("aria-pressed", String(!caixa.hidden));
-    if(!caixa.hidden) $(idCampo).focus();
+// v24.0: busca automática de instrumentos ou funções usando catálogo + apelidos/sinônimos
+function buscarSugestoesAtuacao(texto, ehFuncao){
+  const q = norm(String(texto || "").trim());
+  if(!q) return [];
+  const listaGrupo = INSTRUMENTOS.filter(nome => ehFuncao ? ehFuncaoAqui(nome) : !ehFuncaoAqui(nome));
+  const canon = AJ.instrumento(String(texto || "").trim());
+  const apelidosPorNome = new Map();
+  (AJ.CATALOGO || []).forEach(row => {
+    if(row && row[0] && Array.isArray(row[5])) apelidosPorNome.set(chaveInstr(row[0]), row[5]);
   });
-  return b;
+  const pontuados = [], vistos = new Set();
+  const testar = nome => {
+    const ch = chaveInstr(nome);
+    if(vistos.has(ch)) return;
+    const nNome = norm(nome);
+    const aps = (apelidosPorNome.get(ch) || []).map(a => norm(a));
+    let score = 0;
+    if(canon && mesmoInstr(nome, canon)) score = 100;
+    else if(nNome === q || aps.includes(q)) score = 95;
+    else if(nNome.startsWith(q)) score = 80;
+    else if(aps.some(a => a.startsWith(q))) score = 75;
+    else if(nNome.split(/\s+/).some(p => p.startsWith(q))) score = 65;
+    else if(nNome.includes(q)) score = 50;
+    else if(aps.some(a => a.includes(q))) score = 45;
+    if(score > 0){
+      vistos.add(ch);
+      pontuados.push({nome, score});
+    }
+  };
+  listaGrupo.forEach(testar);
+  if(canon && INSTRUMENTOS.some(x => mesmoInstr(x, canon))) testar(canon);
+  pontuados.sort((a, b) => (b.score - a.score) || COLACAO(a.nome, b.nome));
+  return pontuados.slice(0, 12).map(x => x.nome);
+}
+
+function atualizarSugestoesAtuacao(ehFuncao){
+  const campo = $(ehFuncao ? "fOutraFuncao" : "fOutroInstr");
+  const box = $(ehFuncao ? "sugestoesFuncoes" : "sugestoesInstr");
+  if(!campo || !box) return;
+  const bruto = campo.value.trim();
+  box.textContent = "";
+  if(!bruto){ box.hidden = true; return; }
+  const achados = buscarSugestoesAtuacao(bruto, ehFuncao);
+  achados.forEach(nome => {
+    const b = chipInstrumento(nome);
+    b.addEventListener("click", () => {
+      campo.value = "";
+      atualizarSugestoesAtuacao(ehFuncao);
+      campo.focus({preventScroll: true});
+    });
+    box.appendChild(b);
+  });
+  const canon = AJ.instrumento(bruto);
+  const jaNosAchados = achados.some(n => mesmoInstr(n, canon || bruto));
+  if(!jaNosAchados && bruto.length >= 2){
+    const bNovo = criar("button", "chip");
+    bNovo.type = "button";
+    bNovo.style.setProperty("--h", "48");
+    bNovo.append(criar("span", "chip-emoji", "➕"), criar("span", "", "Adicionar “" + (canon || bruto) + "”"));
+    bNovo.addEventListener("click", () => adicionarInstrumentoDigitado(ehFuncao ? "fOutraFuncao" : "fOutroInstr"));
+    box.appendChild(bNovo);
+  }
+  box.hidden = box.children.length === 0;
+}
+
+function atualizarBotaoTabela(ehFuncao, qtd){
+  const btn = $(ehFuncao ? "btnTabelaFuncoes" : "btnTabelaInstr");
+  const tab = $(ehFuncao ? "chipsFuncoes" : "chipsInstr");
+  if(!btn || !tab) return;
+  const aberta = !tab.hidden;
+  btn.setAttribute("aria-expanded", String(aberta));
+  btn.textContent = aberta
+    ? "▲ Fechar tabela"
+    : ("📋 Abrir tabela" + (qtd ? " (" + qtd + ")" : ""));
+}
+
+function desenharSelecionados(){
+  const box = $("boxSelecionadosInstr"), wrap = $("chipsSelecionados");
+  if(!box || !wrap) return;
+  wrap.textContent = "";
+  box.hidden = instr.length === 0;
+  instr.forEach((nome, idx) => {
+    const b = criar("button", "chip chip-rem");
+    b.type = "button";
+    b.dataset.k = nome;
+    b.setAttribute("aria-label", "Remover " + nome + " (posição " + (idx + 1) + ")");
+    b.append(
+      criar("span", "chip-emoji", emojiInstr(nome)),
+      criar("span", "", (instr.length > 1 ? (idx + 1) + ". " : "") + nome),
+      criar("span", "x", "✕")
+    );
+    b.addEventListener("click", () => alternarInstrumento(nome));
+    wrap.appendChild(b);
+  });
 }
 
 function desenharInstrumentos(foco){
@@ -2049,22 +2157,20 @@ function desenharInstrumentos(foco){
   const base = new Set(INSTRUMENTOS.map(chaveInstr));
   const extras = instr.filter(i => !base.has(chaveInstr(i)));   // os que a pessoa escreveu
   const nomes = [...new Set([...INSTRUMENTOS, ...extras])].sort(COLACAO);
-  const grupos = [
-    ["Instrumentos", nomes.filter(nome => !ehFuncaoAqui(nome))],
-    ["Funções", nomes.filter(nome => ehFuncaoAqui(nome))]
-  ];
+  const listaInstr = nomes.filter(nome => !ehFuncaoAqui(nome));
+  const listaFunc = nomes.filter(nome => ehFuncaoAqui(nome));
+  listaInstr.forEach(nome => box.appendChild(chipInstrumento(nome)));
   const boxF = $("chipsFuncoes");
   boxF.textContent = "";
-  // instrumentos e, logo abaixo, o campo "Não achou o seu instrumento?"; depois as funções e o campo "Não achou a sua função?"
-  grupos.forEach(([titulo, itens], g) => {
-    const alvo = g === 0 ? box : boxF;
-    alvo.appendChild(criar("div", "grupo-titulo", titulo));
-    itens.forEach(nome => alvo.appendChild(chipInstrumento(nome)));
-    alvo.appendChild(chipOutros(g === 0 ? "boxOutroInstr" : "boxOutraFuncao", g === 0 ? "fOutroInstr" : "fOutraFuncao"));
-  });
+  listaFunc.forEach(nome => boxF.appendChild(chipInstrumento(nome)));
+  atualizarBotaoTabela(false, listaInstr.length);
+  atualizarBotaoTabela(true, listaFunc.length);
+  desenharSelecionados();
+  atualizarSugestoesAtuacao(false);
+  atualizarSugestoesAtuacao(true);
   desenharOrdem();
   if(foco){
-    const alvo = [...box.querySelectorAll("button"), ...boxF.querySelectorAll("button")].find(x => x.dataset.k === foco);
+    const alvo = [...box.querySelectorAll("button"), ...boxF.querySelectorAll("button")].find(x => x.dataset.k === foco && !x.closest("[hidden]"));
     if(alvo) alvo.focus({preventScroll: true});
   }
 }
@@ -2125,9 +2231,11 @@ function alternarInstrumento(nome){
   }
   avisar("msgInstr", "");
   limparErro("chipsInstr");
+  limparErro("fOutroInstr");
+  limparErro("fOutraFuncao");
   if(i >= 0 && ehExtra){
     desenharInstrumentos();
-    const primeiro = $("chipsInstr").querySelector("button");
+    const primeiro = !$("chipsInstr").hidden ? $("chipsInstr").querySelector("button") : $("fOutroInstr");
     if(primeiro) primeiro.focus({preventScroll: true});
   }else{
     desenharInstrumentos(nome);
@@ -2144,6 +2252,7 @@ function adicionarInstrumentoDigitado(idCampo){
   if(instr.some(x => mesmoInstr(x, r.nome))){
     avisar("msgInstr", r.nome + " já está marcado.", "aviso");
     campo.value = "";
+    atualizarSugestoesAtuacao(funcao);
     return true;
   }
   if(instr.length >= MAX_INSTR){ avisar("msgInstr", "Dá para marcar até " + MAX_INSTR + " instrumentos.", "erro"); return false; }
@@ -2153,6 +2262,8 @@ function adicionarInstrumentoDigitado(idCampo){
   campo.value = "";
   avisar("msgInstr", r.nome + (funcao ? " adicionada." : " adicionado."));
   limparErro("chipsInstr");
+  limparErro("fOutroInstr");
+  limparErro("fOutraFuncao");
   desenharInstrumentos();
   mudou();
   return true;
@@ -2853,7 +2964,7 @@ function coletar(){
 
   const categoria = $("fCategoria").value || "musico";
   const referencia = semControle($("fReferencia").value).replace(/\s+/g, " ").trim().slice(0, 60);
-  if(categoria === "musico" && !instr.length) falha("chipsInstr", "Escolha pelo menos um instrumento ou serviço.");
+  if(categoria === "musico" && !instr.length) falha("fOutroInstr", "Escolha ou digite pelo menos um instrumento ou função.");
   if(categoria === "empresa" && !catsEmpresa.length) falha("chipsCatEnm", "Escolha pelo menos uma categoria para a empresa.");
   if(categoria === "musico" && $("fIfc").checked && !["sim","raramente","nao"].includes(ifcDisponibilidade)) falha("opcoesIfc", "Marque se aceita free-lances como integrante fixo.");
   if(categoria === "musico" && $("fMembroAbc").checked && !["sim","raramente","nao"].includes(abcDisponibilidade)) falha("opcoesMembroAbc", "Marque se aceita free-lances como membro de um artista, banda ou cantor.");
@@ -5035,10 +5146,18 @@ $("addVideo").addEventListener("click", () => {
   mudou();
 });
 $("fCidade").addEventListener("input", () => avisar("msgCidade", ""));
-$("fOutroInstr").addEventListener("input", () => avisar("msgInstr", ""));
-$("fOutraFuncao").addEventListener("input", () => avisar("msgInstr", ""));
+$("fOutroInstr").addEventListener("input", () => { avisar("msgInstr", ""); atualizarSugestoesAtuacao(false); });
+$("fOutraFuncao").addEventListener("input", () => { avisar("msgInstr", ""); atualizarSugestoesAtuacao(true); });
 $("addInstr").addEventListener("click", () => adicionarInstrumentoDigitado("fOutroInstr"));
 $("addFuncao").addEventListener("click", () => adicionarInstrumentoDigitado("fOutraFuncao"));
+$("btnTabelaInstr").addEventListener("click", () => {
+  $("chipsInstr").hidden = !$("chipsInstr").hidden;
+  atualizarBotaoTabela(false, $("chipsInstr").children.length);
+});
+$("btnTabelaFuncoes").addEventListener("click", () => {
+  $("chipsFuncoes").hidden = !$("chipsFuncoes").hidden;
+  atualizarBotaoTabela(true, $("chipsFuncoes").children.length);
+});
 $("fTipoOutro").addEventListener("input", () => {
   if(!tipoOutroAberto) return;
   $("fTipoArtista").value = limparTipo($("fTipoOutro").value);
@@ -5810,7 +5929,7 @@ funilCadastro.iniciar();
 <!--
 ================================================================
  CADASTRO DE MÚSICOS — LISTA DE CONTATOS DE MÚSICOS — CHANGELOG
- Arquivo: Cadastro_Musicos_v23.4.html
+ Arquivo: Cadastro_Musicos_v24.0.html
  Dados:   cada cadastro vira um documento na pasta "cadastros" do
           Firestore (Firebase) do projeto, com o WhatsApp (só dígitos)
           como nome e status "pendente",
@@ -5823,6 +5942,20 @@ funilCadastro.iniciar();
           nada: fica em modo demonstração, como na v1.
 ================================================================
 
+v24.0 — 2026-12-19
+  - Seção de Instrumentos e Funções compactada (página muito menor
+    verticalmente):
+      * A pessoa agora digita diretamente o instrumento ou função com
+        sugestões automáticas em balões clicáveis (usando o catálogo e
+        todos os apelidos/sinônimos automáticos) e botão "Adicionar".
+      * As tabelas completas de balões de Instrumentos e Funções ficam
+        recolhidas por padrão e abrem sob demanda pelo botão
+        "📋 Abrir tabela (N)".
+      * Os itens marcados ficam sempre visíveis em resumo removível no
+        topo ("Selecionados"), além de "Sua ordem" com 2 ou mais itens.
+      * Seleção de tipos de Artista/Banda/Cantor (ABC) mantida aberta
+        como antes.
+----------------------------------------------------------------
 v23.4 — 2026-12-19
   - Telefone de Recuperação agora tem a opção "🔒 Deixar restrito"
     (desmarcada por padrão): sem marcar, fica recolhido na lista e abre
