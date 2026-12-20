@@ -1,7 +1,7 @@
 {
   "formato": "versoes-plataforma",
   "versao": 1,
-  "atualizadoEm": "2026-12-20T14:00:27-03:00",
+  "atualizadoEm": "2026-12-20T14:17:41-03:00",
   "atualizadoPor": "Painel_Contatos_v48.1",
   "painel": {
     "base": "Painel_Contatos",
@@ -21,16 +21,16 @@
     "Cadastro_Musicos": {
       "caminho": "cadastro.html",
       "nome": "Cadastro",
-      "versao": "v26.2",
-      "arquivo": "Cadastro_Musicos_v26.2.html",
+      "versao": "v26.4",
+      "arquivo": "Cadastro_Musicos_v26.4.html",
       "atualizadoEm": "2026-12-20"
     },
     "Cadastro_Rapido_Musicos": {
       "caminho": "cadastro-rapido.html",
       "nome": "Cadastro rápido",
-      "versao": "v8.0",
-      "arquivo": "Cadastro_Rapido_Musicos_v8.0.html",
-      "atualizadoEm": "2026-12-19"
+      "versao": "v8.1",
+      "arquivo": "Cadastro_Rapido_Musicos_v8.1.html",
+      "atualizadoEm": "2026-12-20"
     },
     "Excluir_Cadastro_Musicos": {
       "caminho": "excluir-cadastro.html",

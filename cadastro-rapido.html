@@ -145,7 +145,7 @@
   <header class="topo">
     <span class="selo-rapido">⚡ Cadastro rápido · 1 minuto</span>
     <h1><a class="link-titulo" href="index.html" title="Ver a lista de contatos"><img class="logo-titulo" src="icons/icon-192.png" alt="">Entre na Lista de Contatos de Músicos</a></h1>
-    <p class="sub">Só a sua cidade, o seu WhatsApp e o seu Instagram. O organizador completa o resto com você.</p>
+    <p class="sub">Só o seu WhatsApp, o seu Instagram e a sua cidade. O organizador completa o resto com você.</p>
     <p class="ver-lista"><a href="index.html">📋 Ver a lista de contatos</a></p>
   </header>
 
@@ -163,7 +163,30 @@
 
   <form id="form" novalidate>
     <section class="cartao" aria-labelledby="t1">
-      <h2 id="t1"><span class="num">1</span> Sua cidade</h2>
+      <h2 id="t1"><span class="num">1</span> <svg class="ico ico-wpp" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.04 2a9.93 9.93 0 0 0-8.5 15.07L2 22l5.07-1.5A9.93 9.93 0 1 0 12.04 2Zm5.8 14.1c-.25.7-1.45 1.33-2 1.4-.52.07-1.17.1-1.9-.12a17 17 0 0 1-1.72-.64c-3.03-1.31-5-4.37-5.15-4.57-.15-.2-1.23-1.64-1.23-3.13 0-1.49.78-2.22 1.06-2.52.28-.3.6-.38.8-.38l.58.01c.19.01.43-.07.67.5.25.6.85 2.07.92 2.22.08.15.13.33.03.52-.1.2-.15.32-.3.5-.15.17-.32.38-.45.51-.15.15-.3.31-.13.6.17.3.77 1.27 1.65 2.06 1.13 1 2.09 1.32 2.39 1.47.3.15.47.12.65-.07.17-.2.75-.87.95-1.17.2-.3.4-.25.67-.15.28.1 1.76.83 2.06.98.3.15.5.22.57.35.08.12.08.72-.17 1.42Z"/></svg> Seu WhatsApp</h2>
+      <p class="dica">É por ele que os contratantes falam com você (aparece na lista).</p>
+      <label class="campo" for="fWhats">WhatsApp com DDD <b aria-hidden="true">*</b></label>
+      <div class="com-icone"><svg class="ico ico-wpp" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.04 2a9.93 9.93 0 0 0-8.5 15.07L2 22l5.07-1.5A9.93 9.93 0 1 0 12.04 2Zm5.8 14.1c-.25.7-1.45 1.33-2 1.4-.52.07-1.17.1-1.9-.12a17 17 0 0 1-1.72-.64c-3.03-1.31-5-4.37-5.15-4.57-.15-.2-1.23-1.64-1.23-3.13 0-1.49.78-2.22 1.06-2.52.28-.3.6-.38.8-.38l.58.01c.19.01.43-.07.67.5.25.6.85 2.07.92 2.22.08.15.13.33.03.52-.1.2-.15.32-.3.5-.15.17-.32.38-.45.51-.15.15-.3.31-.13.6.17.3.77 1.27 1.65 2.06 1.13 1 2.09 1.32 2.39 1.47.3.15.47.12.65-.07.17-.2.75-.87.95-1.17.2-.3.4-.25.67-.15.28.1 1.76.83 2.06.98.3.15.5.22.57.35.08.12.08.72-.17 1.42Z"/></svg><input id="fWhats" class="entrada" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="(35) 98808-9192" aria-describedby="msgWhats" required aria-required="true"></div>
+      <p id="msgWhats" class="dica" aria-live="polite"></p>
+      <p id="notaWhatsFora" class="dica pequena" hidden>Número de fora do Brasil? Comece com + e o código do país (ex.: +1 954 555 0123).</p>
+      <div id="jaExiste" class="caixa-aviso" role="status" hidden>
+        <p id="textoJaExiste"></p>
+        <a id="linkCriarMusico" class="btn principal" href="cadastro.html" hidden>Fazer o meu cadastro de músico</a>
+        <a id="linkJaExiste" class="btn principal" href="cadastro.html">Abrir o cadastro completo</a>
+      </div>
+    </section>
+
+    <section class="cartao" aria-labelledby="t2">
+      <h2 id="t2"><span class="num">2</span> <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5.2" fill="none" stroke="url(#gIg)" stroke-width="2.1"/><circle cx="12" cy="12" r="4.1" fill="none" stroke="url(#gIg)" stroke-width="2.1"/><circle cx="17.4" cy="6.6" r="1.3" fill="url(#gIg)"/></svg> Seu Instagram</h2>
+      <p class="dica">Obrigatório: é pelo seu perfil que o organizador acha o seu nome e a sua foto.</p>
+      <label class="campo" for="fInsta">Instagram <b aria-hidden="true">*</b></label>
+      <div class="com-icone"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5.2" fill="none" stroke="url(#gIg)" stroke-width="2.1"/><circle cx="12" cy="12" r="4.1" fill="none" stroke="url(#gIg)" stroke-width="2.1"/><circle cx="17.4" cy="6.6" r="1.3" fill="url(#gIg)"/></svg><input id="fInsta" class="entrada" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="@seuusuario" aria-describedby="msgInsta" required aria-required="true"></div>
+      <p id="msgInsta" class="dica" aria-live="polite"></p>
+      <p class="nota-foto">📸 A foto do seu perfil vai para a lista, desde que tenha ar profissional.</p>
+    </section>
+
+    <section class="cartao" aria-labelledby="t3">
+      <h2 id="t3"><span class="num">3</span> Sua cidade</h2>
       <p class="dica">A cidade onde você mora ou de onde atende.</p>
       <div class="acoes"><button id="usarLocal" class="btn local" type="button">📍 Usar minha localização</button></div>
       <div id="confirmaCidade" class="confirma" role="status" hidden>
@@ -186,29 +209,6 @@
       <p class="dica pequena">A localização serve só para achar a cidade: ela não fica guardada.</p>
     </section>
 
-    <section class="cartao" aria-labelledby="t2">
-      <h2 id="t2"><span class="num">2</span> <svg class="ico ico-wpp" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.04 2a9.93 9.93 0 0 0-8.5 15.07L2 22l5.07-1.5A9.93 9.93 0 1 0 12.04 2Zm5.8 14.1c-.25.7-1.45 1.33-2 1.4-.52.07-1.17.1-1.9-.12a17 17 0 0 1-1.72-.64c-3.03-1.31-5-4.37-5.15-4.57-.15-.2-1.23-1.64-1.23-3.13 0-1.49.78-2.22 1.06-2.52.28-.3.6-.38.8-.38l.58.01c.19.01.43-.07.67.5.25.6.85 2.07.92 2.22.08.15.13.33.03.52-.1.2-.15.32-.3.5-.15.17-.32.38-.45.51-.15.15-.3.31-.13.6.17.3.77 1.27 1.65 2.06 1.13 1 2.09 1.32 2.39 1.47.3.15.47.12.65-.07.17-.2.75-.87.95-1.17.2-.3.4-.25.67-.15.28.1 1.76.83 2.06.98.3.15.5.22.57.35.08.12.08.72-.17 1.42Z"/></svg> Seu WhatsApp</h2>
-      <p class="dica">É por ele que os contratantes falam com você (aparece na lista).</p>
-      <label class="campo" for="fWhats">WhatsApp com DDD <b aria-hidden="true">*</b></label>
-      <div class="com-icone"><svg class="ico ico-wpp" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.04 2a9.93 9.93 0 0 0-8.5 15.07L2 22l5.07-1.5A9.93 9.93 0 1 0 12.04 2Zm5.8 14.1c-.25.7-1.45 1.33-2 1.4-.52.07-1.17.1-1.9-.12a17 17 0 0 1-1.72-.64c-3.03-1.31-5-4.37-5.15-4.57-.15-.2-1.23-1.64-1.23-3.13 0-1.49.78-2.22 1.06-2.52.28-.3.6-.38.8-.38l.58.01c.19.01.43-.07.67.5.25.6.85 2.07.92 2.22.08.15.13.33.03.52-.1.2-.15.32-.3.5-.15.17-.32.38-.45.51-.15.15-.3.31-.13.6.17.3.77 1.27 1.65 2.06 1.13 1 2.09 1.32 2.39 1.47.3.15.47.12.65-.07.17-.2.75-.87.95-1.17.2-.3.4-.25.67-.15.28.1 1.76.83 2.06.98.3.15.5.22.57.35.08.12.08.72-.17 1.42Z"/></svg><input id="fWhats" class="entrada" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="(35) 98808-9192" aria-describedby="msgWhats" required aria-required="true"></div>
-      <p id="msgWhats" class="dica" aria-live="polite"></p>
-      <p id="notaWhatsFora" class="dica pequena" hidden>Número de fora do Brasil? Comece com + e o código do país (ex.: +1 954 555 0123).</p>
-      <div id="jaExiste" class="caixa-aviso" role="status" hidden>
-        <p id="textoJaExiste"></p>
-        <a id="linkCriarMusico" class="btn principal" href="cadastro.html" hidden>Fazer o meu cadastro de músico</a>
-        <a id="linkJaExiste" class="btn principal" href="cadastro.html">Abrir o cadastro completo</a>
-      </div>
-    </section>
-
-    <section class="cartao" aria-labelledby="t3">
-      <h2 id="t3"><span class="num">3</span> <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5.2" fill="none" stroke="url(#gIg)" stroke-width="2.1"/><circle cx="12" cy="12" r="4.1" fill="none" stroke="url(#gIg)" stroke-width="2.1"/><circle cx="17.4" cy="6.6" r="1.3" fill="url(#gIg)"/></svg> Seu Instagram</h2>
-      <p class="dica">Obrigatório: é pelo seu perfil que o organizador acha o seu nome e a sua foto.</p>
-      <label class="campo" for="fInsta">Instagram <b aria-hidden="true">*</b></label>
-      <div class="com-icone"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5.2" fill="none" stroke="url(#gIg)" stroke-width="2.1"/><circle cx="12" cy="12" r="4.1" fill="none" stroke="url(#gIg)" stroke-width="2.1"/><circle cx="17.4" cy="6.6" r="1.3" fill="url(#gIg)"/></svg><input id="fInsta" class="entrada" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="@seuusuario" aria-describedby="msgInsta" required aria-required="true"></div>
-      <p id="msgInsta" class="dica" aria-live="polite"></p>
-      <p class="nota-foto">📸 A foto do seu perfil vai para a lista, desde que tenha ar profissional.</p>
-    </section>
-
     <section class="cartao" aria-label="Autorização e envio">
       <label id="rotAutoriza" class="marcar" for="fAutoriza">
         <input id="fAutoriza" type="checkbox" required aria-required="true">
@@ -221,7 +221,7 @@
 
   <section id="cardFim" class="card-fim" aria-labelledby="tFim">
     <strong id="tFim">Quer aproveitar e já fazer o cadastro completo?</strong>
-    <span>O que você preencheu aqui (cidade, WhatsApp e Instagram) já vai junto. Nada é enviado até você terminar lá.</span>
+    <span>O que você preencheu aqui (WhatsApp, Instagram e cidade) já vai junto. Nada é enviado até você terminar lá.</span>
     <a id="linkCompletoFim" class="btn destaque" href="cadastro.html">Continuar no cadastro completo →</a>
   </section>
 
@@ -234,14 +234,14 @@
     <pre id="demoPayload" hidden></pre>
   </section>
 
-  <footer>Cadastro rápido · Lista de Contatos de Músicos · v8.0</footer>
+  <footer>Cadastro rápido · Lista de Contatos de Músicos · v8.1</footer>
 </main>
 
 <script>
 const $ = id => document.getElementById(id);
 
 /* ---------- ajustes ---------- */
-const VERSAO = "v8.0";
+const VERSAO = "v8.1";
 const PAGINA = "Cadastro_Rapido_Musicos_" + VERSAO;
 // o mesmo Firebase da página de cadastro completo (estes dados não são segredo; quem protege o banco são as regras do Firestore,
 // arquivo Firestore_Regras_Cadastros_v14.rules: publique-as ANTES desta página). Vazio, ou ?demo=1 no endereço = modo demonstração.
@@ -774,15 +774,15 @@ $("form").addEventListener("submit", async e => {
   if(enviando) return;
   $("msgEnvio").hidden = true;
   const erros = [];
+  const w = nacional($("fWhats").value);
+  if(!foneValido(w)) erros.push(["fWhats", "WhatsApp: coloque o DDD e o número (10 ou 11 números); de outro país, + e o código do país."]);
+  const ig = instaDoCampo($("fInsta").value);
+  if(!$("fInsta").value.trim()) erros.push(["fInsta", "Instagram: coloque o seu @ (obrigatório — é por ele que o organizador acha o seu nome e a sua foto)."]);
+  else if(ig.erro || !ig.valor) erros.push(["fInsta", "Instagram: " + (ig.erro || "coloque o seu @ (ex.: @seuusuario).")]);
   const cidade = cidadeDoTexto($("fCidade").value);
   if(!cidade) erros.push(["fCidade", paisEscolhido() === "BR" ? "Cidade: use a localização ou escreva no formato Cidade/UF (ex.: Varginha/MG)."
     : "Cidade: use a localização ou escreva o nome da cidade (ex.: Pompano Beach/FL)."]);
   else if(cidadeDaLocal && !cidadeConfirmada) erros.push(["cidadeSim", "Cidade: confirme se " + textoCidade(cidade) + " é a sua cidade (Sim, é essa) ou troque (Não, é outra)."]);
-  const ig = instaDoCampo($("fInsta").value);
-  if(!$("fInsta").value.trim()) erros.push(["fInsta", "Instagram: coloque o seu @ (obrigatório — é por ele que o organizador acha o seu nome e a sua foto)."]);
-  else if(ig.erro || !ig.valor) erros.push(["fInsta", "Instagram: " + (ig.erro || "coloque o seu @ (ex.: @seuusuario).")]);
-  const w = nacional($("fWhats").value);
-  if(!foneValido(w)) erros.push(["fWhats", "WhatsApp: coloque o DDD e o número (10 ou 11 números); de outro país, + e o código do país."]);
   if(!$("fAutoriza").checked) erros.push(["fAutoriza", "Marque a autorização para aparecer na lista."]);
   if(erros.length){ mostrarErros(erros); return; }
   $("rotAutoriza").classList.remove("invalido");
@@ -868,14 +868,14 @@ const funilRapido = (() => {
     sessao = sessionStorage.getItem(chSes) || "";
     if(!/^[A-Za-z0-9]{12,24}$/.test(sessao)){ sessao = rand(16); sessionStorage.setItem(chSes, sessao); }
   }catch(e){ sessao = rand(16); }
-  let comecou = false, enviado = false, ultimaEtapa = "cidade", abandonoEtapaEnviada = "";
+  let comecou = false, enviado = false, ultimaEtapa = "contato", abandonoEtapaEnviada = "";
   try{
     comecou = sessionStorage.getItem(chComecou) === "1";
     enviado = sessionStorage.getItem(chEnviou) === "1";
-    ultimaEtapa = sessionStorage.getItem(chEtapa) || "cidade";
+    ultimaEtapa = sessionStorage.getItem(chEtapa) || "contato";
     abandonoEtapaEnviada = sessionStorage.getItem(chAband) || "";
   }catch(e){}
-  const MAPA = {t1: "cidade", t2: "contato", t3: "redes"};
+  const MAPA = {t1: "contato", t2: "redes", t3: "cidade"};
   function etapaDoAlvo(el){
     if(!el || !el.closest) return "";
     const sec = el.closest("section");
@@ -1020,7 +1020,7 @@ const funilRapido = (() => {
   }
   function registrarAbandono(){
     if(!comecou || enviado) return;
-    const et = ultimaEtapa || "cidade";
+    const et = ultimaEtapa || "contato";
     if(abandonoEtapaEnviada === et) return;
     abandonoEtapaEnviada = et;
     try{ sessionStorage.setItem(chAband, et); }catch(e){}
@@ -1045,4 +1045,4 @@ funilRapido.iniciar();
 </script>
 </body>
 </html>
-<!-- Arquivo: Cadastro_Rapido_Musicos_v8.0.html -->
+<!-- Arquivo: Cadastro_Rapido_Musicos_v8.1.html -->

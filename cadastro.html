@@ -568,6 +568,15 @@
     .inicio-opcoes{grid-template-columns:1fr}
   }
   @media (prefers-reduced-motion: reduce){ .inicio-opcao{transition:none} .inicio-opcao:active{transform:none} }
+
+  /* ---------- v26.3: prévia exata do cartão na lista quando já existe cadastro ---------- */
+  .previas-existentes{display:flex; flex-direction:column; gap:14px; margin-top:10px}
+  .previa-existente-item{display:flex; flex-direction:column; gap:8px}
+  .previa-existente-cab{display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; font-size:.82rem; font-weight:700; color:var(--muted)}
+  .previa-existente-tag{display:inline-flex; align-items:center; gap:5px; padding:2px 9px; border-radius:999px; background:var(--card); border:1px solid var(--line); color:var(--text); font-size:.78rem; font-weight:700}
+  .previa-existente-item .previa-fundo{margin-top:0}
+  .previa-existente-acao{display:flex; flex-wrap:wrap; gap:8px}
+  .previa-existente-acao .btn{flex:1 1 auto}
 </style>
 </head>
 <body>
@@ -1200,7 +1209,7 @@
 
   <footer>
     <div class="creditos">Criado por <strong>Saulo Henrique Fernandes</strong> · <a href="https://www.instagram.com/saulohenriquef" target="_blank" rel="noopener">@saulohenriquef</a></div>
-    Cadastro de Músicos · Lista de Contatos de Músicos · v26.2
+    Cadastro de Músicos · Lista de Contatos de Músicos · v26.4
   </footer>
 </div>
 
@@ -1683,7 +1692,7 @@ const reduzMovimento = () => !!(window.matchMedia && matchMedia("(prefers-reduce
 const rolarPara = (el, bloco) => el.scrollIntoView({block: bloco || "center", behavior: reduzMovimento() ? "auto" : "smooth"});
 
 /* ---------- ajustes ---------- */
-const VERSAO = "v26.2";
+const VERSAO = "v26.4";
 const PAGINA = "Cadastro_Musicos_" + VERSAO;
 // Firebase = o banco onde os cadastros chegam (Firestore). Estes dois dados NÃO são segredos: qualquer página que usa o Firebase os mostra.
 // Quem protege o banco são as regras do Firestore (arquivo Firestore_Regras_Cadastros_v14.rules: publique-as ANTES desta página).
@@ -1820,11 +1829,24 @@ function opcoesTipoFone(sel, valor){
   sel.value = valor;
 }
 // número de cadastro: põe o tipo na tela (aceita o rótulo guardado ou o par tipo/outro do rascunho)
+// v26.4: para Músico com telefone Pessoal, não exibe nem envia "Falar com" (evita repetir o próprio nome)
+const ocultarFalarCom = tipo => (($("fCategoria").value || "musico") === "musico") && tipo === TIPOS_FONE[0];
+function atualizarVisibilidadeContatoWhats(){
+  const el = $("fContatoWhats");
+  if(el) el.hidden = ocultarFalarCom($("fTipoWhats").value);
+}
+function atualizarVisibilidadeContatoTelefones(){
+  telefones.forEach((t, i) => {
+    const el = $("tel-" + i + "-contato");
+    if(el) el.hidden = ocultarFalarCom(t.tipo);
+  });
+}
 function porTipoFone(tipo, outro){
   const t = (TIPOS_FONE.includes(tipo) || tipo === TIPO_OUTRO) ? {tipo, outro: limparRotulo(outro)} : tipoDoRotulo(tipo || "");
   $("fTipoWhats").value = t.tipo;
   $("fTipoWhatsOutro").value = t.outro;
   $("fTipoWhatsOutro").hidden = t.tipo !== TIPO_OUTRO;
+  atualizarVisibilidadeContatoWhats();
 }
 opcoesTipoFone($("fTipoWhats"), TIPOS_FONE[0]);
 // v10.3 / v23.1: nome de dupla -> os dois nomes ("Fulano e Beltrano", "Fulano & Beltrano", "Dupla Fulano + Beltrano"); outro nome -> []
@@ -2869,6 +2891,7 @@ function desenharTelefones(foco){
     const outro = campoDeLinha("text", "tel-" + i + "-outro", "Telefone " + (i + 1) + ": tipo (escreva)", "Qual? (ex.: Agenda)", t.outro, MAX_ROTULO, v => { t.outro = v; });
     outro.hidden = t.tipo !== TIPO_OUTRO;
     const quem = campoDeLinha("text", "tel-" + i + "-contato", "Telefone " + (i + 1) + ": falar com (opcional; nome da secretária ou do empresário)", "Falar com (opcional), ex.: Joana", t.contato, MAX_CONTATO_FONE, v => { t.contato = v; });
+    quem.hidden = ocultarFalarCom(t.tipo);
     const linhaTipo = criar("div", "linha");
     linhaTipo.append(tipo, outro, quem);
     const membros = criar("div", "membros");                      // v10.3: dupla: os dois nomes como atalho
@@ -2893,7 +2916,7 @@ function desenharTelefones(foco){
       dicaRec.hidden = !rec;
     };
     atualizarModoProtegido();
-    tipo.addEventListener("change", () => { t.tipo = tipo.value; outro.hidden = t.tipo !== TIPO_OUTRO; atualizarModoProtegido(); mudou(); if(!outro.hidden) outro.focus(); });
+    tipo.addEventListener("change", () => { t.tipo = tipo.value; outro.hidden = t.tipo !== TIPO_OUTRO; quem.hidden = ocultarFalarCom(t.tipo); atualizarModoProtegido(); mudou(); if(!outro.hidden) outro.focus(); });
     campos.append(num, linhaTipo, membros, lblRestr, dicaRec);
     const x = criar("button", "btn x", "✕");
     x.type = "button";
@@ -3272,7 +3295,7 @@ function coletar(){
   const numeroDe = x => typeof x === "string" ? x : x.numero;
   const tels = [];
   telefones.forEach((t, i) => {
-    const bruto = String(t.numero || "").trim(), rotulo = rotuloDoTipo(t.tipo, t.outro), contato = limparContatoFone(t.contato);
+    const bruto = String(t.numero || "").trim(), rotulo = rotuloDoTipo(t.tipo, t.outro), contato = ocultarFalarCom(t.tipo) ? "" : limparContatoFone(t.contato);
     if(!bruto && !contato && !(t.tipo === TIPO_OUTRO && rotulo)) return;   // linha vazia (o tipo já vem marcado e não conta)
     const d = nacional(bruto);
     if(!foneValido(d)){ falha("tel-" + i + "-numero", "Outro telefone " + (i + 1) + ": precisa ter DDD e número (10 ou 11 dígitos); de outro país, + e o código do país."); return; }
@@ -3394,7 +3417,7 @@ function coletar(){
   definir(c, "email", email);
   definir(c, "whatsapp", whatsOk ? whats : "");
   definir(c, "tipoWhatsapp", whatsOk && !(tipoWhatsOriginalVazio && $("fTipoWhats").value === TIPOS_FONE[0]) ? rotuloDoTipo($("fTipoWhats").value, $("fTipoWhatsOutro").value) : "");
-  definir(c, "contatoWhatsapp", whatsOk ? limparContatoFone($("fContatoWhats").value) : "");
+  definir(c, "contatoWhatsapp", whatsOk && !ocultarFalarCom($("fTipoWhats").value) ? limparContatoFone($("fContatoWhats").value) : "");
   // só artista/banda (ABC): o número de cadastro some da lista (continua no arquivo de dados e serve para editar o cadastro)
   const ocultarWhats = whatsOk && categoria === "artista" && $("fOcultarWhats").checked;
   definir(c, "ocultarWhatsapp", ocultarWhats ? true : null);
@@ -3496,11 +3519,12 @@ function montarCartao(c, fotoModo){
     desenharAvatarPrevia();
   }else{
     av.textContent = c.nome ? iniciais(c.nome) : "?";
-    if(fotoModo === "lista"){
+    const srcFoto = fotoModo === "lista" ? fotoLista : (fotoModo && fotoModo !== "nova" ? fotoModo : "");
+    if(srcFoto){
       const img = criar("img");
       img.alt = "";
       img.addEventListener("error", () => img.remove());      // sem arquivo: ficam as iniciais
-      img.src = fotoLista;
+      img.src = srcFoto;
       av.appendChild(img);
     }
   }
@@ -3642,16 +3666,100 @@ function agendarPreviaFoto(){                     // a foto mexe a cada arrasto:
   clearTimeout(previaLista.relogio);
   previaLista.relogio = setTimeout(() => enviarPreviaLista(coletar().c), 250);
 }
+// v26.3: registro de iframes extras de prévia exata da Lista (usados quando já existe cadastro)
+const previasExtras = new Map();
+function limparPreviasExtras(container){
+  if(!container) return;
+  container.querySelectorAll("iframe.previa-lista").forEach(f => previasExtras.delete(f));
+  container.textContent = "";
+}
+function criarCartaoOrigemExistente(o, textoBotao, aoClicar){
+  const c = contatoDeFora(o && o.contato ? o.contato : {});
+  const contatoEnvio = JSON.parse(JSON.stringify(c));
+  let foto = "", fotoFallback = "";
+  const b64 = o && typeof o.foto === "string" ? o.foto : "";
+  if(b64 && !o.removerFoto && b64.length < 400000 && /^[A-Za-z0-9+\/=]+$/.test(b64)){
+    foto = "data:image/jpeg;base64," + b64;
+    fotoFallback = foto;
+  }else if(o && o.fotoLista && !o.removerFoto){
+    fotoFallback = o.fotoLista;
+    try{ contatoEnvio.foto = new URL(o.fotoLista, location.href).href; }catch(e){ contatoEnvio.foto = o.fotoLista; }
+  }else{
+    delete contatoEnvio.foto;
+  }
+  let logo = "";
+  if(o && typeof o.logo === "string" && o.logo && !o.removerLogo && (o.logoFormato === "webp" || o.logoFormato === "png")){
+    logo = "data:image/" + o.logoFormato + ";base64," + o.logo;
+  }else if(o && o.logoLista && !o.removerLogo){
+    try{ contatoEnvio.logo = new URL(o.logoLista, location.href).href; }catch(e){ contatoEnvio.logo = o.logoLista; }
+  }
+
+  const wrap = criar("div", "previa-existente-item");
+  const cab = criar("div", "previa-existente-cab");
+  const secTxt = SECOES[secaoDe(c)] || "Músicos";
+  const semWhats = !whatsDe(c);
+  const tagStatus = o && o.pendente
+    ? "⏳ Aguardando conferência"
+    : (semWhats ? "📝 Pré-cadastro (sem WhatsApp)" : "✅ Na lista agora");
+  cab.append(criar("span", "", "Assim você aparece na lista · " + secTxt), criar("span", "previa-existente-tag", tagStatus));
+  wrap.appendChild(cab);
+
+  const fundo = criar("div", "previa-fundo");
+  const ul = criar("ul", "cartoes");
+  ul.setAttribute("aria-label", "Prévia do cadastro encontrado: " + (c.nome || "Cadastro"));
+  ul.appendChild(montarCartao(c, fotoFallback));
+  fundo.appendChild(ul);
+
+  if(/^https?:$/.test(location.protocol)){
+    const iframe = document.createElement("iframe");
+    iframe.className = "previa-lista";
+    iframe.title = "Prévia exata na lista: " + (c.nome || "Cadastro");
+    iframe.hidden = true;
+    const reg = {iframe, ul, contato: contatoEnvio, foto, logo, suporta: false, pronta: false};
+    previasExtras.set(iframe, reg);
+    fundo.appendChild(iframe);
+    iframe.src = "index.html?previa=1&t=" + Date.now() + "_" + Math.random().toString(36).slice(2, 7);
+    setTimeout(() => { if(previasExtras.has(iframe) && !reg.suporta) iframe.src = "about:blank"; }, 15000);
+  }
+  wrap.appendChild(fundo);
+
+  if(typeof aoClicar === "function"){
+    const acao = criar("div", "previa-existente-acao");
+    const btn = criar("button", "btn principal", textoBotao || ("✏️ Editar este cadastro"));
+    btn.type = "button";
+    btn.addEventListener("click", aoClicar);
+    acao.appendChild(btn);
+    wrap.appendChild(acao);
+  }
+  return wrap;
+}
+
 window.addEventListener("message", e => {
+  if(e.origin !== location.origin || !e.data || typeof e.data !== "object") return;
   const f = $("previaLista");
-  if(e.source !== f.contentWindow || e.origin !== location.origin || !e.data || typeof e.data !== "object") return;
-  if(e.data.tipo === "previa-carregando") previaLista.suporta = true;
-  else if(e.data.tipo === "previa-pronta"){
-    previaLista.pronta = previaLista.suporta = true; previaLista.ultimo = "";
-    f.hidden = false; $("previa").hidden = true;
-    atualizarPrevia();
-  }else if(e.data.tipo === "previa-altura" && previaLista.pronta){
-    f.style.height = Math.max(60, Math.min(5000, Math.round(+e.data.altura || 0))) + "px";
+  if(f && e.source === f.contentWindow){
+    if(e.data.tipo === "previa-carregando") previaLista.suporta = true;
+    else if(e.data.tipo === "previa-pronta"){
+      previaLista.pronta = previaLista.suporta = true; previaLista.ultimo = "";
+      f.hidden = false; $("previa").hidden = true;
+      atualizarPrevia();
+    }else if(e.data.tipo === "previa-altura" && previaLista.pronta){
+      f.style.height = Math.max(60, Math.min(5000, Math.round(+e.data.altura || 0))) + "px";
+    }
+    return;
+  }
+  for(const [ifr, reg] of previasExtras.entries()){
+    if(!ifr.isConnected){ previasExtras.delete(ifr); continue; }
+    if(e.source !== ifr.contentWindow) continue;
+    if(e.data.tipo === "previa-carregando"){ reg.suporta = true; }
+    else if(e.data.tipo === "previa-pronta"){
+      reg.pronta = reg.suporta = true;
+      ifr.hidden = false; reg.ul.hidden = true;
+      try{ ifr.contentWindow.postMessage({tipo: "previa-contato", contato: reg.contato, foto: reg.foto, logo: reg.logo}, location.origin); }catch(err){}
+    }else if(e.data.tipo === "previa-altura" && reg.pronta){
+      ifr.style.height = Math.max(60, Math.min(5000, Math.round(+e.data.altura || 0))) + "px";
+    }
+    break;
   }
 });
 if(/^https?:$/.test(location.protocol)){
@@ -4098,11 +4206,16 @@ function botaoDaOrigem(o){
 function mostrarEscolha(origens, texto){
   $("textoEscolha").textContent = texto;
   const box = $("botoesEscolha");
-  box.textContent = "";
-  origens.forEach(o => box.appendChild(botaoDaOrigem(o)));
+  box.className = "previas-existentes";
+  limparPreviasExtras(box);
+  origens.forEach(o => {
+    const semWhats = !whatsDe(o && o.contato ? o.contato : {});
+    const rotulo = semWhats ? "✏️ Abrir e completar este pré-cadastro" : "✏️ Editar este cadastro";
+    box.appendChild(criarCartaoOrigemExistente(o, rotulo, () => abrirOrigem(o)));
+  });
   $("escolhaCadastros").hidden = false;
 }
-function esconderEscolha(){ $("escolhaCadastros").hidden = true; $("botoesEscolha").textContent = ""; }
+function esconderEscolha(){ $("escolhaCadastros").hidden = true; limparPreviasExtras($("botoesEscolha")); }
 function abrirOrigem(o){
   if(!formularioVazio() && !confirm("Isto troca o que você preencheu agora pelo cadastro que encontrei. Continuar?")) return;
   $("fBusca").value = "";
@@ -4743,13 +4856,13 @@ $("removerLogo").addEventListener("click", () => {
 
 // ---- cartão "Já tem cadastro?"
 let buscando = false;
-async function buscarEEditar(){
+async function buscarEEditar(autoAbrir){
   if(buscando) return;
   const campo = $("fBusca");
   const brutoBusca = campo.value.trim();
   const {numero: tel, letra} = numeroELetra(brutoBusca);                    // v16.0: pode vir com a letra do cadastro (35988089192a)
   const pareceInsta = brutoBusca.startsWith("@") || (/instagram\.com\//i.test(brutoBusca)) || (/[A-Za-z]/.test(brutoBusca) && !foneValido(tel));
-  if(pareceInsta) return buscarEEditarInstagram();                          // v26.2: aceita Instagram com ou sem @
+  if(pareceInsta) return buscarEEditarInstagram(autoAbrir);                 // v26.2: aceita Instagram com ou sem @
   $("buscaAcoes").hidden = true; esconderEscolha();
   if(!foneValido(tel)){
     campo.setAttribute("aria-invalid", "true");
@@ -4768,10 +4881,15 @@ async function buscarEEditar(){
   $("buscar").disabled = false;
   $("buscar").textContent = "Buscar";
   const origens = r ? r.origens : [];
-  if(origens.length === 1){ abrirOrigem(origens[0]); return; }
+  if(origens.length === 1){
+    if(autoAbrir === true){ abrirOrigem(origens[0]); return; }
+    avisar("msgBusca", "");
+    mostrarEscolha(origens, "✅ Encontramos o seu cadastro! Veja exatamente como ele aparece na lista:");
+    return;
+  }
   if(origens.length > 1){                                    // v16.0: o número tem mais de um cadastro (um por seção): a pessoa escolhe
     avisar("msgBusca", "");
-    mostrarEscolha(origens, "Esse WhatsApp tem " + origens.length + " cadastros. Qual você quer abrir?");
+    mostrarEscolha(origens, "Esse WhatsApp tem " + origens.length + " cadastros. Veja como eles aparecem na lista e escolha qual quer editar:");
     return;
   }
   const incompleta = !r || r.incompleta;
@@ -4780,8 +4898,8 @@ async function buscarEEditar(){
     : "Não achei nenhum cadastro com esse número. Confira se digitou certo. Se você ainda não tem cadastro, é só preencher o formulário abaixo.", incompleta ? "aviso" : "");
   $("buscaAcoes").hidden = false;
 }
-$("buscar").addEventListener("click", buscarEEditar);
-$("fBusca").addEventListener("keydown", e => { if(e.key === "Enter"){ e.preventDefault(); buscarEEditar(); } });
+$("buscar").addEventListener("click", () => buscarEEditar(false));
+$("fBusca").addEventListener("keydown", e => { if(e.key === "Enter"){ e.preventDefault(); buscarEEditar(false); } });
 $("fBusca").addEventListener("input", () => { $("fBusca").removeAttribute("aria-invalid"); $("buscaAcoes").hidden = true; avisar("msgBusca", ""); esconderEscolha(); });
 $("fBusca").addEventListener("blur", () => {
   const {numero: d, letra} = numeroELetra($("fBusca").value);       // v16.0: a letra do cadastro (35988089192a) fica
@@ -4834,7 +4952,7 @@ async function processarInicioCadastro(){
   const wBruto = $("fIniWhats").value.trim();
   const iBruto = $("fIniInsta").value.trim();
   $("boxAchouInicio").hidden = true;
-  $("botoesAchouInicio").textContent = "";
+  limparPreviasExtras($("botoesAchouInicio"));
   avisar("msgInicio", "");
 
   const d = nacional(wBruto);
@@ -4889,19 +5007,18 @@ async function processarInicioCadastro(){
 
   avisar("msgInicio", "");
   $("textoAchouInicio").textContent = achados.length === 1
-    ? "🎉 Encontramos um cadastro (ou pré-cadastro) seu já na lista! Quer abrir para completar ou atualizar sem precisar preencher tudo do zero?"
-    : "🎉 Encontramos " + achados.length + " cadastros ligados a esses dados. Toque no seu para abrir já preenchido:";
+    ? "🎉 Encontramos um cadastro seu já na lista! Veja exatamente como ele aparece lá hoje:"
+    : "🎉 Encontramos " + achados.length + " cadastros ligados a esses dados. Veja como eles aparecem na lista:";
   const boxBtns = $("botoesAchouInicio");
-  boxBtns.textContent = "";
+  boxBtns.className = "previas-existentes";
+  limparPreviasExtras(boxBtns);
   achados.forEach(o => {
     const c = o.contato || {};
-    const sec = SECOES[secaoDe(c)] || "Músicos";
-    const nomeTxt = (c.nome || "(sem nome)").trim();
     const semWhats = !whatsDe(c);
-    const b = criar("button", "btn principal pequeno", "✏️ Abrir " + nomeTxt + " (" + sec + ")" + (semWhats ? " · pré-cadastro" : ""));
-    b.type = "button";
-    b.addEventListener("click", () => {
+    const rotulo = semWhats ? "✏️ Abrir e completar este pré-cadastro" : "✏️ Abrir e editar este cadastro";
+    boxBtns.appendChild(criarCartaoOrigemExistente(o, rotulo, () => {
       $("boxAchouInicio").hidden = true;
+      limparPreviasExtras(boxBtns);
       entrarEdicao(o);
       // Se era um pré-cadastro só com Instagram e a pessoa já informou o WhatsApp no card inicial, leva o número junto!
       if(temTel && !$("fWhats").value.trim()){
@@ -4914,8 +5031,7 @@ async function processarInicioCadastro(){
         dicaInsta(false);
         mudou();
       }
-    });
-    boxBtns.appendChild(b);
+    }));
   });
   $("boxAchouInicio").hidden = false;
 }
@@ -4976,7 +5092,7 @@ async function origemPeloContato(achado){
   return {estado: "achou", o: {fonte: "lista", contato: achado, docId: null, anterior: null, publicado: w, fotoLista: urlFoto(achado.foto), logoLista: urlLogo(achado.logo),
     foto: "", removerFoto: false, instagram: w ? null : String(instaDoCampo(achado.instagram).valor || ""), letra}};
 }
-async function buscarEEditarInstagram(){
+async function buscarEEditarInstagram(autoAbrir){
   const campo = $("fBusca");
   const r = instaDoCampo(campo.value.trim());
   $("buscaAcoes").hidden = true; esconderEscolha();
@@ -4997,15 +5113,20 @@ async function buscarEEditarInstagram(){
   $("buscar").disabled = false;
   $("buscar").textContent = "Buscar";
   if(res && res.estado === "achou"){
-    if(!formularioVazio() && !confirm("Isto troca o que você preencheu agora pelo cadastro que encontrei. Continuar?")){ avisar("msgBusca", ""); return; }
-    campo.value = "";
+    if(autoAbrir === true){
+      if(!formularioVazio() && !confirm("Isto troca o que você preencheu agora pelo cadastro que encontrei. Continuar?")){ avisar("msgBusca", ""); return; }
+      campo.value = "";
+      avisar("msgBusca", "");
+      entrarEdicao(res.o);
+      return;
+    }
     avisar("msgBusca", "");
-    entrarEdicao(res.o);
+    mostrarEscolha([res.o], "✅ Encontramos o seu cadastro! Veja exatamente como ele aparece na lista:");
     return;
   }
   if(res && res.estado === "varios" && res.origens.length){
     avisar("msgBusca", "");
-    mostrarEscolha(res.origens, "Esse Instagram está em " + res.origens.length + " cadastros. Qual você quer abrir?");
+    mostrarEscolha(res.origens, "Esse Instagram está em " + res.origens.length + " cadastros. Veja como eles aparecem na lista e escolha qual quer editar:");
     return;
   }
   avisar("msgBusca", res && res.estado === "nao"
@@ -5031,8 +5152,16 @@ async function conferirInstagram(){
   $("textoAvisoInsta").textContent = edit
     ? "Esse Instagram já está em outro cadastro da lista: " + nome + cidade + ". Se esse cadastro também é seu, avise o organizador."
     : "Esse Instagram já tem cadastro na lista: " + nome + cidade + ". É você? Abra o cadastro que já existe para conferir e completar, em vez de fazer outro.";
-  $("abrirPeloInsta").hidden = !!edit;
-  $("botoesAvisoInsta").hidden = true; $("botoesAvisoInsta").textContent = "";
+  $("abrirPeloInsta").hidden = true;
+  limparPreviasExtras($("botoesAvisoInsta"));
+  if(!edit){
+    const oInsta = {fonte: "lista", contato: achado, docId: null, anterior: null, publicado: whatsDe(achado), fotoLista: urlFoto(achado.foto), logoLista: urlLogo(achado.logo), foto: "", removerFoto: false, instagram: whatsDe(achado) ? null : r.valor, letra: letraValida(achado.sufixo)};
+    $("botoesAvisoInsta").className = "previas-existentes";
+    $("botoesAvisoInsta").appendChild(criarCartaoOrigemExistente(oInsta, whatsDe(achado) ? "✏️ Abrir e editar este cadastro" : "✏️ Abrir e completar este pré-cadastro", () => $("abrirPeloInsta").click()));
+    $("botoesAvisoInsta").hidden = false;
+  }else{
+    $("botoesAvisoInsta").hidden = true;
+  }
   caixa.hidden = false;
 }
 // v10.2: o nome digitado é igual ao de alguém da lista: "É você?" (abre o cadastro que já existe para editar) e, se não for,
@@ -5172,7 +5301,7 @@ function mostrarAvisoNumero(texto, erro){
 function esconderAvisoNumero(){
   $("avisoNumero").hidden = true;
   $("avisoNumero").classList.remove("erro");
-  $("botoesNumero").hidden = true; $("botoesNumero").textContent = "";
+  $("botoesNumero").hidden = true; limparPreviasExtras($("botoesNumero"));
   $("boxOutroCadastro").hidden = true;
 }
 async function conferirNumero(){
@@ -5194,8 +5323,12 @@ async function conferirNumero(){
   const secoes = [...new Set(r.outros.map(o => SECOES[secaoDe(o.contato)]))];
   const livres = Object.keys(SECOES).filter(s => !r.outros.some(o => secaoDe(o.contato) === s));
   const box = $("botoesNumero");
-  box.textContent = "";
-  r.outros.forEach(o => box.appendChild(botaoDaOrigem(o)));
+  box.className = "previas-existentes";
+  limparPreviasExtras(box);
+  r.outros.forEach(o => {
+    const semWhats = !whatsDe(o && o.contato ? o.contato : {});
+    box.appendChild(criarCartaoOrigemExistente(o, semWhats ? "✏️ Abrir e completar este pré-cadastro" : "✏️ Editar este cadastro", () => abrirOrigem(o)));
+  });
   box.hidden = false;
   if(edit){
     const pode = livres.includes($("fCategoria").value || "musico");
@@ -5550,6 +5683,7 @@ function zerarTudo(){
   if($("fIniInsta")) $("fIniInsta").value = "";
   if($("msgInicio")) avisar("msgInicio", "");
   if($("boxAchouInicio")) $("boxAchouInicio").hidden = true;
+  if($("botoesAchouInicio")) limparPreviasExtras($("botoesAchouInicio"));
   desenharCategoriasEmpresa(); desenharTagsBusca(); renderCoordEnm();
   $("fUf").value = ""; $("fRegiao").value = ""; $("fFora").checked = false; $("boxPais").hidden = true; $("fPais").value = "BR"; aoTrocarPais();
   $("confirmaLocal").hidden = true; cidadeDaLocal = "";
@@ -5649,6 +5783,8 @@ function atualizarCamposCategoria(){
   if($("boxMusicoEmpresas")) $("boxMusicoEmpresas").hidden = empresa;
   if($("t2Texto")) $("t2Texto").textContent = empresa ? "Onde fica a empresa" : "Onde você mora";
   else if($("t2")) $("t2").textContent = empresa ? "Onde fica a empresa" : "Onde você mora";
+  atualizarVisibilidadeContatoWhats();
+  atualizarVisibilidadeContatoTelefones();
 }
 ["fIfcBandas", "fAbcProjetos", "fAbcMembros", "fEnmProprietarios", "fMusicoEmpresas"].forEach(id => { if($(id)) $(id).addEventListener("input", mudou); });
 const apelidoDe = n => { const m = String(n || "").match(/^(.*?)\s*(\([^()]*\))$/); return m ? [m[1], " " + m[2]] : [String(n || ""), ""]; };
@@ -5688,6 +5824,7 @@ $("fTipoWhats").addEventListener("change", () => {
   tipoWhatsOriginalVazio = false;
   const outro = $("fTipoWhatsOutro");
   outro.hidden = $("fTipoWhats").value !== TIPO_OUTRO;
+  atualizarVisibilidadeContatoWhats();
   if(!outro.hidden) outro.focus();
   mudou();
 });
@@ -6490,6 +6627,7 @@ function iniciar(){
   desenharTagsBusca();
   renderCoordEnm();
   desenharInstrumentos(); desenharCidades(); desenharTelefones(); desenharLinks(); desenharVideos();
+  atualizarCamposCategoria();
   dicaObs(); dicaBio(); dicaServicos();
   if(restaurarRascunho()){ cadastroIniciado = true; $("avisoRascunho").hidden = false; }
   mostrarEdicao();
@@ -6517,7 +6655,7 @@ function iniciar(){
   if(buscar && !edit){
     irParaBusca();
     $("fBusca").value = buscar;
-    buscarEEditar();
+    buscarEEditar(true);
   }
 }
 iniciar();
@@ -6525,4 +6663,4 @@ funilCadastro.iniciar();
 </script>
 </body>
 </html>
-<!-- Arquivo: Cadastro_Musicos_v26.2.html -->
+<!-- Arquivo: Cadastro_Musicos_v26.4.html -->
