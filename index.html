@@ -1169,7 +1169,7 @@
     <div id="status" class="status"></div>
     A ordem começa aleatória a cada abertura. Você pode ordenar por localização (ela fica só no seu aparelho) ou em ordem alfabética (A–Z).
     <div class="creditos">Criado por <strong>Saulo Henrique Fernandes</strong> · <a href="https://www.instagram.com/saulohenriquef" target="_blank" rel="noopener">@saulohenriquef</a></div>
-    Lista de Contatos de Músicos · v39.3
+    Lista de Contatos de Músicos · v39.4
   </footer>
 </div>
 
@@ -2591,16 +2591,19 @@ function listaTelefones(c){
     const rotulo = String(t.rotulo || "").trim();
     const contato = String(t.contato || "").trim();
     const recuperacao = t.recuperacao === true || ehTipoRecuperacao(rotulo);
-    const restrito = !recuperacao && t.restrito === true;
     const cofre = typeof t.cofre === "string" && /^[A-Za-z0-9_-]{3,80}$/.test(t.cofre) ? t.cofre : "";
     const numero = nacional(t.numero);
-    if(!numero && !(cofre && (restrito || recuperacao))) return null;
+    // v39.4: Recuperação agora é aberto por padrão (abre ao clicar sem janela de senha); só pede senha/CPF se restrito===true (ou legado só com cofre)
+    const recRestrito = recuperacao && (t.restrito === true || (!numero && !!cofre));
+    const restrito = !recuperacao && t.restrito === true;
+    if(!numero && !(cofre && (restrito || recRestrito))) return null;
     return {
       numero,
       rotulo: rotulo || (recuperacao ? "Recuperação" : ""),
       contato,
       restrito,
       recuperacao,
+      recRestrito,
       cofre,
       idx,
       wpp: (restrito || recuperacao) ? false : (typeof t.whatsapp === "boolean" ? t.whatsapp : ehCelular(numero))
@@ -2679,7 +2682,7 @@ function criarIcone(id){
    Para não contar os próprios toques (o dono, testando): abra a lista uma vez com ?naoContar=1 no fim do endereço,
    em cada aparelho (?contar=1 volta a contar). */
 const FIREBASE = {projectId: "contatomusicos", apiKey: "AIzaSyCTDRjRPv_yIgXg2-yLyYnv31U3njzOPac"};   // vazio = não registra nada
-const VERSAO_LISTA = "v39.3";
+const VERSAO_LISTA = "v39.4";
 let naoContarCliques = false;
 try{
   const q = new URLSearchParams(location.search);
@@ -4523,7 +4526,16 @@ function criarCartao(c, estado = abertos, noBalao = false){
         const dir = document.createElement("small");
         dir.textContent = "Ver →";
         bRec.append(esq, dir);
-        bRec.addEventListener("click", () => modalProt.abrir(c, t, desenharRec));
+        bRec.addEventListener("click", () => {
+          if(t.recRestrito){
+            modalProt.abrir(c, t, desenharRec);
+          }else{
+            // v39.4: Recuperação padrão (não restrito) — revela direto no mesmo formato, sem janela de senha/CPF
+            telefonesDesbloqueados.set(ch, t.numero);
+            registrarClique(c, "telefone", t.rotulo || "Recuperação");
+            desenharRec();
+          }
+        });
         wrapRec.appendChild(bRec);
       };
       desenharRec();
@@ -5638,7 +5650,7 @@ iniciar();
 <!--
 ================================================================
  LISTA DE CONTATOS DE MÚSICOS — CHANGELOG
- Arquivo: Lista_Contatos_Musicos_v39.3.html
+ Arquivo: Lista_Contatos_Musicos_v39.4.html
  Dados:   o HTML lê os mesmos arquivos do GitHub,
           Lista_Contatos_Musicos_contatos.json (com campos opcionais de referência,
           categoria, selos, disponibilidade, oculto, perfil e contatos) e
@@ -6739,6 +6751,15 @@ v39.2 — 2026-12-18
 v39.3 — 2026-12-18
   - Observações nos perfis (.obs): restaurado o balão clássico (fundo
     var(--bg) + borda lateral 3px), mantendo a fonte um pouco menor (.83rem).
+
+v39.4 — 2026-12-19
+  - Telefone de Recuperação com modo restrito opcional:
+      * Padrão (não restrito): continua recolhido no botão "🆘 Telefone de
+        Recuperação" (sem WhatsApp direto), mas ao clicar abre direto no
+        mesmo formato (somente cópia), sem abrir a janela de senha/CPF.
+      * Quando marcado como restrito (ou registros antigos apenas no cofre):
+        mantém exatamente o comportamento anterior com janela pedindo senha
+        de cadastrado ou CPF verificado.
   - Pendências:
       * A questão de contatos ocultos (que permanecem no contatos.json
         público com "oculto": true) e cadastros excluídos (cujo documento

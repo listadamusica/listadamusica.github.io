@@ -1011,7 +1011,7 @@
 
   <footer>
     <div class="creditos">Criado por <strong>Saulo Henrique Fernandes</strong> · <a href="https://www.instagram.com/saulohenriquef" target="_blank" rel="noopener">@saulohenriquef</a></div>
-    Cadastro de Músicos · Lista de Contatos de Músicos · v23.3
+    Cadastro de Músicos · Lista de Contatos de Músicos · v23.4
   </footer>
 </div>
 
@@ -1466,7 +1466,7 @@ const reduzMovimento = () => !!(window.matchMedia && matchMedia("(prefers-reduce
 const rolarPara = (el, bloco) => el.scrollIntoView({block: bloco || "center", behavior: reduzMovimento() ? "auto" : "smooth"});
 
 /* ---------- ajustes ---------- */
-const VERSAO = "v23.3";
+const VERSAO = "v23.4";
 const PAGINA = "Cadastro_Musicos_" + VERSAO;
 // Firebase = o banco onde os cadastros chegam (Firestore). Estes dois dados NÃO são segredos: qualquer página que usa o Firebase os mostra.
 // Quem protege o banco são as regras do Firestore (arquivo Firestore_Regras_Cadastros_v14.rules: publique-as ANTES desta página).
@@ -2414,24 +2414,24 @@ function desenharTelefones(foco){
     linhaTipo.append(tipo, outro, quem);
     const membros = criar("div", "membros");                      // v10.3: dupla: os dois nomes como atalho
     atalhosMembros(membros, quem, tipo);
-    // v19.0: checkbox "Restrito" nos telefones secundários + aviso quando tipo = "Recuperação"
+    // v19.0 / v23.4: checkbox "Restrito" opcional nos telefones secundários (inclusive em "Recuperação", onde inicia desmarcado por padrão)
     const ehRec = () => norm(tipo.value) === norm(TIPO_RECUPERACAO);
     const lblRestr = criar("label", "marcar");
     lblRestr.style.marginTop = "6px";
     const chkRestr = document.createElement("input");
     chkRestr.type = "checkbox";
-    chkRestr.checked = t.restrito === true && !ehRec();
+    chkRestr.checked = t.restrito === true;
     chkRestr.addEventListener("change", () => { t.restrito = chkRestr.checked; mudou(); });
     const spRestr = document.createElement("span");
-    spRestr.textContent = "🔒 Restrito (aparece borrado na lista; só músicos cadastrados com senha conseguem ver, sem WhatsApp direto)";
     lblRestr.append(chkRestr, spRestr);
-    const dicaRec = criar("p", "dica", "🆘 Telefone de recuperação (reserva/parente): fica oculto atrás de aviso especial, liberado apenas para cadastrados com senha ou com CPF verificado, sem WhatsApp direto.");
+    const dicaRec = criar("p", "dica", "🆘 Telefone de recuperação (reserva/parente): fica recolhido no botão \"Telefone de Recuperação\" (sem WhatsApp direto). Por padrão abre ao clicar; marque \"Deixar restrito\" se quiser exigir senha ou CPF.");
     dicaRec.style.margin = "6px 0 0";
     const atualizarModoProtegido = () => {
       const rec = ehRec();
-      lblRestr.hidden = rec;
+      spRestr.textContent = rec
+        ? "🔒 Deixar restrito (abre janela pedindo senha de cadastrado ou CPF verificado para ver o número)"
+        : "🔒 Restrito (aparece borrado na lista; só músicos cadastrados com senha conseguem ver, sem WhatsApp direto)";
       dicaRec.hidden = !rec;
-      if(rec){ t.restrito = false; chkRestr.checked = false; }
     };
     atualizarModoProtegido();
     tipo.addEventListener("change", () => { t.tipo = tipo.value; outro.hidden = t.tipo !== TIPO_OUTRO; atualizarModoProtegido(); mudou(); if(!outro.hidden) outro.focus(); });
@@ -2821,7 +2821,7 @@ function coletar(){
     const o = {numero: d};
     if(rotulo) o.rotulo = rotulo;
     if(contato) o.contato = contato;
-    if(t.restrito === true && norm(rotulo) !== norm(TIPO_RECUPERACAO)) o.restrito = true;
+    if(t.restrito === true) o.restrito = true;
     tels.push(o.rotulo || o.contato || o.restrito ? o : d);
   });
 
@@ -5810,7 +5810,7 @@ funilCadastro.iniciar();
 <!--
 ================================================================
  CADASTRO DE MÚSICOS — LISTA DE CONTATOS DE MÚSICOS — CHANGELOG
- Arquivo: Cadastro_Musicos_v23.3.html
+ Arquivo: Cadastro_Musicos_v23.4.html
  Dados:   cada cadastro vira um documento na pasta "cadastros" do
           Firestore (Firebase) do projeto, com o WhatsApp (só dígitos)
           como nome e status "pendente",
@@ -5823,6 +5823,11 @@ funilCadastro.iniciar();
           nada: fica em modo demonstração, como na v1.
 ================================================================
 
+v23.4 — 2026-12-19
+  - Telefone de Recuperação agora tem a opção "🔒 Deixar restrito"
+    (desmarcada por padrão): sem marcar, fica recolhido na lista e abre
+    direto ao clicar; marcada, exige senha de cadastrado ou CPF verificado.
+----------------------------------------------------------------
 v23.3 — 2026-12-17
   - Emoji do acordeon no título substituído pela nova logo da Lista da
     Música (icons/icon-192.png).
