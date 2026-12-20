@@ -135,13 +135,13 @@
 
   <footer>
     <div>Criado por <strong>Saulo Henrique Fernandes</strong> · <a href="https://www.instagram.com/saulohenriquef" target="_blank" rel="noopener">@saulohenriquef</a></div>
-    Ocultar ou excluir cadastro · Lista de Contatos de Músicos · v3.2
+    Ocultar ou excluir cadastro · Lista de Contatos de Músicos · v4.0
   </footer>
 </div>
 <script>
 "use strict";
 const $ = id => document.getElementById(id);
-const VERSAO = "v3.2";
+const VERSAO = "v4.0";
 const PAGINA = "Excluir_Cadastro_Musicos_" + VERSAO;
 const ORGANIZADOR_WHATSAPP = "35988089192";   // WhatsApp do organizador, só dígitos com DDD; vazio = sem o botão "Falar com o organizador" e sem os pedidos de ocultar/excluir (v12.0)
 const FIREBASE = {projectId: "contatomusicos", apiKey: "AIzaSyCTDRjRPv_yIgXg2-yLyYnv31U3njzOPac"};
@@ -499,57 +499,4 @@ $("fBusca").addEventListener("input", () => { esconderEscolha(); $("semWhatsBox"
 </script>
 </body>
 </html>
-<!--
-================================================================
- Arquivo: Excluir_Cadastro_Musicos_v3.2.html
- No GitHub: excluir-cadastro.html (ao lado do index.html e do cadastro.html)
-================================================================
-v3.2 — 2026-12-17
-  - Adicionada a nova logo da Lista da Música (icons/icon-192.png) no
-    cabeçalho da página.
-----------------------------------------------------------------
-v3.1 — 2026-12-17
-  - Ícone da aba e tela inicial atualizado para os novos ícones da Lista
-    da Música (icons/favicon-32.png e icons/apple-touch-icon.png).
-----------------------------------------------------------------
-v3.0 — 2026-11-29
-  - Cadastro encontrado sem WhatsApp (ex.: pré-cadastrado só com
-    @instagram): agora exibe o botão "📲 Falar com o organizador no
-    WhatsApp" com mensagem pronta contendo nome, seção e @instagram.
-  - Busca por telefone secundário (outros telefones) agora retorna
-    TODOS os cadastros que compartilham o número (inclusive números
-    estrangeiros com +), permitindo escolher qual deles ocultar ou
-    excluir.
-  - Adicionadas meta tags noindex/nofollow, color-scheme, theme-color
-    e favicon SVG inline.
-  - Pendências:
-      * A questão de contatos ocultos (que permanecem no contatos.json
-        público com "oculto": true) e cadastros excluídos (cujo
-        documento em cadastros/{id} permanece no Firestore).
-----------------------------------------------------------------
-v2.0 — 2026-11-29
-  - O mesmo WhatsApp pode ter um cadastro em cada seção (Músicos, ABC e
-    ENM). Se o número (ou o Instagram) tem mais de um cadastro na lista,
-    a página mostra os cadastros e a pessoa escolhe qual quer ocultar ou
-    excluir. Também dá para buscar pelo número com a letra
-    (35988089192a).
-  - O pedido vai com a letra do cadastro ("sufixo"), e a mensagem do
-    WhatsApp diz qual é o cadastro. Precisa das regras v13.
-----------------------------------------------------------------
-v1.1 — 2026-11-28
-  - A busca abria o teclado de números no celular, e aí não dava para
-    escrever o @ do Instagram. Agora abre o teclado normal.
-  - O campo de busca ganhou nome para o leitor de tela.
-----------------------------------------------------------------
-v1.0 — 2026-11-25
-  - Primeira versão. Página própria para quem não quer ter o nome na
-    lista: acha o cadastro pelo WhatsApp ou pelo Instagram (na lista
-    pública) e mostra os mesmos cartões da página de cadastro v12.0:
-    "Ocultar meu cadastro" (dá para voltar; com o cadastro oculto, vira
-    "Mostrar meu cadastro de novo") e "Excluir meu cadastro". O pedido
-    vai para o banco (coleção "pedidos", regras v10) com um código, e a
-    pessoa confirma pelo WhatsApp do mesmo número do cadastro; o
-    organizador confere no painel (v25). Se o banco não aceitar, vai só
-    pelo WhatsApp. ?demo=1 não registra nada.
-================================================================
--->
+<!-- Arquivo: Excluir_Cadastro_Musicos_v4.0.html -->

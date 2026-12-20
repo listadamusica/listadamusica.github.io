@@ -234,14 +234,14 @@
     <pre id="demoPayload" hidden></pre>
   </section>
 
-  <footer>Cadastro rápido · Lista de Contatos de Músicos · v7.4</footer>
+  <footer>Cadastro rápido · Lista de Contatos de Músicos · v8.0</footer>
 </main>
 
 <script>
 const $ = id => document.getElementById(id);
 
 /* ---------- ajustes ---------- */
-const VERSAO = "v7.4";
+const VERSAO = "v8.0";
 const PAGINA = "Cadastro_Rapido_Musicos_" + VERSAO;
 // o mesmo Firebase da página de cadastro completo (estes dados não são segredo; quem protege o banco são as regras do Firestore,
 // arquivo Firestore_Regras_Cadastros_v14.rules: publique-as ANTES desta página). Vazio, ou ?demo=1 no endereço = modo demonstração.
@@ -1045,178 +1045,4 @@ funilRapido.iniciar();
 </script>
 </body>
 </html>
-<!--
-================================================================
- Cadastro rápido · Lista de Contatos de Músicos
- Arquivo: Cadastro_Rapido_Musicos_v7.4.html
- No site: publique como cadastro-rapido.html, na mesma pasta do
- index.html e do cadastro.html (ela lê o contatos.json e o
- cidades.json de lá e manda para o cadastro.html quem quiser
- completar).
- Regras do Firestore: Firestore_Regras_Cadastros_v16.0.rules
- (publique ANTES desta página).
-================================================================
- HISTÓRICO DE VERSÕES (mais recente primeiro)
-----------------------------------------------------------------
-v7.4 — 2026-12-17
-  - Adicionada a nova logo da Lista da Música (icons/icon-192.png) no
-    cabeçalho da página.
-----------------------------------------------------------------
-v7.3 — 2026-12-17
-  - Ícone da aba e tela inicial atualizado para os novos ícones da Lista
-    da Música (icons/favicon-32.png e icons/apple-touch-icon.png).
-----------------------------------------------------------------
-v7.2 — 2026-12-17
-  - Adicionada imagem de prévia social (og:image / twitter:image 1200x630
-    em https://listadamusica.github.io/icons/og-preview.jpg) para exibir a
-    logo da Lista da Música ao compartilhar o link no WhatsApp e Instagram.
-----------------------------------------------------------------
-v7.1 — 2026-12-08
-  - Filtro anti-prévia e anti-prefetch no funil ("abriu_cadastro"):
-      * Ignora bots/pré-visualizadores de link (facebookexternalhit,
-        meta-external*, WhatsApp/, TelegramBot, etc.), telas zeradas e
-        pré-carregamentos ocultos (document.prerendering ou
-        document.visibilityState !== "visible").
-      * Só registra "abriu_cadastro" quando a página está realmente visível
-        e há interação humana OU 3,5 s contínuos visíveis em foco após
-        renderização real (requestAnimationFrame), evitando views falsas ao
-        enviar o link no Instagram DM ou WhatsApp.
-----------------------------------------------------------------
-v7.0 — 2026-12-08
-  - Tela de confirmação final: exibe em letras miúdas a senha exclusiva
-    de cadastrados (musicosunidos123) para guardar e usar ao desbloquear
-    números restritos ou de recuperação na lista (acompanha Lista v30.0
-    e Regras Firestore v16.0).
-----------------------------------------------------------------
-v6.1 — 2026-12-08
-  - Suporte a links individuais rastreados (?r=<codigo> ou ?convite=<codigo>,
-    regras v15.1): envia o campo opcional "convite" nos eventos do funil e
-    preserva o código na sessão caso a pessoa clique em "Fazer o cadastro
-    completo". Link normal continua 100% igual.
-----------------------------------------------------------------
-v6.0 — 2026-12-08
-  - Analytics anônimo do funil do cadastro rápido (coleção "visitas",
-    regras v15.0): registra por sessão abriu_cadastro, comecou_cadastro,
-    enviou_cadastro e abandono_cadastro com a última etapa tocada
-    (Sua cidade, Seu WhatsApp, Seu Instagram ou Autorização/envio).
-  - Zero dados pessoais gravados; respeita ?naoContar=1 (mesma chave da
-    Lista), ?demo=1 e filtro simples de bots.
-----------------------------------------------------------------
-v5.1 — 2026-11-29
-  - Reforço da obrigatoriedade do Instagram (sem o @, o organizador
-    não identifica o nome e a foto da pessoa):
-      * Adicionada explicação direta no passo 3 ("Obrigatório: é pelo
-        seu perfil que o organizador acha o seu nome e a sua foto.").
-      * Adicionados atributos required / aria-required="true" nos campos
-        obrigatórios (cidade, WhatsApp, Instagram e autorização).
-      * Removida a ramificação de envio sem Instagram no payload e o
-        estilo legado .opcional não utilizado.
-----------------------------------------------------------------
-v5.0 — 2026-11-29
-  - Correção de texto: subtítulo, meta tags e texto da autorização
-    agora refletem que o Instagram é obrigatório (removido "e o
-    Instagram, se tiver" e "se eu informar").
-  - Hora do servidor (REQUEST_TIME) no campo enviadoEm ao enviar via
-    :commit (regras v14), com tentativa automática de compatibilidade
-    via PATCH/ISO caso as regras v13 ainda estejam no ar.
-  - Conferência de telefones na lista pública usa foneValido (também
-    aceita números curtos do exterior).
-  - Adicionados theme-color e favicon SVG inline.
-  - Pendências:
-      * Leitura e sobrescrita sem login em cadastros/{telefone} nas
-        regras do Firestore (mantidas como na v13).
-  - Sugestões (não realizadas por enquanto):
-      * Escolha de categoria no Cadastro Rápido (Músico / Artista ou
-        Banda / Empresa) — não implementada para manter a proposta do
-        cadastro rápido de ser realmente rápido.
-----------------------------------------------------------------
-v4.0 — 2026-11-29
-  - O mesmo WhatsApp pode ter um cadastro em cada seção (Músicos, ABC e
-    ENM). Se o número já tem cadastro só como artista, banda ou cantor
-    (ABC) ou como empresa (ENM), a página avisa e oferece "Fazer o meu
-    cadastro de músico" no cadastro completo (que já vem com o WhatsApp,
-    o Instagram e a cidade). O cadastro rápido continua sem gravar por
-    cima de nenhum cadastro.
-----------------------------------------------------------------
-v3.0 — 2026-11-28
-  - Botão "Abrir ↗" ao lado do Instagram: abre o perfil numa aba nova
-    (ou no aplicativo), para a pessoa conferir se é aquele mesmo. Com
-    o campo vazio o botão some; com o @ do jeito errado, o campo fica
-    marcado em vez de abrir.
-----------------------------------------------------------------
-v2.2 — 2026-11-24
-  - O Instagram volta a ser obrigatório (o cadastro rápido não pede o
-    nome: o organizador acha o nome e a foto pelo @). Obrigatórios:
-    cidade, WhatsApp e Instagram. As regras do Firestore não mudam.
-----------------------------------------------------------------
-v2.1 — 2026-11-24
-  - O título leva para a lista (index.html, na mesma pasta do site) e,
-    logo abaixo da apresentação, há o link "📋 Ver a lista de
-    contatos": quem recebe só o link do cadastro também chega na lista.
-----------------------------------------------------------------
-v2.0 — 2026-11-24
-  - Fora do Brasil: "📍 Usar minha localização" acha a cidade também em
-    outro país (ex.: "Pompano Beach/FL (Estados Unidos)") e já escolhe
-    o país. Para digitar: "🌎 Mora fora do Brasil?", escolha o país e
-    escreva a cidade e, se quiser, o estado (Pompano Beach/FL). A
-    cidade vai como "Cidade/Região/XX" (XX = código do país).
-  - WhatsApp de outro país: começando com + (ou 00) e o código do país
-    (ex.: +1 954 555 0123). Vai como "+19545550123"; o nome do pedido
-    no banco é "0019545550123". "Fazer o cadastro completo" leva esse
-    número para o cadastro completo v10.0.
-  - Precisa das regras Firestore_Regras_Cadastros_v9.rules.
-----------------------------------------------------------------
-v1.2 — 2026-11-24
-  - Visual novo: selo "⚡ Cadastro rápido · 1 minuto", passos numerados
-    em círculos, ícones do WhatsApp e do Instagram no título e dentro do
-    campo, botão de localização com contorno.
-  - Cadastro completo virou um card chamativo no topo ("⭐ RECOMENDADO
-    · Faça o cadastro completo", com sua foto, o que você toca, vídeos
-    e links, sua bio).
-  - Card no fim: "Quer aproveitar e já fazer o cadastro completo?". O
-    botão leva o que foi preenchido (WhatsApp, Instagram e a cidade
-    confirmada) para o cadastro completo v9.1, que preenche sozinho.
-    Vai depois do # do endereço (não passa pelo servidor). O card do
-    topo leva também, se a pessoa já tiver preenchido algo.
-  - "Abrir o cadastro completo" e "Completar meu cadastro agora" usam
-    #buscar= (antes ?buscar=).
-  - Aviso da foto resumido: "A foto do seu perfil vai para a lista,
-    desde que tenha ar profissional."
-
-----------------------------------------------------------------
-v1.1 — 2026-11-24
-  - Instagram passa a ser opcional; WhatsApp e cidade continuam
-    obrigatórios. A ordem agora é: 1. cidade, 2. WhatsApp, 3. Instagram
-    (opcional). O aviso da foto diz "Se colocar o Instagram...".
-  - Texto da autorização ajustado ("se eu informar, meu Instagram").
-  - Regras: Firestore_Regras_Cadastros_v8.rules.
-
-----------------------------------------------------------------
-v1.0 — 2026-11-24
-  - Primeira versão: um pedido de interesse para entrar na lista, com
-    só três coisas: a cidade, o Instagram e o WhatsApp (os três
-    obrigatórios). Nome e instrumentos o organizador completa no
-    Painel, olhando o Instagram.
-  - Cidade: botão "📍 Usar minha localização". Usa a cidade da lista
-    mais perto (até 25 km); longe delas, pergunta ao OpenStreetMap com
-    a posição arredondada (~1 km). Mostra "Você está em X. É a sua
-    cidade?" (Sim, é essa / Não, é outra), porque a localização é onde
-    a pessoa está agora, não onde mora. Também dá para digitar
-    (Cidade/UF, com sugestões das cidades da lista). Só a cidade é
-    guardada.
-  - Instagram: aceita @usuario ou o link do perfil. Lembra que a foto
-    da lista será a do Instagram, desde que tenha cara profissional.
-    Instagram que já está na lista: avisa que o envio completa o
-    cadastro que já existe (ou leva ao cadastro completo).
-  - WhatsApp: quem já está na lista, ou já tem um cadastro completo
-    esperando conferência, não envia o rápido: vê o botão "Abrir o
-    cadastro completo" (já buscando o número). Pedido rápido anterior
-    com o mesmo número é trocado pelo novo.
-  - Autorização (LGPD) obrigatória, com texto próprio.
-  - Envio: documento "cadastro-rapido" (versao 1) na coleção
-    cadastros, com o WhatsApp como nome do documento, status
-    "pendente". No fim, "Completar meu cadastro agora" abre o cadastro
-    completo já com o pedido carregado.
-  - ?demo=1 no endereço: não envia, só mostra o que seria enviado.
-================================================================
--->
+<!-- Arquivo: Cadastro_Rapido_Musicos_v8.0.html -->
