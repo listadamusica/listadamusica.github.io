@@ -173,7 +173,7 @@
     transition:background-color .15s, border-color .15s, box-shadow .15s, color .15s, transform .08s;
   }
   .chip-emoji{font-size:1.1rem; line-height:1; margin-left:-2px; display:inline-flex; align-items:center}
-  .emoji-svg{display:inline-block; width:1.15em; height:1.15em; vertical-align:-.18em; flex:none}
+  .emoji-svg{display:inline-block; width:1.38em; height:1.38em; vertical-align:-.24em; flex:none}
   @media (hover:hover){ .chip:hover{border-color:hsl(var(--h) 45% 62%)} }
   .chip:active{transform:scale(.96)}
   .chip:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
@@ -1121,7 +1121,7 @@
 
   <footer>
     <div class="creditos">Criado por <strong>Saulo Henrique Fernandes</strong> · <a href="https://www.instagram.com/saulohenriquef" target="_blank" rel="noopener">@saulohenriquef</a></div>
-    Cadastro de Músicos · Lista de Contatos de Músicos · v25.4
+    Cadastro de Músicos · Lista de Contatos de Músicos · v25.5
   </footer>
 </div>
 
@@ -1604,7 +1604,7 @@ const reduzMovimento = () => !!(window.matchMedia && matchMedia("(prefers-reduce
 const rolarPara = (el, bloco) => el.scrollIntoView({block: bloco || "center", behavior: reduzMovimento() ? "auto" : "smooth"});
 
 /* ---------- ajustes ---------- */
-const VERSAO = "v25.4";
+const VERSAO = "v25.5";
 const PAGINA = "Cadastro_Musicos_" + VERSAO;
 // Firebase = o banco onde os cadastros chegam (Firestore). Estes dois dados NÃO são segredos: qualquer página que usa o Firebase os mostra.
 // Quem protege o banco são as regras do Firestore (arquivo Firestore_Regras_Cadastros_v14.rules: publique-as ANTES desta página).
@@ -6170,7 +6170,7 @@ funilCadastro.iniciar();
 <!--
 ================================================================
  CADASTRO DE MÚSICOS — LISTA DE CONTATOS DE MÚSICOS — CHANGELOG
- Arquivo: Cadastro_Musicos_v25.4.html
+ Arquivo: Cadastro_Musicos_v25.5.html
  Dados:   cada cadastro vira um documento na pasta "cadastros" do
           Firestore (Firebase) do projeto, com o WhatsApp (só dígitos)
           como nome e status "pendente",
@@ -6183,6 +6183,10 @@ funilCadastro.iniciar();
           nada: fica em modo demonstração, como na v1.
 ================================================================
 
+v25.5 — 2026-12-19
+  - Tamanho dos ícones SVG customizados (.emoji-svg) aumentado levemente
+    (de 1.15em para 1.38em) para igualar a altura visual dos emojis nativos.
+----------------------------------------------------------------
 v25.4 — 2026-12-19
   - Suporte genérico a ícones SVG customizados no Lista_Contatos_Musicos_atuacoes.json
     (bloco "icones" + campo "icone" em qualquer atuação, via AJ.iconeSvg),

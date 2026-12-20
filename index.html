@@ -158,7 +158,7 @@
     transition:background-color .15s, border-color .15s, box-shadow .15s, color .15s, transform .08s;
   }
   .chip-emoji{font-size:1.1rem; line-height:1; margin-left:-2px; display:inline-flex; align-items:center}
-  .emoji-svg{display:inline-block; width:1.15em; height:1.15em; vertical-align:-.18em; flex:none}
+  .emoji-svg{display:inline-block; width:1.38em; height:1.38em; vertical-align:-.24em; flex:none}
   .chip-qtd{
     display:inline-flex; align-items:center; justify-content:center; min-width:24px; height:24px; padding:0 7px; margin-right:-5px;
     border-radius:999px; background:hsl(var(--h) var(--bs) var(--bl)); color:hsl(var(--h) var(--ts) var(--tl));
@@ -1170,7 +1170,7 @@
     <div id="status" class="status"></div>
     A ordem começa aleatória a cada abertura. Você pode ordenar por localização (ela fica só no seu aparelho) ou em ordem alfabética (A–Z).
     <div class="creditos">Criado por <strong>Saulo Henrique Fernandes</strong> · <a href="https://www.instagram.com/saulohenriquef" target="_blank" rel="noopener">@saulohenriquef</a></div>
-    Lista de Contatos de Músicos · v39.6
+    Lista de Contatos de Músicos · v39.7
   </footer>
 </div>
 
@@ -2711,7 +2711,7 @@ function criarIcone(id){
    Para não contar os próprios toques (o dono, testando): abra a lista uma vez com ?naoContar=1 no fim do endereço,
    em cada aparelho (?contar=1 volta a contar). */
 const FIREBASE = {projectId: "contatomusicos", apiKey: "AIzaSyCTDRjRPv_yIgXg2-yLyYnv31U3njzOPac"};   // vazio = não registra nada
-const VERSAO_LISTA = "v39.6";
+const VERSAO_LISTA = "v39.7";
 let naoContarCliques = false;
 try{
   const q = new URLSearchParams(location.search);
@@ -5683,7 +5683,7 @@ iniciar();
 <!--
 ================================================================
  LISTA DE CONTATOS DE MÚSICOS — CHANGELOG
- Arquivo: Lista_Contatos_Musicos_v39.6.html
+ Arquivo: Lista_Contatos_Musicos_v39.7.html
  Dados:   o HTML lê os mesmos arquivos do GitHub,
           Lista_Contatos_Musicos_contatos.json (com campos opcionais de referência,
           categoria, selos, disponibilidade, oculto, perfil e contatos) e
@@ -6803,6 +6803,10 @@ v39.6 — 2026-12-19
     (bloco "icones" + campo "icone" em qualquer instrumento, função, tipo
     de artista ou categoria ENM, via AJ.iconeSvg), pronto para adicionar
     outros instrumentos no futuro sem alterar o HTML.
+
+v39.7 — 2026-12-19
+  - Tamanho dos ícones SVG customizados (.emoji-svg) aumentado levemente
+    (de 1.15em para 1.38em) para casar com a altura visual dos emojis nativos.
   - Pendências:
       * A questão de contatos ocultos (que permanecem no contatos.json
         público com "oculto": true) e cadastros excluídos (cujo documento
