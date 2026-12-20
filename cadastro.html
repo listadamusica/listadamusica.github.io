@@ -693,12 +693,9 @@
       </div>
     </section>
 
-    <section id="secInstrumentos" class="passo" aria-labelledby="rotInstr">
-      <div class="atuacao-cab" style="margin-bottom:4px">
-        <h2 id="rotInstr"><span class="ico-sec" aria-hidden="true">🎸</span> Instrumentos <b id="obrigatorioInstr" aria-hidden="true">*</b></h2>
-        <button id="btnTabelaInstr" class="btn-tabela" type="button" aria-expanded="false" aria-controls="chipsInstr">📋 Abrir tabela</button>
-      </div>
-      <p id="dicaInstr" class="dica">Digite seu instrumento (os nomes aparecem automaticamente) ou abra a tabela de balões para escolher.</p>
+    <section id="secAtuacoes" class="passo" aria-labelledby="rotInstr">
+      <h2 id="rotInstr"><span class="ico-sec" aria-hidden="true">🎸</span> Instrumentos e funções <b id="obrigatorioInstr" aria-hidden="true">*</b></h2>
+      <p id="dicaInstr" class="dica">Digite seu instrumento ou função (os nomes aparecem automaticamente) ou abra a tabela de balões para escolher.</p>
 
       <div id="boxSelecionadosInstr" class="selecionados-box" hidden>
         <p class="selecionados-rotulo">✨ Selecionados (toque para remover)</p>
@@ -706,6 +703,10 @@
       </div>
 
       <div class="atuacao-bloco">
+        <div class="atuacao-cab">
+          <label class="campo" for="fOutroInstr">🎵 Instrumentos</label>
+          <button id="btnTabelaInstr" class="btn-tabela" type="button" aria-expanded="false" aria-controls="chipsInstr">📋 Abrir tabela</button>
+        </div>
         <div class="linha">
           <input id="fOutroInstr" class="entrada" type="text" maxlength="30" autocomplete="off" placeholder="Digite o instrumento (ex.: Violão, Bateria, Sanfona…)" aria-label="Digite seu instrumento" aria-describedby="msgInstr">
           <button id="addInstr" class="btn" type="button">Adicionar</button>
@@ -713,22 +714,18 @@
         <div id="sugestoesInstr" class="chips sugestoes-atuacao" role="group" aria-label="Sugestões de instrumentos" hidden></div>
         <div id="chipsInstr" class="chips chips-tabela" role="group" aria-labelledby="rotInstr" aria-describedby="dicaInstr" hidden></div>
       </div>
-    </section>
 
-    <section id="secFuncoes" class="passo" aria-labelledby="rotFuncoes">
-      <div class="atuacao-cab" style="margin-bottom:4px">
-        <h2 id="rotFuncoes"><span class="ico-sec" aria-hidden="true">🎛️</span> Funções <small>(opcional se já marcou instrumento)</small></h2>
-        <button id="btnTabelaFuncoes" class="btn-tabela" type="button" aria-expanded="false" aria-controls="chipsFuncoes">📋 Abrir tabela</button>
-      </div>
-      <p class="dica">Atua nos bastidores ou em produção (som, luz, roadie, produtor, vocal, arranjador…)? Digite abaixo ou abra a tabela.</p>
-
-      <div class="atuacao-bloco">
+      <div class="atuacao-bloco" style="padding-top:12px; border-top:1px dashed var(--line)">
+        <div class="atuacao-cab">
+          <label class="campo" for="fOutraFuncao">🎛️ Funções</label>
+          <button id="btnTabelaFuncoes" class="btn-tabela" type="button" aria-expanded="false" aria-controls="chipsFuncoes">📋 Abrir tabela</button>
+        </div>
         <div class="linha">
           <input id="fOutraFuncao" class="entrada" type="text" maxlength="30" autocomplete="off" placeholder="Digite a função (ex.: Técnico de som, Roadie, Produtor…)" aria-label="Digite sua função" aria-describedby="msgInstr">
           <button id="addFuncao" class="btn" type="button">Adicionar</button>
         </div>
         <div id="sugestoesFuncoes" class="chips sugestoes-atuacao" role="group" aria-label="Sugestões de funções" hidden></div>
-        <div id="chipsFuncoes" class="chips chips-tabela" role="group" aria-labelledby="rotFuncoes" aria-describedby="dicaInstr" hidden></div>
+        <div id="chipsFuncoes" class="chips chips-tabela" role="group" aria-label="Funções" aria-describedby="dicaInstr" hidden></div>
       </div>
       <p id="msgInstr" class="dica" aria-live="polite"></p>
 
@@ -1105,7 +1102,7 @@
 
   <footer>
     <div class="creditos">Criado por <strong>Saulo Henrique Fernandes</strong> · <a href="https://www.instagram.com/saulohenriquef" target="_blank" rel="noopener">@saulohenriquef</a></div>
-    Cadastro de Músicos · Lista de Contatos de Músicos · v25.0
+    Cadastro de Músicos · Lista de Contatos de Músicos · v25.1
   </footer>
 </div>
 
@@ -1560,7 +1557,7 @@ const reduzMovimento = () => !!(window.matchMedia && matchMedia("(prefers-reduce
 const rolarPara = (el, bloco) => el.scrollIntoView({block: bloco || "center", behavior: reduzMovimento() ? "auto" : "smooth"});
 
 /* ---------- ajustes ---------- */
-const VERSAO = "v25.0";
+const VERSAO = "v25.1";
 const PAGINA = "Cadastro_Musicos_" + VERSAO;
 // Firebase = o banco onde os cadastros chegam (Firestore). Estes dois dados NÃO são segredos: qualquer página que usa o Firebase os mostra.
 // Quem protege o banco são as regras do Firestore (arquivo Firestore_Regras_Cadastros_v14.rules: publique-as ANTES desta página).
@@ -5187,8 +5184,7 @@ function atualizarCamposCategoria(){
   if($("blocoEnderecoEnm")) $("blocoEnderecoEnm").hidden = !empresa;
   $("boxConviteMusico").hidden = !artista;  // v16.0: no lugar da pergunta do free-lance (o músico é outro cadastro, com o mesmo número)
   $("boxOcultarWhats").hidden = !artista;   // "Ocultar número de cadastro" é só para artista/banda (ABC)
-  if($("secInstrumentos")) $("secInstrumentos").hidden = !musico;         // v25.0: balões separados para Instrumentos, Funções e Disponibilidade
-  if($("secFuncoes")) $("secFuncoes").hidden = !musico;
+  if($("secAtuacoes")) $("secAtuacoes").hidden = !musico;                 // v25.1: Instrumentos e funções juntos num card próprio; Disponibilidade em outro card
   if($("secDisponibilidade")) $("secDisponibilidade").hidden = !musico;
   $("obrigatorioInstr").hidden = !musico;
   $("boxIfc").hidden = !musico;
@@ -6069,7 +6065,7 @@ funilCadastro.iniciar();
 <!--
 ================================================================
  CADASTRO DE MÚSICOS — LISTA DE CONTATOS DE MÚSICOS — CHANGELOG
- Arquivo: Cadastro_Musicos_v25.0.html
+ Arquivo: Cadastro_Musicos_v25.1.html
  Dados:   cada cadastro vira um documento na pasta "cadastros" do
           Firestore (Firebase) do projeto, com o WhatsApp (só dígitos)
           como nome e status "pendente",
@@ -6082,6 +6078,11 @@ funilCadastro.iniciar();
           nada: fica em modo demonstração, como na v1.
 ================================================================
 
+v25.1 — 2026-12-19
+  - Instrumentos e Funções reunidos no mesmo cartão ("🎸 Instrumentos e
+    funções", separado de "🪪 Seus dados"), mantendo "📅 Disponibilidade"
+    em cartão próprio.
+----------------------------------------------------------------
 v25.0 — 2026-12-19
   - Reorganização visual do formulário em balões/cartões independentes:
       * Cartão exclusivo para "🎸 Instrumentos", cartão exclusivo para
