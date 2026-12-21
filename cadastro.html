@@ -587,6 +587,13 @@
   .disp-total-logo .ifc-logo-text strong{color:#17652c}
   .fmm-logo{border-color:#27272a}
   .fmm-logo .ifc-logo-text strong{color:#18181b}
+  .btn-ajuda-mini{
+    display:inline-flex; align-items:center; justify-content:center; width:20px; height:20px; margin-left:5px; padding:0;
+    border-radius:50%; border:1px solid var(--line); background:var(--card); color:var(--muted);
+    font:inherit; font-size:.76rem; font-weight:800; line-height:1; cursor:pointer; vertical-align:middle;
+  }
+  .btn-ajuda-mini:hover, .btn-ajuda-mini[aria-expanded="true"]{border-color:var(--accent); color:var(--accent); background:var(--accent-soft)}
+  .fmm-ajuda-box{margin:6px 0 0 28px; padding:9px 12px; border-radius:10px; border:1px solid var(--line); background:var(--bg); font-size:.84rem; color:var(--muted); line-height:1.45}
   @media (prefers-color-scheme:dark){
     .disp-total-logo{border-color:#2f633e}
     .disp-total-logo .ifc-logo-text strong{color:#a8e2b2}
@@ -865,7 +872,7 @@
               <circle cx="22" cy="22" r="21" fill="#17652c"/>
               <path d="M13 22.5l6 6 12.5-13" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
             </svg>
-            <span class="ifc-logo-text"><strong>Livre</strong><small>Sem selo<br>na lista</small></span>
+            <span class="ifc-logo-text"><strong>Livre</strong><small>Disponibilidade<br>Total</small></span>
           </span>
         </label>
       </div>
@@ -929,7 +936,7 @@
         <label class="marcar marcar-ifc" for="fFmm">
           <input id="fFmm" type="checkbox">
           <span class="ifc-copy">Fora do Mercado da Música (FMM)
-            <small>Não estou atuando no mercado da música no momento. Recebe o <span class="selo selo-preto">FMM</span> e <strong>não aparece na listagem comum</strong> — apenas quando alguém pesquisar pelo seu nome (ex.: para contato ou pedir algo emprestado).</small>
+            <small>Não estou atuando no mercado da música no momento.<button id="btnAjudaFmm" class="btn-ajuda-mini" type="button" aria-expanded="false" aria-controls="ajudaFmmBox" title="Como funciona o selo FMM">?</button></small>
           </span>
           <span class="ifc-logo fmm-logo" role="img" aria-label="Logo do selo preto FMM, Fora do Mercado da Música">
             <svg viewBox="0 0 44 44" aria-hidden="true" focusable="false">
@@ -939,6 +946,7 @@
             <span class="ifc-logo-text"><strong>FMM</strong><small>Fora do Mercado<br>da Música</small></span>
           </span>
         </label>
+        <p id="ajudaFmmBox" class="fmm-ajuda-box" hidden>Recebe o <span class="selo selo-preto">FMM</span> e <strong>não aparece na listagem comum</strong> — apenas quando alguém pesquisar pelo seu nome (ex.: para contato ou pedir algo emprestado).</p>
       </div>
     </section>
 
@@ -1257,7 +1265,7 @@
 
   <footer>
     <div class="creditos">Criado por <strong>Saulo Henrique Fernandes</strong> · <a href="https://www.instagram.com/saulohenriquef" target="_blank" rel="noopener">@saulohenriquef</a></div>
-    Cadastro de Músicos · Lista de Contatos de Músicos · v27.0
+    Cadastro de Músicos · Lista de Contatos de Músicos · v27.2
   </footer>
 </div>
 
@@ -1740,7 +1748,7 @@ const reduzMovimento = () => !!(window.matchMedia && matchMedia("(prefers-reduce
 const rolarPara = (el, bloco) => el.scrollIntoView({block: bloco || "center", behavior: reduzMovimento() ? "auto" : "smooth"});
 
 /* ---------- ajustes ---------- */
-const VERSAO = "v27.0";
+const VERSAO = "v27.2";
 const PAGINA = "Cadastro_Musicos_" + VERSAO;
 // Firebase = o banco onde os cadastros chegam (Firestore). Estes dois dados NÃO são segredos: qualquer página que usa o Firebase os mostra.
 // Quem protege o banco são as regras do Firestore (arquivo Firestore_Regras_Cadastros_v14.rules: publique-as ANTES desta página).
@@ -5884,6 +5892,12 @@ if($("fDispTotal")) $("fDispTotal").addEventListener("change", () => {
   }
   atualizarCamposCategoria(); mudou();
 });
+if($("btnAjudaFmm") && $("ajudaFmmBox")) $("btnAjudaFmm").addEventListener("click", e => {
+  e.preventDefault(); e.stopPropagation();
+  const abrir = $("ajudaFmmBox").hidden;
+  $("ajudaFmmBox").hidden = !abrir;
+  $("btnAjudaFmm").setAttribute("aria-expanded", String(abrir));
+});
 if($("fFmm")) $("fFmm").addEventListener("change", () => {
   if($("fFmm").checked){
     if($("fDispTotal")) $("fDispTotal").checked = false;
@@ -6763,4 +6777,4 @@ funilCadastro.iniciar();
 </script>
 </body>
 </html>
-<!-- Arquivo: Cadastro_Musicos_v27.0.html -->
+<!-- Arquivo: Cadastro_Musicos_v27.2.html -->
