@@ -1,7 +1,7 @@
 {
   "formato": "versoes-plataforma",
   "versao": 1,
-  "atualizadoEm": "2026-12-21T17:38:42-03:00",
+  "atualizadoEm": "2026-12-21T17:39:23-03:00",
   "atualizadoPor": "Painel_Contatos_v49.2",
   "painel": {
     "base": "Painel_Contatos",
@@ -14,15 +14,15 @@
     "Lista_Contatos_Musicos": {
       "caminho": "index.html",
       "nome": "Lista",
-      "versao": "v41.1",
-      "arquivo": "Lista_Contatos_Musicos_v41.1.html",
+      "versao": "v41.2",
+      "arquivo": "Lista_Contatos_Musicos_v41.2.html",
       "atualizadoEm": "2026-12-21"
     },
     "Cadastro_Musicos": {
       "caminho": "cadastro.html",
       "nome": "Cadastro",
-      "versao": "v27.4",
-      "arquivo": "Cadastro_Musicos_v27.4.html",
+      "versao": "v27.5",
+      "arquivo": "Cadastro_Musicos_v27.5.html",
       "atualizadoEm": "2026-12-21"
     },
     "Cadastro_Rapido_Musicos": {
@@ -49,9 +49,9 @@
     "Lista_Contatos_Musicos_sw": {
       "caminho": "sw.js",
       "nome": "Service Worker PWA",
-      "versao": "v4",
-      "arquivo": "Lista_Contatos_Musicos_sw_v4.js",
-      "atualizadoEm": "2026-12-19"
+      "versao": "v5",
+      "arquivo": "Lista_Contatos_Musicos_sw_v5.js",
+      "atualizadoEm": "2026-12-21"
     },
     "Acordeonistas_index": {
       "caminho": "acordeonistas/index.html",

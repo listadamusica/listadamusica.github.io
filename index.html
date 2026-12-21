@@ -1191,7 +1191,7 @@
     <div id="status" class="status"></div>
     A ordem começa aleatória a cada abertura. Você pode ordenar por localização (ela fica só no seu aparelho) ou em ordem alfabética (A–Z).
     <div class="creditos">Criado por <strong>Saulo Henrique Fernandes</strong> · <a href="https://www.instagram.com/saulohenriquef" target="_blank" rel="noopener">@saulohenriquef</a></div>
-    Lista de Contatos de Músicos · v41.1
+    Lista de Contatos de Músicos · v41.2
   </footer>
 </div>
 
@@ -1567,6 +1567,7 @@ const AJ = (() => {
      Quando o site tem esse arquivo, ele manda: instrumentos, funções e tipos de artista saem dele (as tabelas acima ficam só de reserva).
      O painel acrescenta nele, ao publicar, o que as pessoas escreveram em "Não achou?" (como faz com as cidades novas). */
   const ARQ_ATUACOES = "Lista_Contatos_Musicos_atuacoes.json";
+  const ARQ_ICONES = "Lista_Contatos_Musicos_icones.json";
   const AJUDA_ATUACOES = "Instrumentos, funções e tipos de artista (ABC) usados pela página de cadastro, pelo painel e pela lista. " +
     "Para incluir um, copie um item da lista certa e troque o nome. emoji = desenho do balão; matiz = cor (0 a 360); " +
     "tom = 0 vivo, 1 pastel, 2 suave; cadastro: false = não aparece como balão na página de cadastro; emojiNaLista: true = exibe o emoji também na etiqueta do cartão na lista; apelidos = outros jeitos de escrever que viram este nome; " +
@@ -1625,11 +1626,36 @@ const AJ = (() => {
     if(catsEnm.length){ CATEGORIAS_ENM.splice(0, CATEGORIAS_ENM.length, ...catsEnm); montarMapaEnm(); }
     return true;
   }
-  async function carregarCatalogo(url){
+  function usarIcones(j){
+    if(!j || typeof j !== "object" || j.formato !== "icones-musica") return false;
+    if(!j.icones || typeof j.icones !== "object" || Array.isArray(j.icones)) return false;
+    let qtd = 0;
+    Object.entries(j.icones).slice(0, 200).forEach(([k, v]) => {
+      const id = String(k || "").trim().toLowerCase();
+      const svg = svgSeguro(v);
+      if(/^[a-z0-9_-]{1,40}$/.test(id) && svg){ ICONES[id] = svg; qtd++; }
+    });
+    return qtd > 0;
+  }
+  async function carregarIcones(url){
     try{
-      const r = await fetch(url || ARQ_ATUACOES, {cache: "no-store"});
-      return r.ok ? usarCatalogo(await r.json()) : false;
+      const r = await fetch(url || ARQ_ICONES, {cache: "no-store"});
+      return r.ok ? usarIcones(await r.json()) : false;
     }catch(e){ return false; }
+  }
+  async function carregarCatalogo(url){
+    const uAtu = url || ARQ_ATUACOES;
+    const uIco = uAtu.replace(/atuacoes(\.json)(\?.*)?$/i, "icones$1");
+    const [okAtu] = await Promise.all([
+      (async () => {
+        try{
+          const r = await fetch(uAtu, {cache: "no-store"});
+          return r.ok ? usarCatalogo(await r.json()) : false;
+        }catch(e){ return false; }
+      })(),
+      carregarIcones(uIco !== uAtu ? uIco : ARQ_ICONES)
+    ]);
+    return okAtu;
   }
   // inclui um nome novo no catálogo desta página (grupo "i", "f", "t" = tipo de artista ou "e" = categoria ENM); devolve false se já existia
   function adicionarAtuacao(nome, grupo){
@@ -1802,7 +1828,7 @@ const AJ = (() => {
           ehFuncao, tiposArtista, tipoConhecido, infoTipo,
           categoriasEmpresa, categoriaEmpresaConhecida, categoriaEmpresa, categoriasEmpresaLista, infoCategoriaEmpresa,
           tagsBusca, TAGS_BUSCA_SUGERIDAS, endereco, localizacao,
-          ARQ_ATUACOES, usarCatalogo, carregarCatalogo, adicionarAtuacao, catalogoJson, iconeSvg,
+          ARQ_ATUACOES, ARQ_ICONES, usarCatalogo, usarIcones, carregarCatalogo, carregarIcones, adicionarAtuacao, catalogoJson, iconeSvg,
           nomeCompleto};
 })();
 
@@ -2755,7 +2781,7 @@ function criarIcone(id){
    Para não contar os próprios toques (o dono, testando): abra a lista uma vez com ?naoContar=1 no fim do endereço,
    em cada aparelho (?contar=1 volta a contar). */
 const FIREBASE = {projectId: "contatomusicos", apiKey: "AIzaSyCTDRjRPv_yIgXg2-yLyYnv31U3njzOPac"};   // vazio = não registra nada
-const VERSAO_LISTA = "v41.1";
+const VERSAO_LISTA = "v41.2";
 let naoContarCliques = false;
 try{
   const q = new URLSearchParams(location.search);
@@ -5861,4 +5887,4 @@ iniciar();
 </script>
 </body>
 </html>
-<!-- Arquivo: Lista_Contatos_Musicos_v41.1.html -->
+<!-- Arquivo: Lista_Contatos_Musicos_v41.2.html -->

@@ -1,5 +1,5 @@
-/* Arquivo: Lista_Contatos_Musicos_sw_v4.js */
-const VERSAO = "40.0";
+/* Arquivo: Lista_Contatos_Musicos_sw_v5.js */
+const VERSAO = "41.2";
 const CACHE = "contatomusicos-" + VERSAO;
 const PREFIXO_CACHE = "contatomusicos-";
 const PRAZO_REDE_MS = 3000;
@@ -19,7 +19,8 @@ const ARQUIVOS_FIXOS = [
 const ARQUIVOS_DADOS = [
   "./Lista_Contatos_Musicos_contatos.json",
   "./Lista_Contatos_Musicos_cidades.json",
-  "./Lista_Contatos_Musicos_atuacoes.json"
+  "./Lista_Contatos_Musicos_atuacoes.json",
+  "./Lista_Contatos_Musicos_icones.json"
 ];
 
 self.addEventListener("install", (e) => {
@@ -49,3 +50,71 @@ function chaveLimpa(reqUrl) {
   u.searchParams.delete("t");
   return u.href;
 }
+
+/* rede com prazo de 3 s; se falhar ou demorar, usa a copia guardada */
+async function redeComPrazo(req, chaveFallback) {
+  const cache = await caches.open(CACHE);
+  const chave = chaveLimpa(req.url);
+  try {
+    const resp = await Promise.race([
+      fetch(req),
+      new Promise((_, rejeita) => setTimeout(() => rejeita(new Error("prazo")), PRAZO_REDE_MS))
+    ]);
+    if (resp && resp.ok) {
+      cache.put(chaveFallback || chave, resp.clone());
+      return resp;
+    }
+    throw new Error("resposta " + (resp && resp.status));
+  } catch (err) {
+    const guardada = await cache.match(chave)
+      || (chaveFallback ? await cache.match(chaveFallback) : null)
+      || (req.mode === "navigate" ? await cache.match("./") : null);
+    if (guardada) return guardada;
+    throw err;
+  }
+}
+
+async function cachePrimeiro(req) {
+  const guardada = await caches.match(req);
+  if (guardada) return guardada;
+  const resp = await fetch(req);
+  if (resp && resp.ok) {
+    const cache = await caches.open(CACHE);
+    cache.put(req, resp.clone());
+  }
+  return resp;
+}
+
+async function midiaRapida(req) {
+  const cache = await caches.open(CACHE);
+  const chave = chaveLimpa(req.url);
+  const guardada = await cache.match(chave);
+  const rede = fetch(req).then((resp) => {
+    if (resp && resp.ok) cache.put(chave, resp.clone());
+    return resp;
+  }).catch(() => null);
+  return guardada || (await rede) || new Response("", { status: 503 });
+}
+
+self.addEventListener("fetch", (e) => {
+  const req = e.request;
+  if (req.method !== "GET") return;
+  const url = new URL(req.url);
+  if (url.origin !== self.location.origin) return;
+
+  if (req.mode === "navigate") {
+    e.respondWith(redeComPrazo(req, "./index.html"));
+    return;
+  }
+
+  const p = url.pathname.toLowerCase();
+  if (p.includes("/icons/") || p.endsWith("/manifest.webmanifest")) {
+    e.respondWith(cachePrimeiro(req));
+    return;
+  }
+  if (/\/(fotos|logos|bandeiras)\//.test(p) || /\.(jpe?g|png|webp|gif|svg)$/.test(p)) {
+    e.respondWith(midiaRapida(req));
+    return;
+  }
+  e.respondWith(redeComPrazo(req, null));
+});
