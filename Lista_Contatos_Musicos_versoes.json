@@ -1,14 +1,14 @@
 {
   "formato": "versoes-plataforma",
   "versao": 1,
-  "atualizadoEm": "2026-12-20T14:17:41-03:00",
-  "atualizadoPor": "Painel_Contatos_v48.1",
+  "atualizadoEm": "2026-12-21T09:06:05-03:00",
+  "atualizadoPor": "Painel_Contatos_v48.2",
   "painel": {
     "base": "Painel_Contatos",
     "nome": "Painel de Contatos",
-    "versao": "v48.1",
-    "arquivo": "Painel_Contatos_v48.1.html",
-    "atualizadoEm": "2026-12-20"
+    "versao": "v48.2",
+    "arquivo": "Painel_Contatos_v48.2.html",
+    "atualizadoEm": "2026-12-21"
   },
   "paginas": {
     "Lista_Contatos_Musicos": {
@@ -64,9 +64,9 @@
   "extras": {
     "Firestore_Regras_Cadastros": {
       "nome": "Regras do Firestore",
-      "versao": "v17.0",
-      "arquivo": "Firestore_Regras_Cadastros_v17.0.rules",
-      "atualizadoEm": "2026-12-09"
+      "versao": "v18.2",
+      "arquivo": "Firestore_Regras_Cadastros_v18.2.rules",
+      "atualizadoEm": "2026-12-21"
     }
   }
 }
