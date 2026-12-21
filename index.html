@@ -334,6 +334,7 @@
   .selo-vermelho{background:#ffe1df; color:#8d2924; border-color:#df8b84}
   .selo-enm{background:#e4e8ff; color:#33459b; border-color:#9ba7e9}
   .selo-abc{background:#f1e6fb; color:#5b2a86; border-color:#c9a5e8}
+  .selo-preto{background:#18181b; color:#ffffff; border-color:#09090b}
   .balao{
     position:absolute; z-index:20; background:var(--card); color:var(--text);
     border:1px solid #d6a62b; border-radius:12px; padding:12px 14px 13px;
@@ -363,6 +364,7 @@
     .selo-vermelho{background:#451b19; color:#ffb4ad; border-color:#8d3932}
     .selo-enm{background:#202749; color:#c2cbff; border-color:#4e5d9c}
     .selo-abc{background:#2c1d3f; color:#dcc2f5; border-color:#6a4b8c}
+    .selo-preto{background:#09090b; color:#f4f4f5; border-color:#52525b}
     .avatar.colorido{background:hsl(var(--h) 28% 20%); color:hsl(var(--h) 60% 74%)}
     .balao{border-color:#6b5420}
     .balao-titulo{color:#f0c860}
@@ -426,6 +428,7 @@
   .selo-vermelho[aria-expanded="true"]{background:#ef4444; color:#fff; border-color:#dc2626}
   .selo-abc[aria-expanded="true"]{background:#a855f7; color:#fff; border-color:#9333ea}
   .selo-enm[aria-expanded="true"]{background:#4f63e8; color:#fff; border-color:#3b4fd4}
+  .selo-preto[aria-expanded="true"]{background:#000000; color:#fff; border-color:#71717a}
   .balao-cor{margin:-1px 0 6px; font-size:.86rem}
   .balao-cor[hidden]{display:none}
   .balao-cor strong{font-weight:800; letter-spacing:.03em}
@@ -436,6 +439,9 @@
   .balao-roxo{border-color:#c9a5e8}
   .balao-roxo .balao-titulo, .balao-roxo .balao-cor strong{color:#7e22ce}
   .balao-roxo .balao-seta{border-color:#c9a5e8}
+  .balao-preto{border-color:#27272a}
+  .balao-preto .balao-titulo, .balao-preto .balao-cor strong, .balao-preto .balao-texto strong{color:#18181b}
+  .balao-preto .balao-seta{border-color:#27272a}
   .balao-azul{border-color:#9ba7e9}
   .balao-azul .balao-titulo{color:#33459b}
   .balao-azul .balao-seta{border-color:#9ba7e9}
@@ -446,6 +452,9 @@
     .balao-roxo{border-color:#6a4b8c}
     .balao-roxo .balao-titulo, .balao-roxo .balao-cor strong{color:#dcc2f5}
     .balao-roxo .balao-seta{border-color:#6a4b8c}
+    .balao-preto{border-color:#52525b}
+    .balao-preto .balao-titulo, .balao-preto .balao-cor strong, .balao-preto .balao-texto strong{color:#f4f4f5}
+    .balao-preto .balao-seta{border-color:#52525b}
     .balao-azul{border-color:#4e5d9c}
     .balao-azul .balao-titulo{color:#c2cbff}
     .balao-azul .balao-seta{border-color:#4e5d9c}
@@ -1170,7 +1179,7 @@
     <div id="status" class="status"></div>
     A ordem começa aleatória a cada abertura. Você pode ordenar por localização (ela fica só no seu aparelho) ou em ordem alfabética (A–Z).
     <div class="creditos">Criado por <strong>Saulo Henrique Fernandes</strong> · <a href="https://www.instagram.com/saulohenriquef" target="_blank" rel="noopener">@saulohenriquef</a></div>
-    Lista de Contatos de Músicos · v40.0
+    Lista de Contatos de Músicos · v41.0
   </footer>
 </div>
 
@@ -1909,7 +1918,8 @@ function pedirLocalizacao(){
 const SELOS = {
   IFC: {sigla: "IFC", nome: "Integrante Fixo de Conjunto"},
   ABC: {sigla: "ABC", nome: "Artistas, Bandas e Cantores"},
-  ENM: {sigla: "ENM", nome: "Empresas e Negócios da Música"}
+  ENM: {sigla: "ENM", nome: "Empresas e Negócios da Música"},
+  FMM: {sigla: "FMM", nome: "Fora do Mercado da Música"}
 };
 // tom = cor do balão e do selo clicado; cor = a linha "Selo VERDE" do balão (só nos selos em que a cor quer dizer algo: IFC e ABC)
 const apelidoDe = n => { const m = String(n || "").match(/^(.*?)\s*(\([^()]*\))$/); return m ? [m[1], " " + m[2]] : [String(n || ""), ""]; };
@@ -2007,6 +2017,11 @@ function dadosDoSelo(id, c){
     return {...SELOS.ENM, classe: "selo-enm", tom: "azul", vinculos: props, vinculosSecao,
       texto: "Empresa ou negócio ligado à música. O que oferece ou vende fica descrito no recado ou no perfil completo."};
   }
+  if(id === "FMM"){
+    return {...SELOS.FMM, classe: "selo-preto", tom: "preto", cor: "preto",
+      texto: "Este contato não está atuando profissionalmente no mercado da música no momento. Ele fica fora da listagem comum e aparece apenas quando pesquisado pelo nome (útil para manter o contato por perto ou pedir indicações e equipamentos emprestados).",
+      destaque: "FORA DO MERCADO DA MÚSICA NO MOMENTO."};
+  }
   return null;
 }
 
@@ -2093,7 +2108,7 @@ let balaoDe = null;   // botão do selo que está com o balão aberto
 
 function fecharBalao(){
   $("balao").hidden = true;
-  $("balao").classList.remove("balao-verde", "balao-amarelo", "balao-vermelho", "balao-roxo", "balao-azul");
+  $("balao").classList.remove("balao-verde", "balao-amarelo", "balao-vermelho", "balao-roxo", "balao-azul", "balao-preto");
   if($("balao-vinculos")){ $("balao-vinculos").textContent = ""; $("balao-vinculos").hidden = true; }
   if($("balao-acoes")){ $("balao-acoes").textContent = ""; $("balao-acoes").hidden = true; }
   if(balaoDe){ balaoDe.setAttribute("aria-expanded", "false"); balaoDe = null; }
@@ -2711,7 +2726,7 @@ function criarIcone(id){
    Para não contar os próprios toques (o dono, testando): abra a lista uma vez com ?naoContar=1 no fim do endereço,
    em cada aparelho (?contar=1 volta a contar). */
 const FIREBASE = {projectId: "contatomusicos", apiKey: "AIzaSyCTDRjRPv_yIgXg2-yLyYnv31U3njzOPac"};   // vazio = não registra nada
-const VERSAO_LISTA = "v40.0";
+const VERSAO_LISTA = "v41.0";
 let naoContarCliques = false;
 try{
   const q = new URLSearchParams(location.search);
@@ -3826,8 +3841,16 @@ const tagsDaArea = (c, area) => (c.instrumentos || []).filter(i => ehServicoList
 // artista (ABC) com instrumento ou função e que aceita free-lance (sim ou raramente) aparece também na aba de músicos
 const ofereceFreelance = c => c.categoria === "artista" && (c.instrumentos || []).length > 0 && ["sim", "raramente"].includes(c.abcDisponibilidade);
 const naAba = (c, categoria) => c.categoria === categoria || (categoria === "musico" && ofereceFreelance(c));
-const contatosDaArea = () => CONTATOS.filter(c => naAba(c, categoriaAtiva));
-const ehNaoFixo = c => !c.selos.includes("IFC") && !c.selos.includes("ABC") && c.categoria !== "artista";
+const ehFmm = c => !!(c && Array.isArray(c.selos) && c.selos.includes("FMM"));
+function bateBuscaNomeFmm(c, busca){
+  if(!busca || !busca.q) return false;
+  const nomeNorm = c._nomeNorm || norm([c.nome, c.referencia].filter(Boolean).join(" "));
+  if(nomeNorm.includes(busca.q)) return true;
+  if(busca.palavras.length <= 1) return false;
+  return busca.palavras.every(w => nomeNorm.includes(w.q));
+}
+const contatosDaArea = () => CONTATOS.filter(c => naAba(c, categoriaAtiva) && !ehFmm(c));
+const ehNaoFixo = c => !ehFmm(c) && !c.selos.includes("IFC") && !c.selos.includes("ABC") && c.categoria !== "artista";
 const passaNaoFixo = c => !soNaoFixos || categoriaAtiva !== "musico" || ehNaoFixo(c);
 const passaInstr = c => !filtroInstr.size || (categoriaAtiva === "artista"
   ? filtroInstr.has(chaveInstr(c.tipoArtista))
@@ -5129,6 +5152,12 @@ function render(){
       contatosVisiveis = contatosFavoritos().filter(c => passaLocal(c) && bateBusca(c, buscaObj));
     }else{
       contatosVisiveis = ordem.filter(c => {
+        if(ehFmm(c)){
+          // v40.1: FMM (Fora do Mercado da Música) não aparece na lista comum — só pesquisando pelo nome (ou link direto destacado)
+          if(contatoDestacado && c === contatoDestacado) return true;
+          if(!buscaObj || !naAba(c, categoriaAtiva)) return false;
+          return bateBuscaNomeFmm(c, buscaObj);
+        }
         if(!passaVista(c) || !naAba(c, categoriaAtiva)) return false;   // v23: travada (?so=acordeonistas): só eles
         if(categoriaAtiva === "musico" && !areasSelecionadas.some(area => tagsDaArea(c, area).length)) return false;
         if(!passaNaoFixo(c)) return false;
@@ -5167,7 +5196,7 @@ function render(){
   $("vazio").hidden = visiveisAtual.length > 0;
   // v25: a busca olha as outras abas também: achou lá, um botão leva até lá (antes dizia só "Nenhum contato encontrado")
   const outras = q && !VISTA && !modoEspecial ? Object.keys(NOMES_ABAS).filter(cat => cat !== categoriaAtiva)
-    .map(cat => ({cat, n: ordem.filter(c => naAba(c, cat) && passaLocal(c) && bateBusca(c, buscaObj)).length})).filter(x => x.n) : [];
+    .map(cat => ({cat, n: ordem.filter(c => naAba(c, cat) && (ehFmm(c) ? bateBuscaNomeFmm(c, buscaObj) : (passaLocal(c) && bateBusca(c, buscaObj)))).length})).filter(x => x.n) : [];
   const caixaAbas = $("outrasAbas");
   caixaAbas.textContent = "";
   if(outras.length){
@@ -5211,7 +5240,7 @@ function agendarBuscaVazia(){
     const atual = $("busca").value.trim();
     if(atual !== bruto || atual.length < 3) return;
     const b = prepararBusca(atual);
-    const totalGeral = ordem.filter(c => bateBusca(c, b)).length;
+    const totalGeral = ordem.filter(c => ehFmm(c) ? bateBuscaNomeFmm(c, b) : bateBusca(c, b)).length;
     if(totalGeral === 0) registrarBuscaVazia(atual);
   }, 1800);
 }
@@ -5490,9 +5519,12 @@ function prepararContato(c){
   const bruto = String(c.nome || "");   // parênteses no nome = apelido (fica no nome)
   const categoria = ["musico","artista","empresa"].includes(c.categoria) ? c.categoria : ((c.selos || []).includes("ABC") ? "artista" : (c.selos || []).includes("ENM") ? "empresa" : "musico");
   const brutos = Array.isArray(c.selos) ? c.selos : [];
-  const membroAbc = categoria === "musico" && brutos.includes("ABC");       // v26: Membro ABC (músico que faz parte de um artista, banda ou cantor)
-  const selos = [...new Set([...brutos.filter(s => !["ABC","ENM"].includes(s) && (s !== "IFC" || categoria === "musico")),
-    ...(membroAbc || categoria === "artista" ? ["ABC"] : []), ...(categoria === "empresa" ? ["ENM"] : [])])];
+  const ehFmmBruto = categoria === "musico" && brutos.includes("FMM");      // v40.1: FMM (Fora do Mercado da Música — exclusivo, só aparece pesquisando pelo nome)
+  const membroAbc = categoria === "musico" && !ehFmmBruto && brutos.includes("ABC");       // v26: Membro ABC
+  const selos = ehFmmBruto
+    ? ["FMM"]
+    : [...new Set([...brutos.filter(s => !["ABC","ENM","FMM"].includes(s) && (s !== "IFC" || categoria === "musico")),
+        ...(membroAbc || categoria === "artista" ? ["ABC"] : []), ...(categoria === "empresa" ? ["ENM"] : [])])];
   const nome = bruto.replace(/\s+/g, " ").trim();       // como está no contatos.json (sem arrumar maiúsculas: Raphael WQ)
   const referencia = String(c.referencia || "");
   const tipoArtista = String(c.tipoArtista || "");
@@ -5529,6 +5561,7 @@ function prepararContato(c){
   return {
     ...c,
     nome, referencia, categoria, tipoArtista,
+    _nomeNorm: norm([nome, referencia].filter(Boolean).join(" ")),
     categoriasEmpresa, tagsBusca, endereco, localizacao, coordsExatas, ifcBandas, abcProjetos, abcMembros, enmProprietarios, musicoEmpresas,
     ifcDisponibilidade: ["sim","raramente","nao"].includes(c.ifcDisponibilidade) ? c.ifcDisponibilidade : (categoria === "musico" && selos.includes("IFC") ? "sim" : ""),
     abcDisponibilidade: ["sim","raramente","nao"].includes(c.abcDisponibilidade) ? c.abcDisponibilidade : (membroAbc ? "sim" : "nao"),
@@ -5679,4 +5712,4 @@ iniciar();
 </script>
 </body>
 </html>
-<!-- Arquivo: Lista_Contatos_Musicos_v40.0.html -->
+<!-- Arquivo: Lista_Contatos_Musicos_v41.0.html -->

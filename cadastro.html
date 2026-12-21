@@ -577,6 +577,22 @@
   .previa-existente-item .previa-fundo{margin-top:0}
   .previa-existente-acao{display:flex; flex-wrap:wrap; gap:8px}
   .previa-existente-acao .btn{flex:1 1 auto}
+
+  /* ---------- v26.5: selo preto FMM e opções obrigatórias de disponibilidade ---------- */
+  .selo-preto{background:#18181b; color:#ffffff; border-color:#09090b}
+  @media (prefers-color-scheme:dark){.selo-preto{background:#09090b; color:#f4f4f5; border-color:#52525b}}
+  #boxDispTotal{margin-bottom:10px}
+  #boxFmm{margin-top:10px}
+  .disp-total-logo{border-color:#9dd6ab}
+  .disp-total-logo .ifc-logo-text strong{color:#17652c}
+  .fmm-logo{border-color:#27272a}
+  .fmm-logo .ifc-logo-text strong{color:#18181b}
+  @media (prefers-color-scheme:dark){
+    .disp-total-logo{border-color:#2f633e}
+    .disp-total-logo .ifc-logo-text strong{color:#a8e2b2}
+    .fmm-logo{border-color:#52525b}
+    .fmm-logo .ifc-logo-text strong{color:#f4f4f5}
+  }
 </style>
 </head>
 <body>
@@ -835,8 +851,24 @@
     </section>
 
     <section id="secDisponibilidade" class="passo" aria-labelledby="tDisp">
-      <h2 id="tDisp"><span class="ico-sec" aria-hidden="true">📅</span> Disponibilidade <small>(opcional)</small></h2>
-      <p class="dica">Marque abaixo se você tem agenda fixa com algum conjunto, banda ou artista — os selos avisam a quem procura se você aceita free-lances.</p>
+      <h2 id="tDisp"><span class="ico-sec" aria-hidden="true">📅</span> Disponibilidade <b aria-hidden="true">*</b></h2>
+      <p class="dica">Escolha obrigatoriamente uma das opções abaixo para avisar como está a sua agenda de trabalhos.</p>
+
+      <div id="boxDispTotal">
+        <label class="marcar marcar-ifc" for="fDispTotal">
+          <input id="fDispTotal" type="checkbox">
+          <span class="ifc-copy">Disponibilidade Total
+            <small>Não sou integrante fixo, não sou membro de ABC e estou totalmente aberto a trabalhos. <strong>Não exibe selo</strong> no cartão da lista.</small>
+          </span>
+          <span class="ifc-logo disp-total-logo" role="img" aria-label="Disponibilidade Total (sem selo)">
+            <svg viewBox="0 0 44 44" aria-hidden="true" focusable="false">
+              <circle cx="22" cy="22" r="21" fill="#17652c"/>
+              <path d="M13 22.5l6 6 12.5-13" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span class="ifc-logo-text"><strong>Livre</strong><small>Sem selo<br>na lista</small></span>
+          </span>
+        </label>
+      </div>
 
       <div id="boxIfc">
         <label class="marcar marcar-ifc" for="fIfc">
@@ -891,6 +923,22 @@
           <input id="fAbcProjetos" class="entrada" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Ex.: @artista ou @banda">
           <p class="dica">Se o @ estiver cadastrado na lista, aparecerá junto ao selo ABC (se ainda não estiver, fica salvo para o futuro).</p>
         </div>
+      </div>
+
+      <div id="boxFmm">
+        <label class="marcar marcar-ifc" for="fFmm">
+          <input id="fFmm" type="checkbox">
+          <span class="ifc-copy">Fora do Mercado da Música (FMM)
+            <small>Não estou atuando no mercado da música no momento. Recebe o <span class="selo selo-preto">FMM</span> e <strong>não aparece na listagem comum</strong> — apenas quando alguém pesquisar pelo seu nome (ex.: para contato ou pedir algo emprestado).</small>
+          </span>
+          <span class="ifc-logo fmm-logo" role="img" aria-label="Logo do selo preto FMM, Fora do Mercado da Música">
+            <svg viewBox="0 0 44 44" aria-hidden="true" focusable="false">
+              <circle cx="22" cy="22" r="21" fill="#18181b"/>
+              <text x="22" y="27" text-anchor="middle" font-family="system-ui,sans-serif" font-size="14" font-weight="800" fill="#fff">FMM</text>
+            </svg>
+            <span class="ifc-logo-text"><strong>FMM</strong><small>Fora do Mercado<br>da Música</small></span>
+          </span>
+        </label>
       </div>
     </section>
 
@@ -1209,7 +1257,7 @@
 
   <footer>
     <div class="creditos">Criado por <strong>Saulo Henrique Fernandes</strong> · <a href="https://www.instagram.com/saulohenriquef" target="_blank" rel="noopener">@saulohenriquef</a></div>
-    Cadastro de Músicos · Lista de Contatos de Músicos · v26.4
+    Cadastro de Músicos · Lista de Contatos de Músicos · v27.0
   </footer>
 </div>
 
@@ -1692,7 +1740,7 @@ const reduzMovimento = () => !!(window.matchMedia && matchMedia("(prefers-reduce
 const rolarPara = (el, bloco) => el.scrollIntoView({block: bloco || "center", behavior: reduzMovimento() ? "auto" : "smooth"});
 
 /* ---------- ajustes ---------- */
-const VERSAO = "v26.4";
+const VERSAO = "v27.0";
 const PAGINA = "Cadastro_Musicos_" + VERSAO;
 // Firebase = o banco onde os cadastros chegam (Firestore). Estes dois dados NÃO são segredos: qualquer página que usa o Firebase os mostra.
 // Quem protege o banco são as regras do Firestore (arquivo Firestore_Regras_Cadastros_v14.rules: publique-as ANTES desta página).
@@ -3356,6 +3404,9 @@ function coletar(){
   const referencia = semControle($("fReferencia").value).replace(/\s+/g, " ").trim().slice(0, 60);
   if(categoria === "musico" && !instr.length) falha("fOutroInstr", "Escolha ou digite pelo menos um instrumento ou função.");
   if(categoria === "empresa" && !catsEmpresa.length) falha("chipsCatEnm", "Escolha pelo menos uma categoria para a empresa.");
+  if(categoria === "musico" && !($("fDispTotal").checked || $("fIfc").checked || $("fMembroAbc").checked || $("fFmm").checked)){
+    falha("fDispTotal", "Disponibilidade: marque sua situação (Disponibilidade Total, IFC, Membro ABC ou Fora do Mercado da Música).");
+  }
   if(categoria === "musico" && $("fIfc").checked && !["sim","raramente","nao"].includes(ifcDisponibilidade)) falha("opcoesIfc", "Marque se aceita free-lances como integrante fixo.");
   if(categoria === "musico" && $("fMembroAbc").checked && !["sim","raramente","nao"].includes(abcDisponibilidade)) falha("opcoesMembroAbc", "Marque se aceita free-lances como membro de um artista, banda ou cantor.");
   const c = {};
@@ -3396,17 +3447,21 @@ function coletar(){
   c.cidades = [...cidades];
   c.instrumentos = categoria === "musico" ? AJ.instrumentos(instr) : [];   // v16.0: só o músico oferece instrumentos (o free-lance do artista é o cadastro de músico, à parte)
   const selos = [];
-  if(categoria === "musico" && $("fIfc").checked) selos.push("IFC");
-  if(categoria === "musico" && $("fMembroAbc").checked) selos.push("ABC");   // v16.0: Membro ABC
+  if(categoria === "musico" && $("fFmm").checked){
+    selos.push("FMM");                                                        // v26.5: selo preto FMM (exclusivo)
+  }else if(categoria === "musico"){
+    if($("fIfc").checked) selos.push("IFC");
+    if($("fMembroAbc").checked) selos.push("ABC");                            // v16.0: Membro ABC
+  }
   if(categoria === "artista") selos.push("ABC");
   if(categoria === "empresa") selos.push("ENM");
   definir(c, "selos", selos.length ? selos : null);
-  if(categoria === "musico" && $("fIfc").checked){
+  if(categoria === "musico" && !$("fFmm").checked && $("fIfc").checked){
     c.ifcDisponibilidade = ifcDisponibilidade;
     const bIfc = lerInstasVinculo($("fIfcBandas") ? $("fIfcBandas").value : "");
     definir(c, "ifcBandas", bIfc.length ? bIfc : null);
   }
-  if(categoria === "musico" && $("fMembroAbc").checked){
+  if(categoria === "musico" && !$("fFmm").checked && $("fMembroAbc").checked){
     c.abcDisponibilidade = abcDisponibilidade;
     const pAbc = lerInstasVinculo($("fAbcProjetos") ? $("fAbcProjetos").value : "");
     definir(c, "abcProjetos", pAbc.length ? pAbc : null);
@@ -3545,6 +3600,7 @@ function montarCartao(c, fotoModo){
     }
   }
   if((c.selos || []).includes("ENM")) nome.appendChild(criar("span", "selo selo-enm", "ENM"));
+  if((c.selos || []).includes("FMM")) nome.appendChild(criar("span", "selo selo-preto", "FMM"));
   const local = criar("div", "line" + (c.cidades.length ? "" : " vazio"), c.cidades.length ? "📍 " : "📍 Suas cidades");
   c.cidades.forEach((k, i) => {                    // de outro país: "Pompano/FL" e a bandeira, como na lista
     if(i) local.append(" e ");
@@ -3793,7 +3849,7 @@ function estadoVazio(e){
     !(e.cidades || []).length && !String(e.whats || "").trim() &&
     !String(e.insta || "").trim() && !String(e.email || "").trim() && !String(e.youtube || "").trim() && !(e.tels || []).length &&
     !String(e.recNumero || "").trim() && !String(e.recContato || "").trim() &&
-    !(e.links || []).length && !String(e.obs || "").trim() && !e.ifc && !e.membroAbc && !e.foto && !e.logo &&
+    !(e.links || []).length && !String(e.obs || "").trim() && !e.dispTotal && !e.fmm && !e.ifc && !e.membroAbc && !e.foto && !e.logo &&
     !String(e.hash || "").trim() && !String(e.bio || "").trim() && !String(e.servicos || "").trim() &&
     !(e.videos || []).some(u => String(u || "").trim()) && !e.edit;
 }
@@ -3802,7 +3858,7 @@ function estadoAtual(){
     v: 2, salvoEm: Date.now(),
     nome: $("fNome").value, apelido: $("fApelido").value, referencia: $("fReferencia").value, categoria: $("fCategoria").value,
     tipoArtista: $("fTipoArtista").value, instr, catsEmpresa, tagsBusca, enderecoEnm: $("fEnderecoEnm") ? $("fEnderecoEnm").value : "", localizacaoEnm,
-    cidades, ifc: $("fIfc").checked,
+    cidades, dispTotal: $("fDispTotal").checked, fmm: $("fFmm").checked, ifc: $("fIfc").checked,
     ifcDisponibilidade, abcDisponibilidade, membroAbc: $("fMembroAbc").checked, outroCadastro: $("fOutroCadastro").checked, funcoes: [...funcoesDigitadas],
     ifcBandas: $("fIfcBandas") ? $("fIfcBandas").value : "", abcProjetos: $("fAbcProjetos") ? $("fAbcProjetos").value : "",
     abcMembros: $("fAbcMembros") ? $("fAbcMembros").value : "", enmProprietarios: $("fEnmProprietarios") ? $("fEnmProprietarios").value : "",
@@ -3875,6 +3931,8 @@ function restaurarRascunho(){
     desenharCategoriasEmpresa();
     desenharTagsBusca();
     renderCoordEnm();
+    $("fDispTotal").checked = e.dispTotal === true && $("fCategoria").value === "musico";
+    $("fFmm").checked = e.fmm === true && $("fCategoria").value === "musico";
     ifcDisponibilidade = ["sim","raramente","nao"].includes(e.ifcDisponibilidade) ? e.ifcDisponibilidade : (e.ifc ? "sim" : "");
     $("fMembroAbc").checked = e.membroAbc === true && $("fCategoria").value === "musico";   // v16.0
     abcDisponibilidade = $("fMembroAbc").checked && ["sim","raramente","nao"].includes(e.abcDisponibilidade) ? e.abcDisponibilidade : "";
@@ -4296,9 +4354,13 @@ function contatoDeFora(b){
     const r = instrumentoCanonico(texto(x));
     if(!r.erro && c.instrumentos.length < MAX_INSTR && !c.instrumentos.some(y => mesmoInstr(y, r.nome))) c.instrumentos.push(r.nome);
   });
-  const selos = [...new Set(lista(b.selos).filter(x => typeof x === "string" && !["IFC","ABC","ENM"].includes(x)))];
-  if(c.categoria === "musico" && lista(b.selos).includes("IFC")) selos.push("IFC");
-  if(c.categoria === "musico" && lista(b.selos).includes("ABC")) selos.push("ABC");   // v16.0: Membro ABC
+  const selos = [...new Set(lista(b.selos).filter(x => typeof x === "string" && !["IFC","ABC","ENM","FMM"].includes(x)))];
+  if(c.categoria === "musico" && lista(b.selos).includes("FMM")){
+    selos.push("FMM");
+  }else if(c.categoria === "musico"){
+    if(lista(b.selos).includes("IFC")) selos.push("IFC");
+    if(lista(b.selos).includes("ABC")) selos.push("ABC");   // v16.0: Membro ABC
+  }
   if(c.categoria === "artista") selos.push("ABC");
   if(c.categoria === "empresa") selos.push("ENM");
   if(selos.length) c.selos = [...new Set(selos)];
@@ -4361,13 +4423,17 @@ function preencherContato(c){
   desenharCategoriasEmpresa();
   desenharTagsBusca();
   renderCoordEnm();
-  const membroAbc = c.categoria === "musico" && (c.selos || []).includes("ABC");   // v16.0: Membro ABC
+  const ehFmm = c.categoria === "musico" && (c.selos || []).includes("FMM");
+  const temIfc = c.categoria === "musico" && !ehFmm && (c.selos || []).includes("IFC");
+  const membroAbc = c.categoria === "musico" && !ehFmm && (c.selos || []).includes("ABC");   // v16.0: Membro ABC
   abcDisponibilidade = membroAbc ? (["sim","raramente","nao"].includes(c.abcDisponibilidade) ? c.abcDisponibilidade : "sim") : "";
-  ifcDisponibilidade = c.ifcDisponibilidade || ((c.selos || []).includes("IFC") ? "sim" : "");
+  ifcDisponibilidade = temIfc ? (c.ifcDisponibilidade || "sim") : "";
+  $("fFmm").checked = ehFmm;
+  $("fIfc").checked = temIfc;
   $("fMembroAbc").checked = membroAbc;
+  $("fDispTotal").checked = c.categoria === "musico" && !ehFmm && !temIfc && !membroAbc;
   document.querySelectorAll('input[name="abcDisponibilidade"]').forEach(x => x.checked = x.value === abcDisponibilidade);
   document.querySelectorAll('input[name="ifcDisponibilidade"]').forEach(x => x.checked = x.value === ifcDisponibilidade);
-  $("fIfc").checked = (c.selos || []).includes("IFC");
   atualizarCamposCategoria();
   $("fWhats").value = c.whatsapp ? formatarTel(c.whatsapp) : "";
   porTipoFone(c.whatsapp ? (c.tipoWhatsapp || "") : "", "");
@@ -4414,7 +4480,7 @@ function formularioVazio(){
     !telefones.some(t => String(t.numero || "").trim() || String(t.contato || "").trim()) && !String($("fContatoWhats").value).trim() &&
     !String($("fRecNumero") ? $("fRecNumero").value : "").trim() && !String($("fRecContato") ? $("fRecContato").value : "").trim() &&
     !links.some(l => String(l.url || "").trim() || String(l.rotulo || "").trim()) && !String($("fObs").value).trim() &&
-    !$("fIfc").checked && !$("fMembroAbc").checked && !fonte && !logoNova && !String($("fHashtags").value).trim() && !String($("fBio").value).trim() &&
+    !$("fDispTotal").checked && !$("fFmm").checked && !$("fIfc").checked && !$("fMembroAbc").checked && !fonte && !logoNova && !String($("fHashtags").value).trim() && !String($("fBio").value).trim() &&
     !String($("fServicos").value).trim() && !videos.some(v => String(v.url || "").trim()) && !edit;
 }
 
@@ -5687,6 +5753,8 @@ function zerarTudo(){
   desenharCategoriasEmpresa(); desenharTagsBusca(); renderCoordEnm();
   $("fUf").value = ""; $("fRegiao").value = ""; $("fFora").checked = false; $("boxPais").hidden = true; $("fPais").value = "BR"; aoTrocarPais();
   $("confirmaLocal").hidden = true; cidadeDaLocal = "";
+  if($("fDispTotal")) $("fDispTotal").checked = false;
+  if($("fFmm")) $("fFmm").checked = false;
   $("fIfc").checked = false;
   $("fReferencia").value = ""; $("fCategoria").value = "musico"; $("fTipoArtista").value = ""; desenharTiposArtista();
   abcDisponibilidade = ""; ifcDisponibilidade = ""; $("fMembroAbc").checked = false;   // v16.0
@@ -5763,6 +5831,8 @@ function atualizarCamposCategoria(){
   const categoria = $("fCategoria").value || "musico";
   const musico = categoria === "musico", artista = categoria === "artista", empresa = categoria === "empresa";
   if(!musico){
+    if($("fDispTotal")) $("fDispTotal").checked = false;
+    if($("fFmm")) $("fFmm").checked = false;
     $("fIfc").checked = false; ifcDisponibilidade = "";
     document.querySelectorAll('input[name="ifcDisponibilidade"]').forEach(x => x.checked = false);
     $("fMembroAbc").checked = false; abcDisponibilidade = "";
@@ -5776,8 +5846,10 @@ function atualizarCamposCategoria(){
   if($("secAtuacoes")) $("secAtuacoes").hidden = !musico;                 // v25.1: Instrumentos e funções juntos num card próprio; Disponibilidade em outro card
   if($("secDisponibilidade")) $("secDisponibilidade").hidden = !musico;
   $("obrigatorioInstr").hidden = !musico;
+  if($("boxDispTotal")) $("boxDispTotal").hidden = !musico;
   $("boxIfc").hidden = !musico;
   $("boxMembroAbc").hidden = !musico;
+  if($("boxFmm")) $("boxFmm").hidden = !musico;
   $("opcoesIfc").hidden = !musico || !$("fIfc").checked;
   $("opcoesMembroAbc").hidden = !musico || !$("fMembroAbc").checked;
   if($("boxMusicoEmpresas")) $("boxMusicoEmpresas").hidden = empresa;
@@ -5799,12 +5871,40 @@ $("fCategoria").addEventListener("change", () => {
   if(numeroOcupado) conferirNumero();       // v16.0: a seção escolhida pode já estar ocupada neste número
 });
 $("fTipoArtista").addEventListener("change", () => { atualizarDicaDupla(); mudou(); });
+function desmarcarFixosDisponibilidade(){
+  $("fIfc").checked = false; ifcDisponibilidade = "";
+  document.querySelectorAll('input[name="ifcDisponibilidade"]').forEach(x => x.checked = false);
+  $("fMembroAbc").checked = false; abcDisponibilidade = "";
+  document.querySelectorAll('input[name="abcDisponibilidade"]').forEach(x => x.checked = false);
+}
+if($("fDispTotal")) $("fDispTotal").addEventListener("change", () => {
+  if($("fDispTotal").checked){
+    if($("fFmm")) $("fFmm").checked = false;
+    desmarcarFixosDisponibilidade();
+  }
+  atualizarCamposCategoria(); mudou();
+});
+if($("fFmm")) $("fFmm").addEventListener("change", () => {
+  if($("fFmm").checked){
+    if($("fDispTotal")) $("fDispTotal").checked = false;
+    desmarcarFixosDisponibilidade();
+  }
+  atualizarCamposCategoria(); mudou();
+});
 $("fIfc").addEventListener("change", () => {
+  if($("fIfc").checked){
+    if($("fDispTotal")) $("fDispTotal").checked = false;
+    if($("fFmm")) $("fFmm").checked = false;
+  }
   ifcDisponibilidade = document.querySelector('input[name="ifcDisponibilidade"]:checked')?.value || "";
   atualizarCamposCategoria(); mudou();
 });
 document.querySelectorAll('input[name="ifcDisponibilidade"]').forEach(x => x.addEventListener("change", () => { ifcDisponibilidade = x.value; mudou(); }));
 $("fMembroAbc").addEventListener("change", () => {          // v16.0: Membro ABC
+  if($("fMembroAbc").checked){
+    if($("fDispTotal")) $("fDispTotal").checked = false;
+    if($("fFmm")) $("fFmm").checked = false;
+  }
   abcDisponibilidade = document.querySelector('input[name="abcDisponibilidade"]:checked')?.value || "";
   atualizarCamposCategoria(); mudou();
 });
@@ -6663,4 +6763,4 @@ funilCadastro.iniciar();
 </script>
 </body>
 </html>
-<!-- Arquivo: Cadastro_Musicos_v26.4.html -->
+<!-- Arquivo: Cadastro_Musicos_v27.0.html -->
