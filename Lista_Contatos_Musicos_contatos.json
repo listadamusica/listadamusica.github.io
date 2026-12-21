@@ -1294,5 +1294,17 @@
     "whatsapp": "16992831831",
     "tipoWhatsapp": "Pessoal",
     "contatoWhatsapp": "Igor"
+  },
+  {
+    "nome": "DJ Lore",
+    "categoria": "empresa",
+    "categoriasEmpresa": ["Iluminação / Palco", "Sonorização"],
+    "foto": "dj-lore.jpg",
+    "cidades": ["Passos/MG"],
+    "instrumentos": [],
+    "selos": ["ENM"],
+    "instagram": "djlorealves",
+    "whatsapp": "",
+    "observacoes": "🎧| + 30 anos de experiência em som e iluminação · 🎼| Tornando seu evento inesquecível"
   }
 ]
