@@ -679,7 +679,7 @@
       <p>O que você mudar vai para o organizador conferir e, depois, a lista é atualizada. Para trocar o WhatsApp, é só mudar o número abaixo.</p>
       <p id="notaPendente" class="nota-edicao pendente" hidden></p>
       <p id="notaRapido" class="nota-edicao" hidden>Este é o seu pedido do cadastro rápido. Complete com o seu nome, o que você toca e o que mais quiser, e envie.</p>
-      <p id="notaSemWhats" class="nota-edicao" hidden>Este cadastro foi feito pelo organizador só com o seu Instagram. Confira os dados, coloque o seu WhatsApp (é obrigatório) e envie.</p>
+      <p id="notaSemWhats" class="nota-edicao" hidden>Este cadastro foi feito pelo organizador só com o seu Instagram. Confira os dados, informe o seu WhatsApp se desejar e envie.</p>
       <p id="notaEdicao" class="nota-edicao" hidden>Não consegui ver agora se você já tem mudanças esperando conferência, então abri o cadastro que está na lista. Se você já tinha enviado mudanças, confira se está tudo certo antes de enviar.</p>
       <div class="acoes-edicao">
         <button id="btnRepetirCatEdicao" class="btn pequeno" type="button">📋 Repetir cadastro em outra categoria</button>
@@ -1033,9 +1033,10 @@
     <section class="passo" aria-labelledby="t3">
       <h2 id="t3"><span class="ico-sec" aria-hidden="true">📱</span> Como falar com você</h2>
 
-      <label class="campo" for="fWhats">WhatsApp (número de cadastro), com DDD <b aria-hidden="true">*</b></label>
+      <label class="campo" for="fWhats">WhatsApp (número de cadastro), com DDD</label>
       <input id="fWhats" class="entrada" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="(35) 98808-9192" aria-describedby="dicaWhats">
       <p id="dicaWhats" class="dica" aria-live="polite"></p>
+      <div id="avisoSemWhatsCampo" class="aviso-vinculo-auto" role="status" hidden><span>⚠️ <strong>Atenção:</strong> nenhum número de telefone/WhatsApp informado.</span></div>
       <p id="notaWhatsFora" class="dica" hidden>Número de fora do Brasil? Comece com + e o código do país (ex.: +1 954 555 0123).</p>
       <div id="avisoNumero" class="caixa-aviso" role="status" hidden>
         <p id="textoNumero"></p>
@@ -1227,6 +1228,14 @@
       </div>
 
       <div id="erros" class="erros" role="alert" hidden></div>
+      <div id="boxConfirmaSemWhats" class="box-repetir-cat" role="status" hidden>
+        <p><strong>⚠️ Atenção: você não informou nenhum número de WhatsApp.</strong></p>
+        <p>O cadastro pode ser enviado assim mesmo, mas aparecerá sem botão de WhatsApp na lista (e depois não será possível abrir ou editar pelo número). Deseja continuar sem telefone?</p>
+        <div class="acoes">
+          <button id="btnVoltarInformarWhats" class="btn principal pequeno" type="button">📱 Informar WhatsApp</button>
+          <button id="btnEnviarSemWhats" class="btn pequeno" type="button">⚠️ Enviar sem número mesmo assim</button>
+        </div>
+      </div>
       <div class="enviar-bloco">
         <button id="enviar" class="btn principal grande" type="submit">🚀 Enviar meu cadastro</button>
       </div>
@@ -1299,7 +1308,7 @@
 
   <footer>
     <div class="creditos">Criado por <strong>Saulo Henrique Fernandes</strong> · <a href="https://www.instagram.com/saulohenriquef" target="_blank" rel="noopener">@saulohenriquef</a></div>
-    Cadastro de Músicos · Lista de Contatos de Músicos · v28.0
+    Cadastro de Músicos · Lista de Contatos de Músicos · v28.1
   </footer>
 </div>
 
@@ -1808,7 +1817,7 @@ const reduzMovimento = () => !!(window.matchMedia && matchMedia("(prefers-reduce
 const rolarPara = (el, bloco) => el.scrollIntoView({block: bloco || "center", behavior: reduzMovimento() ? "auto" : "smooth"});
 
 /* ---------- ajustes ---------- */
-const VERSAO = "v28.0";
+const VERSAO = "v28.1";
 const PAGINA = "Cadastro_Musicos_" + VERSAO;
 // Firebase = o banco onde os cadastros chegam (Firestore). Estes dois dados NÃO são segredos: qualquer página que usa o Firebase os mostra.
 // Quem protege o banco são as regras do Firestore (arquivo Firestore_Regras_Cadastros_v14.rules: publique-as ANTES desta página).
@@ -1827,7 +1836,7 @@ let DEMO_ESPERA_MS = 700;                // na demonstração, quanto tempo o "E
 let DEMO_SIMULAR_FALHA = false;          // true = a demonstração falha ao enviar (para ver a mensagem de erro)
 let tipoWhatsOriginalVazio = false;    // v15.1: o contato da lista não tinha tipo no WhatsApp (e ele não foi trocado): continua sem
 let MIN_SEGUNDOS = 8;                    // proteção contra robôs: antes disso, desde que a página abriu, o envio é recusado
-const WHATSAPP_OBRIGATORIO = true;       // false = basta ter qualquer forma de contato
+const WHATSAPP_OBRIGATORIO = false;      // v28.1: não obrigatório (basta ter qualquer forma de contato; exibe aviso ⚠️ antes de enviar sem número)
 const ORGANIZADOR_WHATSAPP = "35988089192";   // WhatsApp do organizador, só dígitos com DDD; vazio = sem o botão "Falar com o organizador" e sem os pedidos de ocultar/excluir (v12.0)
 const MENSAGEM_ORGANIZADOR = "Olá, fiz meu cadastro na lista de músicos e preciso de ajuda.";
 const SAIDA = 256;                       // lado da foto final, em pixels
@@ -5702,7 +5711,13 @@ const naOrdemDaPagina = lista => lista.map(e => ({e, el: $(e.campo)})).sort((a, 
 
 // em edição, trocar o WhatsApp pelo número de OUTRO cadastro não vale: o banco trocaria o cadastro daquela pessoa pelo desta
 
-async function enviar(){
+function esconderAvisoSemWhats(){
+  if($("boxConfirmaSemWhats")) $("boxConfirmaSemWhats").hidden = true;
+  if($("avisoSemWhatsCampo")) $("avisoSemWhatsCampo").hidden = true;
+  if($("fWhats")) $("fWhats").classList.remove("campo-atencao");
+}
+
+async function enviar(confirmouSemWhats){
   if(enviando) return;
   if($("campoIsca").value){ concluir(null); return; }          // campo-isca preenchido: é robô; finge que deu certo
 
@@ -5738,6 +5753,18 @@ async function enviar(){
     mostrarAviso("Confira os dados com calma e toque em Enviar de novo daqui a alguns segundos.");
     return;
   }
+
+  // v28.1: WhatsApp não é mais obrigatório — mostra aviso ⚠️ com confirmação antes de enviar sem número
+  if(!c.whatsapp && !confirmouSemWhats){
+    if($("fWhats")) $("fWhats").classList.add("campo-atencao");
+    if($("avisoSemWhatsCampo")) $("avisoSemWhatsCampo").hidden = false;
+    if($("boxConfirmaSemWhats")){
+      $("boxConfirmaSemWhats").hidden = false;
+      $("boxConfirmaSemWhats").scrollIntoView({behavior: reduzMovimento() ? "auto" : "smooth", block: "center"});
+    }
+    return;
+  }
+  esconderAvisoSemWhats();
 
   const payload = montarPayload(c, fotoAtual(), segundos);
   enviando = true;
@@ -5896,6 +5923,7 @@ function zerarTudo(){
   ["msgInstr", "msgCidade", "dicaWhats", "dicaInsta", "dicaNome", "dicaHashtags"].forEach(id => avisar(id, ""));
   if($("dicaDuplaE")){ $("dicaDuplaE").textContent = ""; $("dicaDuplaE").hidden = true; }
   esconderAvisoNumero();
+  esconderAvisoSemWhats();
   conferenciaN++;                                              // uma conferência de WhatsApp que ainda esteja a caminho não vale mais
   dicaObs(); dicaBio(); dicaServicos();
   limparTodosErros();
@@ -5932,7 +5960,12 @@ function baixarArquivo(conteudo, nome){
 }
 
 /* ---------- ligações ---------- */
-$("formulario").addEventListener("submit", e => { e.preventDefault(); enviar(); });
+  $("formulario").addEventListener("submit", e => { e.preventDefault(); enviar(false); });
+if($("btnVoltarInformarWhats")) $("btnVoltarInformarWhats").addEventListener("click", () => {
+  if($("boxConfirmaSemWhats")) $("boxConfirmaSemWhats").hidden = true;
+  irPara("fWhats");
+});
+if($("btnEnviarSemWhats")) $("btnEnviarSemWhats").addEventListener("click", () => enviar(true));
 // Enter num campo de uma linha não envia o cadastro (nos campos de cidade e de instrumento, adiciona)
 $("formulario").addEventListener("keydown", e => {
   if(e.key !== "Enter" || !e.target.matches("input")) return;
@@ -6054,7 +6087,7 @@ $("fNome").addEventListener("blur", () => {                  // ao sair do campo
   // a dica "Vai aparecer assim…" NÃO some aqui: se sumisse, os balões de instrumento logo abaixo subiriam no meio do toque e o primeiro toque num balão se perderia
   mudou();
 });
-$("fWhats").addEventListener("input", () => { dicaWhats(false); esconderAvisoNumero(); conferenciaN++; numeroOcupado = null; $("fOutroCadastro").checked = false; pedirOutroCadastro = false; mudou(); });
+$("fWhats").addEventListener("input", () => { dicaWhats(false); esconderAvisoNumero(); esconderAvisoSemWhats(); conferenciaN++; numeroOcupado = null; $("fOutroCadastro").checked = false; pedirOutroCadastro = false; mudou(); });
 $("fTipoWhats").addEventListener("change", () => {
   tipoWhatsOriginalVazio = false;
   const outro = $("fTipoWhatsOutro");
@@ -7041,4 +7074,4 @@ funilCadastro.iniciar();
 </script>
 </body>
 </html>
-<!-- Arquivo: Cadastro_Musicos_v28.0.html -->
+<!-- Arquivo: Cadastro_Musicos_v28.1.html -->

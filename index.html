@@ -1191,7 +1191,7 @@
     <div id="status" class="status"></div>
     A ordem começa aleatória a cada abertura. Você pode ordenar por localização (ela fica só no seu aparelho) ou em ordem alfabética (A–Z).
     <div class="creditos">Criado por <strong>Saulo Henrique Fernandes</strong> · <a href="https://www.instagram.com/saulohenriquef" target="_blank" rel="noopener">@saulohenriquef</a></div>
-    Lista de Contatos de Músicos · v41.2
+    Lista de Contatos de Músicos · v41.3
   </footer>
 </div>
 
@@ -2065,7 +2065,21 @@ function dadosDoSelo(id, c){
       texto: "Artista, banda ou cantor com projeto próprio."};
   }
   if(id === "ENM"){
-    const props = resolverVinculosSelo(c.enmProprietarios, c, "musico");
+    // v41.3: via de mão dupla no ENM — reúne enmProprietarios explícitos + músicos/artistas que vincularam o @ desta empresa em musicoEmpresas
+    const propsExp = resolverVinculosSelo(c.enmProprietarios, c, "musico");
+    const uEnm = usuarioInstagram(c.instagram);
+    const props = [...propsExp];
+    const vistosPr = new Set(props.map(v => v.alvo));
+    if(uEnm){
+      CONTATOS.forEach(x => {
+        if(!x || x === c || x.categoria === "empresa" || vistosPr.has(x)) return;
+        const cita = (x.musicoEmpresas || []).some(u => String(u || "").toLowerCase() === uEnm);
+        if(!cita) return;
+        vistosPr.add(x);
+        props.push({usuario: usuarioInstagram(x.instagram) || "", candidatos: [x], alvo: x});
+      });
+    }
+    props.sort((a, b) => String(a.alvo.nome || "").localeCompare(String(b.alvo.nome || ""), "pt-BR"));
     const vinculosSecao = props.length
       ? {titulo: props.length === 1 ? "Proprietário" : "Proprietários", itens: props}
       : null;
@@ -2781,7 +2795,7 @@ function criarIcone(id){
    Para não contar os próprios toques (o dono, testando): abra a lista uma vez com ?naoContar=1 no fim do endereço,
    em cada aparelho (?contar=1 volta a contar). */
 const FIREBASE = {projectId: "contatomusicos", apiKey: "AIzaSyCTDRjRPv_yIgXg2-yLyYnv31U3njzOPac"};   // vazio = não registra nada
-const VERSAO_LISTA = "v41.2";
+const VERSAO_LISTA = "v41.3";
 let naoContarCliques = false;
 try{
   const q = new URLSearchParams(location.search);
@@ -4574,15 +4588,27 @@ function criarCartao(c, estado = abertos, noBalao = false){
     }
     tags.appendChild(t);
   });
-  // v37.0: empresa(s) ENM vinculada(s) à pessoa via @empresa — quadrada e cinza, junto aos instrumentos (só aparece se cadastrada)
-  if(c.categoria !== "empresa" && Array.isArray(c.musicoEmpresas) && c.musicoEmpresas.length){
-    resolverVinculosSelo(c.musicoEmpresas, c, "empresa").forEach(v => {
+  // v37.0 / v41.3: empresa(s) ENM vinculada(s) à pessoa em mão dupla (musicoEmpresas OU empresas ENM que citaram o @ desta pessoa em enmProprietarios)
+  if(c.categoria !== "empresa"){
+    const emps = resolverVinculosSelo(c.musicoEmpresas, c, "empresa");
+    const vistosEmp = new Set(emps.map(v => v.alvo));
+    const uPes = usuarioInstagram(c.instagram);
+    if(uPes){
+      CONTATOS.forEach(x => {
+        if(!x || x === c || x.categoria !== "empresa" || vistosEmp.has(x)) return;
+        const cita = (x.enmProprietarios || []).some(u => String(u || "").toLowerCase() === uPes);
+        if(!cita) return;
+        vistosEmp.add(x);
+        emps.push({usuario: usuarioInstagram(x.instagram) || "", candidatos: [x], alvo: x});
+      });
+    }
+    emps.forEach(v => {
       const bEnm = document.createElement("button");
       bEnm.type = "button"; bEnm.className = "tag-enm";
       const spT = document.createElement("span");
       spT.className = "tag-enm-txt"; spT.textContent = v.alvo.nome;
       bEnm.appendChild(spT);
-      bEnm.title = "Empresa ENM: " + v.alvo.nome + " (@" + v.usuario + ") — toque para abrir o cartão";
+      bEnm.title = "Empresa ENM: " + v.alvo.nome + (v.usuario ? " (@" + v.usuario + ")" : "") + " — toque para abrir o cartão";
       bEnm.setAttribute("aria-haspopup", "dialog");
       bEnm.setAttribute("aria-expanded", "false");
       bEnm.setAttribute("aria-label", "Empresa ENM " + v.alvo.nome + ": ver cartão");
@@ -5887,4 +5913,4 @@ iniciar();
 </script>
 </body>
 </html>
-<!-- Arquivo: Lista_Contatos_Musicos_v41.2.html -->
+<!-- Arquivo: Lista_Contatos_Musicos_v41.3.html -->
