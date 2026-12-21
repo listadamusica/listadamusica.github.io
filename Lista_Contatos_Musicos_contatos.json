@@ -1334,5 +1334,34 @@
     "tipoWhatsapp": "Pessoal",
     "contatoWhatsapp": "Ana",
     "observacoes": "Transformo o seu evento em um verdadeiro baile🔥 · + de 3 anos de espetáculo pelo 🇧🇷"
+  },
+  {
+    "nome": "DJ Rafa Ribeiro",
+    "categoria": "artista",
+    "tipoArtista": "DJ",
+    "abcMembros": ["djrafaribeiro"],
+    "foto": "dj-rafa-ribeiro.jpg",
+    "cidades": ["Passos/MG"],
+    "instrumentos": [],
+    "selos": ["ABC"],
+    "abcDisponibilidade": "nao",
+    "instagram": "djrafaribeiro",
+    "email": "saulohenrique_ev@hotmail.com",
+    "whatsapp": "35998741690",
+    "sufixo": "a",
+    "tipoWhatsapp": "Pessoal",
+    "observacoes": "◾ DJ Há + De 18 Anos · ◾ Técnico de Som P.A ou Monitor · Deus seja louvado"
+  },
+  {
+    "nome": "DJ Rafa Ribeiro",
+    "categoria": "musico",
+    "foto": "dj-rafa-ribeiro-2.jpg",
+    "cidades": ["Passos/MG"],
+    "instrumentos": ["T. Som"],
+    "instagram": "djrafaribeiro",
+    "email": "saulohenrique_ev@hotmail.com",
+    "whatsapp": "35998741690",
+    "tipoWhatsapp": "Pessoal",
+    "observacoes": "◾ DJ Há + De 18 Anos · ◾ Técnico de Som P.A ou Monitor · Deus seja louvado"
   }
 ]
