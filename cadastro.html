@@ -511,6 +511,25 @@
   .logo-tema img{display:block; max-width:96px; max-height:44px; object-fit:contain}
   .logo-tema small{font-size:.72rem; opacity:.85}
   .editando .nota-edicao.pendente{border-left-color:var(--accent)}
+  /* v27.6: repetir cadastro em outra categoria + aviso ⚠️ de vínculo automático */
+  .campo-atencao{border-color:#d97706!important; background:#fffbeb!important; box-shadow:0 0 0 3px rgba(217,119,6,.18)!important}
+  .aviso-vinculo-auto{margin:6px 0 0; padding:9px 11px; border-radius:10px; border:1px solid #f59e0b; background:#fffbeb; color:#92400e; font-size:.86rem; line-height:1.45; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px}
+  .aviso-vinculo-auto[hidden]{display:none}
+  .aviso-vinculo-auto strong{font-weight:700}
+  .btn-remover-auto{border:1px solid #d97706; background:#fff; color:#92400e; border-radius:8px; padding:4px 9px; font-size:.8rem; font-weight:600; cursor:pointer; flex:none}
+  .btn-remover-auto:hover{background:#fef3c7}
+  .box-repetir-cat{margin-top:10px; padding:12px 13px; border-radius:11px; border:1px solid #f59e0b; background:#fffbeb; color:#78350f; font-size:.88rem; line-height:1.48}
+  .box-repetir-cat[hidden]{display:none}
+  .box-repetir-cat p{margin:0 0 8px}
+  .box-repetir-cat .acoes{margin-top:6px; gap:8px}
+  .acoes-edicao{display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-top:8px}
+  .previa-existente-acao{display:flex; flex-wrap:wrap; gap:8px; align-items:center}
+  @media (prefers-color-scheme:dark){
+    .campo-atencao{border-color:#f59e0b!important; background:#2b2110!important; box-shadow:0 0 0 3px rgba(245,158,11,.22)!important}
+    .aviso-vinculo-auto,.box-repetir-cat{background:#2b2110; border-color:#d97706; color:#fde68a}
+    .btn-remover-auto{background:#1c160b; border-color:#f59e0b; color:#fde68a}
+    .btn-remover-auto:hover{background:#3b2c12}
+  }
   .zoom-controles{display:flex; align-items:center; gap:8px; margin-top:12px}
   .zoom-controles .zoom{flex:1; margin-top:0}
   #infoLogo.erro{color:var(--erro)}
@@ -662,6 +681,14 @@
       <p id="notaRapido" class="nota-edicao" hidden>Este é o seu pedido do cadastro rápido. Complete com o seu nome, o que você toca e o que mais quiser, e envie.</p>
       <p id="notaSemWhats" class="nota-edicao" hidden>Este cadastro foi feito pelo organizador só com o seu Instagram. Confira os dados, coloque o seu WhatsApp (é obrigatório) e envie.</p>
       <p id="notaEdicao" class="nota-edicao" hidden>Não consegui ver agora se você já tem mudanças esperando conferência, então abri o cadastro que está na lista. Se você já tinha enviado mudanças, confira se está tudo certo antes de enviar.</p>
+      <div class="acoes-edicao">
+        <button id="btnRepetirCatEdicao" class="btn pequeno" type="button">📋 Repetir cadastro em outra categoria</button>
+      </div>
+      <div id="boxRepetirCatEdicao" class="box-repetir-cat" hidden>
+        <p><strong>📋 Criar outro cadastro com o mesmo WhatsApp em outra categoria?</strong></p>
+        <p>Ideal para quem atua em duas frentes (por exemplo: <strong>DJ</strong> em Artistas/Bandas e <strong>locação de som</strong> em Empresas ENM). Copiamos seus dados básicos (WhatsApp, cidades, Instagram, e-mail e links) e deixamos o <strong>vínculo @ sugerido</strong> com um aviso ⚠️ para você conferir ou apagar se não quiser vincular.</p>
+        <div id="botoesRepetirCatEdicao" class="acoes"></div>
+      </div>
     </div>
     <button id="cancelarEdicao" class="btn pequeno" type="button">Cancelar</button>
   </div>
@@ -724,6 +751,7 @@
   <form id="formulario" novalidate hidden>
     <button id="voltarInicio" class="voltar-inicio" type="button">← Voltar ao início</button>
     <p id="notaMusico" class="nota-rapido" role="status" hidden>🎸 Agora o seu cadastro de músico: o seu nome, os instrumentos e, no selo Membro ABC, se aceita free-lances. O WhatsApp e as cidades já vieram do cadastro do projeto.</p>
+    <p id="notaRepetirCat" class="nota-rapido" role="status" hidden></p>
     <p id="notaDoRapido" class="nota-rapido" role="status" hidden>✓ Trouxemos o que você preencheu no cadastro rápido. Complete o resto (nome, o que você toca, foto...) e envie.</p>
 
     <section class="passo" aria-labelledby="t1">
@@ -765,6 +793,7 @@
         </div>
         <label class="campo" for="fAbcMembros">Integrante(s) no Instagram <span>(opcional)</span></label>
         <input id="fAbcMembros" class="entrada" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Ex.: @joao @maria (separe por espaço ou vírgula)">
+        <div id="avisoAutoAbcMembros" class="aviso-vinculo-auto" role="status" hidden></div>
         <p class="dica">Se o @ do integrante estiver cadastrado na lista, aparecerá vinculado ao selo ABC (se ainda não estiver, fica salvo para o futuro).</p>
       </div>
 
@@ -796,6 +825,7 @@
 
         <label class="campo" for="fEnmProprietarios">Proprietário(s) no Instagram <span>(opcional)</span></label>
         <input id="fEnmProprietarios" class="entrada" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Ex.: @proprietario (separe por espaço ou vírgula)">
+        <div id="avisoAutoEnmProp" class="aviso-vinculo-auto" role="status" hidden></div>
         <p class="dica">Se o @ do proprietário estiver cadastrado na lista, aparecerá vinculado ao selo ENM (se ainda não estiver, fica salvo para o futuro).</p>
       </div>
 
@@ -929,6 +959,7 @@
           <label><input type="radio" name="abcDisponibilidade" value="nao"> Não <span class="selo selo-vermelho" title="ABC vermelho: não aceita free-lances">ABC</span></label>
           <label class="campo" for="fAbcProjetos" style="margin-top:10px">Instagram do artista/banda <span>(opcional)</span></label>
           <input id="fAbcProjetos" class="entrada" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Ex.: @artista ou @banda">
+          <div id="avisoAutoAbcProj" class="aviso-vinculo-auto" role="status" hidden></div>
           <p class="dica">Se o @ estiver cadastrado na lista, aparecerá junto ao selo ABC (se ainda não estiver, fica salvo para o futuro).</p>
         </div>
       </div>
@@ -1171,6 +1202,7 @@
           </div>
           <label class="campo" for="fMusicoEmpresas" style="margin-top:6px">Tem uma empresa na música (ENM)? Informe o @ dela</label>
           <input id="fMusicoEmpresas" class="entrada" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Ex.: @suaempresa">
+          <div id="avisoAutoMusicoEmpresas" class="aviso-vinculo-auto" role="status" hidden></div>
           <p class="dica">Se a empresa estiver cadastrada na lista, aparecerá vinculada junto aos seus instrumentos.</p>
         </div>
       </details>
@@ -1240,8 +1272,9 @@
     <p id="textoSucesso"></p>
     <p id="numeroCadastro" class="dica" hidden></p>
     <div id="boxCriarMusico" class="caixa-aviso convite-musico" hidden>
-      <p><strong>🎸 Também toca e aceita free-lances?</strong> Crie o seu cadastro de músico, com o mesmo WhatsApp: você escolhe os instrumentos e o selo Membro ABC.</p>
-      <button id="criarMusico" class="btn principal" type="button">Criar meu cadastro de músico</button>
+      <p id="tituloRepetirSucesso"><strong>📋 Também atua em outra categoria?</strong></p>
+      <p id="textoRepetirSucesso" style="margin:4px 0 8px">Você pode repetir seu cadastro em outra categoria com o mesmo WhatsApp (ex.: DJ em Artistas/Bandas e locação de som em Empresas ENM). Levamos seus dados básicos e já deixamos o vínculo @ sugerido com aviso ⚠️ para você conferir ou apagar se não quiser.</p>
+      <div id="botoesRepetirSucesso" class="acoes"></div>
     </div>
     <p id="dicaCorrigir" class="dica">Viu algum erro? Toque em “Corrigir meu cadastro”: tudo volta preenchido e você muda só o que precisar. Mais tarde, use “Já tem cadastro?” no começo desta página, com o seu WhatsApp.</p>
     <p class="dica">Para ocultar ou excluir o seu cadastro: em “Já tem cadastro?”, no começo desta página, abra o seu cadastro e use as opções no fim.</p>
@@ -1266,7 +1299,7 @@
 
   <footer>
     <div class="creditos">Criado por <strong>Saulo Henrique Fernandes</strong> · <a href="https://www.instagram.com/saulohenriquef" target="_blank" rel="noopener">@saulohenriquef</a></div>
-    Cadastro de Músicos · Lista de Contatos de Músicos · v27.5
+    Cadastro de Músicos · Lista de Contatos de Músicos · v28.0
   </footer>
 </div>
 
@@ -1775,7 +1808,7 @@ const reduzMovimento = () => !!(window.matchMedia && matchMedia("(prefers-reduce
 const rolarPara = (el, bloco) => el.scrollIntoView({block: bloco || "center", behavior: reduzMovimento() ? "auto" : "smooth"});
 
 /* ---------- ajustes ---------- */
-const VERSAO = "v27.5";
+const VERSAO = "v28.0";
 const PAGINA = "Cadastro_Musicos_" + VERSAO;
 // Firebase = o banco onde os cadastros chegam (Firestore). Estes dois dados NÃO são segredos: qualquer página que usa o Firebase os mostra.
 // Quem protege o banco são as regras do Firestore (arquivo Firestore_Regras_Cadastros_v14.rules: publique-as ANTES desta página).
@@ -3820,7 +3853,39 @@ function criarCartaoOrigemExistente(o, textoBotao, aoClicar){
     btn.type = "button";
     btn.addEventListener("click", aoClicar);
     acao.appendChild(btn);
+    const btnRep = criar("button", "btn pequeno", "📋 Repetir em outra categoria");
+    btnRep.type = "button";
+    const boxRep = criar("div", "box-repetir-cat");
+    boxRep.hidden = true;
+    const pTit = document.createElement("p");
+    pTit.innerHTML = "<strong>📋 Deseja repetir este cadastro em outra categoria?</strong>";
+    const pExp = document.createElement("p");
+    pExp.textContent = "Cria um segundo cadastro com o mesmo WhatsApp em outra categoria (sem alterar o atual). Copiamos seus dados básicos e sugerimos o vínculo @ automaticamente com sinal ⚠️ — se não quiser vincular, basta apagar o campo.";
+    const acoesRep = criar("div", "acoes");
+    const catOrig = secaoDe(c);
+    [
+      ["musico", "🎸 Cadastrar como Músico"],
+      ["artista", "🎤 Cadastrar em Artistas/Bandas (ABC)"],
+      ["empresa", "🏢 Cadastrar em Empresas (ENM)"]
+    ].filter(([cat]) => cat !== catOrig).forEach(([cat, rot]) => {
+      const b = criar("button", "btn principal pequeno", rot);
+      b.type = "button";
+      b.addEventListener("click", () => {
+        if($("boxAchouInicio")) $("boxAchouInicio").hidden = true;
+        esconderEscolha();
+        repetirCadastroEmCategoria(c, cat);
+      });
+      acoesRep.appendChild(b);
+    });
+    const bCanc = criar("button", "btn pequeno", "Cancelar");
+    bCanc.type = "button";
+    bCanc.addEventListener("click", () => { boxRep.hidden = true; });
+    acoesRep.appendChild(bCanc);
+    boxRep.append(pTit, pExp, acoesRep);
+    btnRep.addEventListener("click", () => { boxRep.hidden = !boxRep.hidden; });
+    acao.appendChild(btnRep);
     wrap.appendChild(acao);
+    wrap.appendChild(boxRep);
   }
   return wrap;
 }
@@ -5738,7 +5803,36 @@ function concluir(payload){
   $("numeroCadastro").hidden = !letraEnviada;
   if(letraEnviada) $("numeroCadastro").textContent = "Número deste cadastro: " + textoDoCadastro(payload.contato.whatsapp, letraEnviada) +
     ". O seu WhatsApp tem mais de um cadastro: para abrir este depois, use o número com a letra (ou escolha na lista que aparece).";
-  $("boxCriarMusico").hidden = !(payload && payload.contato && payload.contato.categoria === "artista" && payload.contato.whatsapp);
+  const cSuc = payload && payload.contato ? payload.contato : null;
+  const mostrarRepetirSuc = !!(cSuc && cSuc.whatsapp);
+  $("boxCriarMusico").hidden = !mostrarRepetirSuc;
+  if(mostrarRepetirSuc && $("botoesRepetirSucesso")){
+    const catSuc = secaoDe(cSuc);
+    const tit = $("tituloRepetirSucesso"), txt = $("textoRepetirSucesso"), boxB = $("botoesRepetirSucesso");
+    if(tit) tit.innerHTML = catSuc === "artista"
+      ? "<strong>📋 Também aluga som/equipamentos ou toca free-lances?</strong>"
+      : catSuc === "empresa"
+        ? "<strong>📋 Também atua como Artista/DJ ou Músico?</strong>"
+        : "<strong>📋 Também tem Empresa na música (ENM) ou Banda/Artista (ABC)?</strong>";
+    if(txt) txt.textContent = "Você pode repetir este cadastro em outra categoria usando o mesmo WhatsApp. Levamos seus dados básicos e já deixamos o vínculo @ sugerido com aviso ⚠️ para você conferir (ou apagar se não quiser vincular).";
+    boxB.textContent = "";
+    [
+      ["empresa", "🏢 Repetir em Empresas (ENM)"],
+      ["artista", "🎤 Repetir em Artistas/Bandas (ABC)"],
+      ["musico", "🎸 Repetir como Músico"]
+    ].filter(([cat]) => cat !== catSuc).forEach(([cat, rot]) => {
+      const b = criar("button", "btn principal pequeno", rot);
+      b.type = "button";
+      b.addEventListener("click", () => {
+        const u = ultimoEnviado, base = u && u.payload ? u.payload.contato : cSuc;
+        ultimoEnviado = null;
+        finalizado = false;
+        $("sucesso").hidden = true;
+        repetirCadastroEmCategoria(base, cat);
+      });
+      boxB.appendChild(b);
+    });
+  }
   const mostrarDemo = DEMO && !!payload;
   $("caixaDemo").hidden = !mostrarDemo;
   if(mostrarDemo){
@@ -5793,7 +5887,7 @@ function zerarTudo(){
   $("fIfc").checked = false;
   $("fReferencia").value = ""; $("fCategoria").value = "musico"; $("fTipoArtista").value = ""; desenharTiposArtista();
   abcDisponibilidade = ""; ifcDisponibilidade = ""; $("fMembroAbc").checked = false;   // v16.0
-  $("fOutroCadastro").checked = false; pedirOutroCadastro = false; numeroOcupado = null; $("notaMusico").hidden = true; esconderEscolha();
+  $("fOutroCadastro").checked = false; pedirOutroCadastro = false; numeroOcupado = null; $("notaMusico").hidden = true; if($("notaRepetirCat")){ $("notaRepetirCat").hidden = true; $("notaRepetirCat").textContent = ""; } if($("boxRepetirCatEdicao")) $("boxRepetirCatEdicao").hidden = true; limparAvisosVinculoAuto(); esconderEscolha();
   document.querySelectorAll('input[name="abcDisponibilidade"]').forEach(x => x.checked = false);
   document.querySelectorAll('input[name="ifcDisponibilidade"]').forEach(x => x.checked = false);
   atualizarCamposCategoria();
@@ -6102,28 +6196,171 @@ $("corrigirCadastro").addEventListener("click", () => {      // volta para o cad
   window.scrollTo({top: 0, behavior: "auto"});
   $("tituloEdicao").focus({preventScroll: true});
 });
-$("criarMusico").addEventListener("click", () => {          // v16.0: o cadastro de músico de quem acabou de cadastrar o artista, a banda ou o cantor
-  const u = ultimoEnviado, base = u && u.payload ? u.payload.contato : null;
-  ultimoEnviado = null;
-  finalizado = false;
+// v27.6: avisos ⚠️ nos campos de vínculo @ preenchidos automaticamente ao repetir cadastro
+const MAPA_AUTO_VINC = [
+  ["fMusicoEmpresas", "avisoAutoMusicoEmpresas"],
+  ["fEnmProprietarios", "avisoAutoEnmProp"],
+  ["fAbcProjetos", "avisoAutoAbcProj"],
+  ["fAbcMembros", "avisoAutoAbcMembros"]
+];
+function limparAvisoVinculoCampo(inputId){
+  const par = MAPA_AUTO_VINC.find(p => p[0] === inputId);
+  const inp = $(inputId), box = par ? $(par[1]) : null;
+  if(inp) inp.classList.remove("campo-atencao");
+  if(box){ box.hidden = true; box.textContent = ""; }
+}
+function limparAvisosVinculoAuto(){
+  MAPA_AUTO_VINC.forEach(([id]) => limparAvisoVinculoCampo(id));
+}
+function marcarAvisoVinculoAuto(inputId, mensagem){
+  const par = MAPA_AUTO_VINC.find(p => p[0] === inputId);
+  const inp = $(inputId), box = par ? $(par[1]) : null;
+  if(!inp || !box) return;
+  inp.classList.add("campo-atencao");
+  box.textContent = "";
+  const sp = document.createElement("span");
+  sp.innerHTML = "⚠️ <strong>Vínculo automático sugerido:</strong> " + mensagem;
+  const btn = document.createElement("button");
+  btn.type = "button";
+  btn.className = "btn-remover-auto";
+  btn.textContent = "✕ Remover vínculo";
+  btn.addEventListener("click", () => {
+    inp.value = "";
+    limparAvisoVinculoCampo(inputId);
+    mudou();
+  });
+  box.append(sp, btn);
+  box.hidden = false;
+}
+MAPA_AUTO_VINC.forEach(([id]) => {
+  if($(id)) $(id).addEventListener("input", () => {
+    if(!String($(id).value || "").trim()) limparAvisoVinculoCampo(id);
+  });
+});
+
+function repetirCadastroEmCategoria(base, catDest){
+  if(!base || !["musico","artista","empresa"].includes(catDest)) return;
+  const catOrig = secaoDe(base);
+  const nomeOrig = String(base.nome || "").trim();
+  const igOrig = instaDoCampo(base.instagram || "").valor || "";
   cadastroIniciado = true;
+  finalizado = false;
   $("sucesso").hidden = true;
   $("formulario").hidden = false;
   zerarTudo();
   atualizarTelaInicio();
   ajustarCanvas();
-  if(base){
-    $("fCategoria").value = "musico";
-    $("fMembroAbc").checked = true; abcDisponibilidade = "";
-    document.querySelectorAll('input[name="abcDisponibilidade"]').forEach(x => x.checked = false);
-    atualizarCamposCategoria();
-    cidades = (Array.isArray(base.cidades) ? base.cidades : []).slice(0, MAX_CIDADES); desenharCidades();
-    if(base.whatsapp){ $("fWhats").value = formatarTel(base.whatsapp); dicaWhats(false); pedirOutroCadastro = true; conferirNumero(); }
-    $("notaMusico").hidden = false;
+  $("fCategoria").value = catDest;
+  if(nomeOrig) porNomeNosCampos(nomeOrig);
+  cidades = (Array.isArray(base.cidades) ? base.cidades : []).slice(0, MAX_CIDADES);
+  desenharCidades();
+  if(base.whatsapp){
+    $("fWhats").value = formatarTel(base.whatsapp);
+    porTipoFone(base.tipoWhatsapp || (catDest === "empresa" ? "Comercial" : ""), "");
+    if(base.contatoWhatsapp && !(catDest === "musico" && (!base.tipoWhatsapp || norm(base.tipoWhatsapp) === "pessoal"))){
+      $("fContatoWhats").value = base.contatoWhatsapp;
+    }
+    dicaWhats(false);
+    pedirOutroCadastro = true;
+    conferirNumero();
   }
+  if(igOrig){ $("fInsta").value = "@" + igOrig; dicaInsta(false); }
+  if(base.email) $("fEmail").value = base.email;
+  if(base.youtube) $("fYoutube").value = base.youtube;
+  if(Array.isArray(base.telefones) && base.telefones.length){
+    telefones = [];
+    let recOk = false;
+    base.telefones.forEach(t => {
+      if(!t || !t.numero) return;
+      if(!recOk && (t.recuperacao === true || norm(t.rotulo || "") === norm(TIPO_RECUPERACAO)) && $("fRecNumero")){
+        recOk = true;
+        $("fRecNumero").value = formatarTel(t.numero);
+        if($("fRecContato")) $("fRecContato").value = t.contato || "";
+        if($("fRecRestrito")) $("fRecRestrito").checked = t.restrito === true;
+        return;
+      }
+      telefones.push({...tipoDoRotulo(t.rotulo || ""), numero: formatarTel(t.numero), contato: t.contato || "", restrito: t.restrito === true});
+    });
+    desenharTelefones();
+  }
+  if(Array.isArray(base.links) && base.links.length){
+    links = base.links.filter(l => l && l.url).map(l => ({rotulo: l.rotulo || "", url: l.url}));
+    desenharLinks();
+  }
+
+  // Referência semi-automática entre categorias (com sinal ⚠️ para a pessoa conferir ou remover!)
+  let temAuto = false;
+  if(catDest === "musico" && catOrig === "artista"){
+    $("fMembroAbc").checked = true;
+    abcDisponibilidade = "";
+    document.querySelectorAll('input[name="abcDisponibilidade"]').forEach(x => x.checked = false);
+  }
+  atualizarCamposCategoria();
+  if(igOrig){
+    if(catOrig === "empresa" && (catDest === "artista" || catDest === "musico")){
+      if($("fMusicoEmpresas")){
+        $("fMusicoEmpresas").value = "@" + igOrig;
+        if($("maisPerfil")) $("maisPerfil").open = true;
+        marcarAvisoVinculoAuto("fMusicoEmpresas", "ligamos este cadastro à sua empresa ENM (@" + igOrig + "). Se não quiser vincular, clique em Remover ou apague o campo.");
+        temAuto = true;
+      }
+    }else if((catOrig === "artista" || catOrig === "musico") && catDest === "empresa"){
+      if($("fEnmProprietarios")){
+        $("fEnmProprietarios").value = "@" + igOrig;
+        marcarAvisoVinculoAuto("fEnmProprietarios", "colocamos @" + igOrig + " como proprietário(a) desta empresa ENM. Se não quiser vincular, clique em Remover ou apague o campo.");
+        temAuto = true;
+      }
+    }else if(catOrig === "artista" && catDest === "musico"){
+      if($("fAbcProjetos")){
+        $("fAbcProjetos").value = "@" + igOrig;
+        marcarAvisoVinculoAuto("fAbcProjetos", "ligamos este perfil de músico ao artista/banda @" + igOrig + ". Se não quiser vincular, clique em Remover ou apague o campo.");
+        temAuto = true;
+      }
+    }else if(catOrig === "musico" && catDest === "artista"){
+      if($("fAbcMembros")){
+        $("fAbcMembros").value = "@" + igOrig;
+        marcarAvisoVinculoAuto("fAbcMembros", "ligamos seu perfil de músico (@" + igOrig + ") como integrante deste artista/banda. Se não quiser vincular, clique em Remover ou apague o campo.");
+        temAuto = true;
+      }
+    }
+  }
+
+  if($("notaRepetirCat")){
+    $("notaRepetirCat").textContent = "📋 Novo cadastro em " + SECOES[catDest] + " a partir de " + (nomeOrig || "seu cadastro anterior") + " (" + SECOES[catOrig] + "). Confira o nome para esta categoria, preencha os detalhes" + (temAuto ? " e revise o vínculo @ marcado com ⚠️ (remova se não quiser)." : ".");
+    $("notaRepetirCat").hidden = false;
+  }
+  dicaNome();
   mudou();
   window.scrollTo({top: 0, behavior: reduzMovimento() ? "auto" : "smooth"});
   $("fNome").focus({preventScroll: true});
+}
+
+if($("btnRepetirCatEdicao")) $("btnRepetirCatEdicao").addEventListener("click", () => {
+  const box = $("boxRepetirCatEdicao");
+  if(!box) return;
+  if(!box.hidden){ box.hidden = true; return; }
+  const cAtual = lerDoFormulario();
+  const catOrig = secaoDe(cAtual);
+  const cont = $("botoesRepetirCatEdicao");
+  cont.textContent = "";
+  [
+    ["musico", "🎸 Repetir como Músico"],
+    ["artista", "🎤 Repetir em Artistas/Bandas (ABC)"],
+    ["empresa", "🏢 Repetir em Empresas (ENM)"]
+  ].filter(([cat]) => cat !== catOrig).forEach(([cat, rot]) => {
+    const b = criar("button", "btn principal pequeno", rot);
+    b.type = "button";
+    b.addEventListener("click", () => {
+      box.hidden = true;
+      repetirCadastroEmCategoria(lerDoFormulario(), cat);
+    });
+    cont.appendChild(b);
+  });
+  const bc = criar("button", "btn pequeno", "Cancelar");
+  bc.type = "button";
+  bc.addEventListener("click", () => { box.hidden = true; });
+  cont.appendChild(bc);
+  box.hidden = false;
 });
 $("outroCadastro").addEventListener("click", () => {
   ultimoEnviado = null;
@@ -6804,4 +7041,4 @@ funilCadastro.iniciar();
 </script>
 </body>
 </html>
-<!-- Arquivo: Cadastro_Musicos_v27.5.html -->
+<!-- Arquivo: Cadastro_Musicos_v28.0.html -->
