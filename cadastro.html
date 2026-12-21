@@ -587,6 +587,7 @@
   .disp-total-logo .ifc-logo-text strong{color:#17652c}
   .fmm-logo{border-color:#27272a}
   .fmm-logo .ifc-logo-text strong{color:#18181b}
+  .disp-titulo{font-weight:650}
   .btn-ajuda-mini{
     display:inline-flex; align-items:center; justify-content:center; width:20px; height:20px; margin-left:5px; padding:0;
     border-radius:50%; border:1px solid var(--line); background:var(--card); color:var(--muted);
@@ -864,8 +865,8 @@
       <div id="boxDispTotal">
         <label class="marcar marcar-ifc" for="fDispTotal">
           <input id="fDispTotal" type="checkbox">
-          <span class="ifc-copy">Disponibilidade Total
-            <small>Não sou integrante fixo, não sou membro de ABC e estou totalmente aberto a trabalhos. <strong>Não exibe selo</strong> no cartão da lista.</small>
+          <span class="ifc-copy"><span class="disp-titulo">Disponibilidade Total</span>
+            <small>Estou totalmente aberto a trabalhos. Não sou integrante ou membro de nenhum conjunto ou projeto.</small>
           </span>
           <span class="ifc-logo disp-total-logo" role="img" aria-label="Disponibilidade Total (sem selo)">
             <svg viewBox="0 0 44 44" aria-hidden="true" focusable="false">
@@ -880,7 +881,7 @@
       <div id="boxIfc">
         <label class="marcar marcar-ifc" for="fIfc">
           <input id="fIfc" type="checkbox">
-          <span class="ifc-copy">Sou integrante fixo de um conjunto (banda, grupo ou dupla)
+          <span class="ifc-copy"><span class="disp-titulo">Sou integrante fixo de um conjunto (banda, grupo ou dupla)</span>
             <small>O selo IFC explica se você aceita convites de free-lance apesar da agenda do conjunto.</small>
           </span>
           <span class="ifc-logo" role="img" aria-label="Logo do selo IFC, Integrante Fixo de Conjunto">
@@ -907,7 +908,7 @@
       <div id="boxMembroAbc">
         <label class="marcar marcar-ifc" for="fMembroAbc">
           <input id="fMembroAbc" type="checkbox">
-          <span class="ifc-copy">Sou membro de um artista, banda ou cantor (ABC)
+          <span class="ifc-copy"><span class="disp-titulo">Sou membro de um artista, banda ou cantor (ABC)</span>
             <small>Faço parte de um projeto artístico (a banda, a dupla, o cantor). O selo Membro ABC explica se você aceita free-lances apesar da agenda do projeto.</small>
           </span>
           <span class="ifc-logo abc-logo" role="img" aria-label="Logo do selo Membro ABC, Membro de Artista, Banda ou Cantor">
@@ -935,7 +936,7 @@
       <div id="boxFmm">
         <label class="marcar marcar-ifc" for="fFmm">
           <input id="fFmm" type="checkbox">
-          <span class="ifc-copy">Fora do Mercado da Música (FMM)
+          <span class="ifc-copy"><span class="disp-titulo">Fora do Mercado da Música (FMM)</span>
             <small>Não estou atuando no mercado da música no momento.<button id="btnAjudaFmm" class="btn-ajuda-mini" type="button" aria-expanded="false" aria-controls="ajudaFmmBox" title="Como funciona o selo FMM">?</button></small>
           </span>
           <span class="ifc-logo fmm-logo" role="img" aria-label="Logo do selo preto FMM, Fora do Mercado da Música">
@@ -1265,7 +1266,7 @@
 
   <footer>
     <div class="creditos">Criado por <strong>Saulo Henrique Fernandes</strong> · <a href="https://www.instagram.com/saulohenriquef" target="_blank" rel="noopener">@saulohenriquef</a></div>
-    Cadastro de Músicos · Lista de Contatos de Músicos · v27.2
+    Cadastro de Músicos · Lista de Contatos de Músicos · v27.4
   </footer>
 </div>
 
@@ -1748,7 +1749,7 @@ const reduzMovimento = () => !!(window.matchMedia && matchMedia("(prefers-reduce
 const rolarPara = (el, bloco) => el.scrollIntoView({block: bloco || "center", behavior: reduzMovimento() ? "auto" : "smooth"});
 
 /* ---------- ajustes ---------- */
-const VERSAO = "v27.2";
+const VERSAO = "v27.4";
 const PAGINA = "Cadastro_Musicos_" + VERSAO;
 // Firebase = o banco onde os cadastros chegam (Firestore). Estes dois dados NÃO são segredos: qualquer página que usa o Firebase os mostra.
 // Quem protege o banco são as regras do Firestore (arquivo Firestore_Regras_Cadastros_v14.rules: publique-as ANTES desta página).
@@ -6777,4 +6778,4 @@ funilCadastro.iniciar();
 </script>
 </body>
 </html>
-<!-- Arquivo: Cadastro_Musicos_v27.2.html -->
+<!-- Arquivo: Cadastro_Musicos_v27.4.html -->

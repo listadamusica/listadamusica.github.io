@@ -442,6 +442,18 @@
   .balao-preto{border-color:#27272a}
   .balao-preto .balao-titulo, .balao-preto .balao-cor strong, .balao-preto .balao-texto strong{color:#18181b}
   .balao-preto .balao-seta{border-color:#27272a}
+  /* v41.1: modal de confirmação ao clicar em contato de músico selo vermelho ou FMM */
+  .modal-aviso-box{max-width:440px}
+  .modal-aviso-selo{display:inline-flex; align-items:center; gap:6px; margin:0 0 10px; padding:4px 11px; border-radius:999px; font-size:.82rem; font-weight:800; letter-spacing:.02em}
+  .modal-aviso-selo.vermelho{background:#ffe1df; color:#8d2924; border:1px solid #df8b84}
+  .modal-aviso-selo.preto{background:#18181b; color:#ffffff; border:1px solid #09090b}
+  @media (prefers-color-scheme: dark){
+    .modal-aviso-selo.vermelho{background:#451b19; color:#ffb4ad; border-color:#8d3932}
+    .modal-aviso-selo.preto{background:#09090b; color:#f4f4f5; border-color:#52525b}
+  }
+  .modal-aviso-acoes{display:flex; gap:10px; justify-content:flex-end; flex-wrap:wrap; margin-top:16px}
+  .modal-aviso-acoes .btn{text-decoration:none}
+
   .balao-azul{border-color:#9ba7e9}
   .balao-azul .balao-titulo{color:#33459b}
   .balao-azul .balao-seta{border-color:#9ba7e9}
@@ -1179,7 +1191,7 @@
     <div id="status" class="status"></div>
     A ordem começa aleatória a cada abertura. Você pode ordenar por localização (ela fica só no seu aparelho) ou em ordem alfabética (A–Z).
     <div class="creditos">Criado por <strong>Saulo Henrique Fernandes</strong> · <a href="https://www.instagram.com/saulohenriquef" target="_blank" rel="noopener">@saulohenriquef</a></div>
-    Lista de Contatos de Músicos · v41.0
+    Lista de Contatos de Músicos · v41.1
   </footer>
 </div>
 
@@ -1220,6 +1232,23 @@
   <button id="foto-fechar" class="foto-fechar" type="button" aria-label="Fechar">✕</button>
   <img id="foto-img" alt="">
   <div id="foto-legenda" class="legenda"></div>
+</div>
+
+
+<div id="modalAvisoContato" class="modal-prot-fundo" role="dialog" aria-modal="true" aria-labelledby="macTitulo" hidden>
+  <div class="modal-prot modal-aviso-box">
+    <div class="modal-prot-topo">
+      <h3 id="macTitulo">Aviso antes de continuar</h3>
+      <button type="button" id="macFechar" class="modal-prot-fechar" aria-label="Fechar">×</button>
+    </div>
+    <div id="macSelo" class="modal-aviso-selo"></div>
+    <p id="macTexto" class="modal-prot-aviso" style="margin-top:0"></p>
+    <div class="modal-aviso-acoes">
+      <button type="button" id="macCancelar" class="btn">Cancelar</button>
+      <a id="macLink" class="btn wpp" target="_blank" rel="noopener" hidden>Sim, prosseguir</a>
+      <button type="button" id="macConfirmar" class="btn wpp" hidden>Sim, prosseguir</button>
+    </div>
+  </div>
 </div>
 
 <div id="modalProtegido" class="modal-prot-fundo" role="dialog" aria-modal="true" aria-labelledby="mpTitulo" hidden>
@@ -2726,7 +2755,7 @@ function criarIcone(id){
    Para não contar os próprios toques (o dono, testando): abra a lista uma vez com ?naoContar=1 no fim do endereço,
    em cada aparelho (?contar=1 volta a contar). */
 const FIREBASE = {projectId: "contatomusicos", apiKey: "AIzaSyCTDRjRPv_yIgXg2-yLyYnv31U3njzOPac"};   // vazio = não registra nada
-const VERSAO_LISTA = "v41.0";
+const VERSAO_LISTA = "v41.1";
 let naoContarCliques = false;
 try{
   const q = new URLSearchParams(location.search);
@@ -2768,7 +2797,7 @@ function registrarClique(c, acao, alvo){
     enviar(true).catch(() => enviar(false).catch(() => {}));      // keepalive: o registro sai mesmo se a página fechar
   }catch(e){}
 }
-const contado = (el, c, acao, alvo) => { el.addEventListener("click", () => registrarClique(c, acao, alvo)); return el; };
+const contado = (el, c, acao, alvo) => { el.addEventListener("click", e => { if(!e.defaultPrevented) registrarClique(c, acao, alvo); }); return el; };
 
 /* ---------- v27: analytics de buscas sem resultado (buscas_vazias) ---------- */
 const buscasVaziasEnviadas = new Set();
@@ -3735,6 +3764,111 @@ const modalProt = (() => {
   return {abrir, fechar};
 })();
 
+
+// v41.1: confirmação antes de abrir contato de músico com selo vermelho (não aceita free-lances) ou FMM (fora do mercado da música)
+const confirmadosAvisoContato = new WeakSet();
+function motivoAvisoContato(c){
+  if(!c || PREVIA) return null;
+  if(ehFmm(c)) return "fmm";
+  if(c.categoria === "musico"){
+    const sel = Array.isArray(c.selos) ? c.selos : [];
+    if((sel.includes("IFC") && c.ifcDisponibilidade === "nao") || (sel.includes("ABC") && c.abcDisponibilidade === "nao")){
+      return "vermelho";
+    }
+  }
+  return null;
+}
+function precisaConfirmarContato(c){
+  return !!motivoAvisoContato(c) && !confirmadosAvisoContato.has(c);
+}
+const modalAvisoContato = (() => {
+  let acaoConfirmar = null;
+  let contatoAtual = null;
+  const fechar = () => {
+    const el = $("modalAvisoContato");
+    if(el) el.hidden = true;
+    acaoConfirmar = null;
+    contatoAtual = null;
+  };
+  const abrir = (c, opts) => {
+    const motivo = motivoAvisoContato(c);
+    if(!motivo){
+      if(opts && typeof opts.onConfirmar === "function") opts.onConfirmar();
+      return;
+    }
+    const el = $("modalAvisoContato");
+    if(!el) return;
+    contatoAtual = c;
+    const seloEl = $("macSelo"), titEl = $("macTitulo"), txtEl = $("macTexto");
+    const btLink = $("macLink"), btConf = $("macConfirmar");
+    const nome = (c && c.nome) || "Este contato";
+    if(motivo === "fmm"){
+      titEl.textContent = "Contato fora do mercado";
+      seloEl.className = "modal-aviso-selo preto";
+      seloEl.textContent = "⚫ FMM · Fora do Mercado da Música";
+      txtEl.textContent = nome + " está com o selo preto FMM e não está atuando profissionalmente no mercado da música no momento. Esse perfil aparece apenas por busca pelo nome (por exemplo, para manter contato, pedir uma indicação ou algum equipamento emprestado). Deseja mesmo prosseguir?";
+    }else{
+      const sel = Array.isArray(c.selos) ? c.selos : [];
+      const qualSelo = (sel.includes("IFC") && c.ifcDisponibilidade === "nao") && (sel.includes("ABC") && c.abcDisponibilidade === "nao")
+        ? "IFC e ABC vermelhos"
+        : (sel.includes("IFC") && c.ifcDisponibilidade === "nao" ? "IFC vermelho" : "ABC vermelho");
+      titEl.textContent = "Não está aceitando free-lances";
+      seloEl.className = "modal-aviso-selo vermelho";
+      seloEl.textContent = "🔴 Selo " + qualSelo;
+      txtEl.textContent = nome + " está com o selo vermelho — tem agenda fixa vinculada a um conjunto ou projeto e NÃO está aceitando convites de free-lances no momento. Se for sobre outro assunto ou quiser chamar mesmo assim, deseja prosseguir?";
+    }
+    if(opts && opts.href){
+      btLink.href = opts.href;
+      if(opts.sameTab){ btLink.removeAttribute("target"); btLink.removeAttribute("rel"); }
+      else{ btLink.target = "_blank"; btLink.rel = "noopener"; }
+      btLink.hidden = false;
+      btConf.hidden = true;
+      acaoConfirmar = typeof opts.onConfirmar === "function" ? opts.onConfirmar : null;
+    }else{
+      btLink.hidden = true;
+      btConf.hidden = false;
+      acaoConfirmar = typeof opts.onConfirmar === "function" ? opts.onConfirmar : null;
+    }
+    el.hidden = false;
+    (btLink.hidden ? btConf : btLink).focus({preventScroll: true});
+  };
+  const confirmar = () => {
+    const fn = acaoConfirmar, c = contatoAtual;
+    if(c) confirmadosAvisoContato.add(c);
+    fechar();
+    if(typeof fn === "function") fn();
+  };
+  const el = $("modalAvisoContato");
+  if(el){
+    $("macFechar").addEventListener("click", fechar);
+    $("macCancelar").addEventListener("click", fechar);
+    $("macConfirmar").addEventListener("click", confirmar);
+    $("macLink").addEventListener("click", () => {
+      const fn = acaoConfirmar, c = contatoAtual;
+      if(c) confirmadosAvisoContato.add(c);
+      fechar();
+      if(typeof fn === "function") fn();
+    });
+    el.addEventListener("click", e => { if(e.target === el) fechar(); });
+    document.addEventListener("keydown", e => { if(e.key === "Escape" && !el.hidden) fechar(); });
+  }
+  return {abrir, fechar};
+})();
+function protegerLinkContato(el, c, acaoClique, alvoClique){
+  el.addEventListener("click", e => {
+    if(e.defaultPrevented || !precisaConfirmarContato(c)) return;
+    e.preventDefault();
+    const href = el.getAttribute("href") || "";
+    const sameTab = href.startsWith("mailto:") || href.startsWith("tel:");
+    modalAvisoContato.abrir(c, {
+      href,
+      sameTab,
+      onConfirmar: () => { if(acaoClique) registrarClique(c, acaoClique, alvoClique); }
+    });
+  });
+  return el;
+}
+
 function linhaTelefone(c, t, mostrarWppPrincipal){
   const linha = document.createElement("div");
   linha.className = "fone";
@@ -3804,7 +3938,7 @@ function linhaTelefone(c, t, mostrarWppPrincipal){
     cp._t = setTimeout(() => { cp.textContent = "Copiar"; }, 1600);
   });
   linha.append(num, cp);
-  if(t.wpp && (!t.principal || mostrarWppPrincipal)){
+  if(t.wpp){   // v41.1: sempre exibe o ícone/link do WhatsApp nos celulares (inclusive quando abre 1 único número pelo botão vermelho)
     linha.classList.add("com-wpp");
     const w = document.createElement("a");
     w.className = "wpp-mini"; w.href = linkWhatsapp(t.numero); w.target = "_blank"; w.rel = "noopener";
@@ -4661,7 +4795,14 @@ function criarCartao(c, estado = abertos, noBalao = false){
       aplicarFone(abrir, m);
     };
     aplicarFone(estado.fone.has(c), estado.foneModo.get(c) || "tel");
-    bt.addEventListener("click", () => alternarFones("tel"));
+    bt.addEventListener("click", () => {
+      const jaAberto = !painelFones.hidden && painelFones.dataset.modo === "tel";
+      if(!jaAberto && precisaConfirmarContato(c)){
+        modalAvisoContato.abrir(c, {onConfirmar: () => alternarFones("tel")});
+        return;
+      }
+      alternarFones("tel");
+    });
     const primeiroFonePub = fonesPublicos.find(t => !!t.numero);
     if(primeiroFonePub) ligarToqueLongoCopiar(bt, () => formatarTel(primeiroFonePub.numero), "Telefone");
     else if(temEnderecoEnm && c.endereco) ligarToqueLongoCopiar(bt, () => enderecoCompleto(c), "Endereço");
@@ -4680,13 +4821,21 @@ function criarCartao(c, estado = abertos, noBalao = false){
       bw.querySelector("span").textContent = "WhatsApp";
       bw.title = "Ver os telefones e WhatsApp de " + c.nome + " (segure para copiar)";
       btWpp = bw;
-      bw.addEventListener("click", () => alternarFones("wpp"));
+      bw.addEventListener("click", () => {
+        const jaAberto = !painelFones.hidden && painelFones.dataset.modo === "wpp";
+        if(!jaAberto && precisaConfirmarContato(c)){
+          modalAvisoContato.abrir(c, {onConfirmar: () => alternarFones("wpp")});
+          return;
+        }
+        alternarFones("wpp");
+      });
       ligarToqueLongoCopiar(bw, () => formatarTel(wNum), "WhatsApp");
       acoes.appendChild(bw);
     }else{
       const a = document.createElement("a");
       a.className = "btn wpp"; a.href = w; a.target = "_blank"; a.rel = "noopener";
       a.title = "WhatsApp de " + c.nome + " (segure para copiar)";
+      protegerLinkContato(a, c, "whatsapp");
       contado(a, c, "whatsapp");
       a.innerHTML = ICONE_WPP + "<span></span>";
       a.querySelector("span").textContent = "WhatsApp";
@@ -4696,7 +4845,7 @@ function criarCartao(c, estado = abertos, noBalao = false){
   }
   const ig = linkInstagram(c.instagram);
   if(ig){
-    const bIg = contado(botaoLink(ig, "Instagram de " + c.nome, "i-ig", BOTOES_SO_ICONE), c, "instagram");
+    const bIg = contado(protegerLinkContato(botaoLink(ig, "Instagram de " + c.nome, "i-ig", BOTOES_SO_ICONE), c, "instagram"), c, "instagram");
     const uIg = usuarioInstagram(c.instagram);
     ligarToqueLongoCopiar(bIg, uIg ? "@" + uIg : ig, "Instagram");
     acoes.appendChild(bIg);
@@ -4709,7 +4858,7 @@ function criarCartao(c, estado = abertos, noBalao = false){
   }
   const em = linkEmail(c.email);
   if(em){
-    const bEm = contado(botaoLink(em, "E-mail de " + c.nome, "i-mail", BOTOES_SO_ICONE), c, "email");
+    const bEm = contado(protegerLinkContato(botaoLink(em, "E-mail de " + c.nome, "i-mail", BOTOES_SO_ICONE), c, "email"), c, "email");
     ligarToqueLongoCopiar(bEm, String(c.email || "").trim(), "E-mail");
     acoes.appendChild(bEm);
   }
@@ -5712,4 +5861,4 @@ iniciar();
 </script>
 </body>
 </html>
-<!-- Arquivo: Lista_Contatos_Musicos_v41.0.html -->
+<!-- Arquivo: Lista_Contatos_Musicos_v41.1.html -->
