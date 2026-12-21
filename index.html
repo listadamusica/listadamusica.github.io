@@ -893,27 +893,33 @@
   .selo.tem-int{display:inline-flex; align-items:center; gap:4px; max-width:240px; vertical-align:middle}
   .selo-int-sep{opacity:.65; font-weight:500}
   .selo-int-nome{font-weight:600; text-transform:none; letter-spacing:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
-  /* ---------- v37.0 / v37.1: empresa ENM vinculada à pessoa junto aos instrumentos (quadrada, cinza discreta e ENM em marca d'água) ---------- */
-  .tag-enm{
+  /* ---------- v37.0 / v42.0: referências quadradas discretas junto aos instrumentos (ENM = azul apagado, ABC = roxo claro, com marca d'água) ---------- */
+  .tag-enm,.tag-abc{
     position:relative; overflow:hidden; display:inline-block;
     padding:3px 10px; border-radius:4px; border:0;
-    background:#ecebe8; color:#4f4c46;
     font:inherit; font-size:.78rem; font-weight:500; line-height:1.25; cursor:pointer;
     -webkit-tap-highlight-color:transparent;
   }
-  .tag-enm::before{
-    content:"ENM"; position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
-    font-size:1.02rem; font-weight:800; letter-spacing:.12em; opacity:.09; pointer-events:none; user-select:none;
+  .tag-enm{background:#e9eff5; color:#3d5064}
+  .tag-abc{background:#f0eaf7; color:#554170}
+  .tag-enm::before,.tag-abc::before{
+    position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+    font-size:1.02rem; font-weight:800; letter-spacing:.12em; opacity:.10; pointer-events:none; user-select:none;
   }
+  .tag-enm::before{content:"ENM"}
+  .tag-abc::before{content:"ABC"}
   .tag-enm-txt{position:relative; z-index:1}
-  .tag-enm:hover{background:#e2e0db}
-  .tag-enm:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
+  .tag-enm:hover{background:#dde7f0}
+  .tag-abc:hover{background:#e5dcf2}
+  .tag-enm:focus-visible,.tag-abc:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
   @media (prefers-color-scheme: dark){
     .selo-vinculo.enm{background:#182742; border-color:#3a5c99; color:#8ec0ff}
     .selo-vinculo.abc{background:#2d1f44; border-color:#6a46a8; color:#d2b8ff}
-    .tag-enm{background:#282623; color:#c8c4bc}
-    .tag-enm::before{opacity:.12}
-    .tag-enm:hover{background:#32302c}
+    .tag-enm{background:#1f2731; color:#b8c8d8}
+    .tag-abc{background:#292235; color:#cbbde0}
+    .tag-enm::before,.tag-abc::before{opacity:.13}
+    .tag-enm:hover{background:#283340}
+    .tag-abc:hover{background:#342b44}
   }
   /* ---------- v34.0: endereço dentro do painel do telefone + toque longo (hold) para copiar ---------- */
   .fone.end-linha{
@@ -1191,7 +1197,7 @@
     <div id="status" class="status"></div>
     A ordem começa aleatória a cada abertura. Você pode ordenar por localização (ela fica só no seu aparelho) ou em ordem alfabética (A–Z).
     <div class="creditos">Criado por <strong>Saulo Henrique Fernandes</strong> · <a href="https://www.instagram.com/saulohenriquef" target="_blank" rel="noopener">@saulohenriquef</a></div>
-    Lista de Contatos de Músicos · v41.3
+    Lista de Contatos de Músicos · v42.0
   </footer>
 </div>
 
@@ -2795,7 +2801,7 @@ function criarIcone(id){
    Para não contar os próprios toques (o dono, testando): abra a lista uma vez com ?naoContar=1 no fim do endereço,
    em cada aparelho (?contar=1 volta a contar). */
 const FIREBASE = {projectId: "contatomusicos", apiKey: "AIzaSyCTDRjRPv_yIgXg2-yLyYnv31U3njzOPac"};   // vazio = não registra nada
-const VERSAO_LISTA = "v41.3";
+const VERSAO_LISTA = "v42.0";
 let naoContarCliques = false;
 try{
   const q = new URLSearchParams(location.search);
@@ -4616,6 +4622,41 @@ function criarCartao(c, estado = abertos, noBalao = false){
       tags.appendChild(bEnm);
     });
   }
+  // v42.0: artista/banda/DJ ABC vinculado(s) à pessoa junto aos instrumentos — quadrada, roxo claro discreto e ABC em marca d'água (mão dupla)
+  if(c.categoria !== "artista"){
+    const arts = resolverVinculosSelo(c.abcProjetos, c, "artista");
+    const vistosArt = new Set(arts.map(v => v.alvo));
+    const uPes = usuarioInstagram(c.instagram);
+    if(uPes){
+      CONTATOS.forEach(x => {
+        if(!x || x === c || x.categoria !== "artista" || vistosArt.has(x)) return;
+        const cita = (x.abcMembros || []).some(u => String(u || "").toLowerCase() === uPes);
+        if(!cita) return;
+        vistosArt.add(x);
+        arts.push({usuario: usuarioInstagram(x.instagram) || "", candidatos: [x], alvo: x});
+      });
+    }
+    if(c.categoria === "musico" && c.selos.includes("ABC")){
+      const projZap = projetoDoMembroContato(c);
+      if(projZap && !vistosArt.has(projZap)){
+        vistosArt.add(projZap);
+        arts.push({usuario: usuarioInstagram(projZap.instagram) || "", candidatos: [projZap], alvo: projZap});
+      }
+    }
+    arts.forEach(v => {
+      const bAbc = document.createElement("button");
+      bAbc.type = "button"; bAbc.className = "tag-abc";
+      const spT = document.createElement("span");
+      spT.className = "tag-enm-txt"; spT.textContent = v.alvo.nome;
+      bAbc.appendChild(spT);
+      bAbc.title = "Artista/Banda ABC: " + v.alvo.nome + (v.usuario ? " (@" + v.usuario + ")" : "") + " — toque para abrir o cartão";
+      bAbc.setAttribute("aria-haspopup", "dialog");
+      bAbc.setAttribute("aria-expanded", "false");
+      bAbc.setAttribute("aria-label", "Artista/Banda ABC " + v.alvo.nome + ": ver cartão");
+      bAbc.addEventListener("click", () => alternarBalaoContato(bAbc, v.candidatos, v.alvo));
+      tags.appendChild(bAbc);
+    });
+  }
 
   const topo = document.createElement("div");
   topo.className = "card-topo";
@@ -5112,7 +5153,7 @@ function alternarBalaoContato(btn, candidatos, inicial){
 }
 $("balaoContatoFechar").addEventListener("click", fecharBalaoContato);
 document.addEventListener("click", e => {
-  if(!e.target.closest("#balaoContato") && !e.target.closest(".mencao") && !e.target.closest(".selo-vinculo") && !e.target.closest(".tag-enm") && !e.target.closest("#balao") && !e.target.closest("#foto-zoom")) fecharBalaoContato();
+  if(!e.target.closest("#balaoContato") && !e.target.closest(".mencao") && !e.target.closest(".selo-vinculo") && !e.target.closest(".tag-enm") && !e.target.closest(".tag-abc") && !e.target.closest("#balao") && !e.target.closest("#foto-zoom")) fecharBalaoContato();
 });
 document.addEventListener("keydown", e => { if(e.key === "Escape") fecharBalaoContato(); });
 let larguraBalaoContato = window.innerWidth;   // só fecha ao girar/redimensionar (a barra do navegador também dispara resize no celular)
@@ -5913,4 +5954,4 @@ iniciar();
 </script>
 </body>
 </html>
-<!-- Arquivo: Lista_Contatos_Musicos_v41.3.html -->
+<!-- Arquivo: Lista_Contatos_Musicos_v42.0.html -->
