@@ -138,13 +138,10 @@
   .linha .entrada{flex:1 1 170px; min-width:0}
   .linha select.entrada{flex:0 0 auto}
   .linha .btn{flex:0 0 auto}
-  .linha-cidade{display:grid; grid-template-columns:minmax(0,1fr) 92px auto; gap:8px; align-items:stretch}
+  .linha-cidade{display:grid; grid-template-columns:minmax(0,1fr) auto; gap:8px; align-items:stretch}
+  .linha-cidade.fora{grid-template-columns:minmax(0,1fr) 150px auto}
   .linha-cidade .entrada{width:100%; min-width:0}
   .linha-cidade select.entrada{min-width:0}
-  @media (max-width:480px){
-    .linha-cidade{grid-template-columns:92px minmax(0,1fr)}
-    .linha-cidade #fCidade{grid-column:1 / -1}
-  }
   .marcar{display:flex; gap:10px; align-items:flex-start; margin-top:12px; font-size:.9rem; line-height:1.4; cursor:pointer; padding:8px; border-radius:10px; border:1px solid transparent}
   .marcar input{margin-top:3px; width:20px; height:20px; flex:none; accent-color:var(--accent)}
   .marcar small{display:block; color:var(--muted); font-size:.8rem; margin-top:3px}
@@ -1013,8 +1010,7 @@
       </div>
       <label class="campo" for="fCidade">Cidade(s) onde você mora <b aria-hidden="true">*</b></label>
       <div class="linha-cidade">
-        <input id="fCidade" class="entrada" type="text" maxlength="70" autocomplete="off" placeholder="Ex.: Franca" aria-describedby="msgCidade">
-        <select id="fUf" class="entrada" aria-label="Estado (UF)"><option value="">UF</option></select>
+        <input id="fCidade" class="entrada" type="text" maxlength="70" autocomplete="off" placeholder="Ex.: Franca/SP" aria-describedby="msgCidade">
         <input id="fRegiao" class="entrada" type="text" maxlength="40" autocomplete="off" placeholder="Estado (opcional)" aria-label="Estado ou região (opcional)" hidden>
         <button id="addCidade" class="btn" type="button">Adicionar</button>
       </div>
@@ -1025,7 +1021,7 @@
         <select id="fPais" class="entrada"><option value="BR">Brasil</option></select>
       </div>
       <div id="chipsCidades" class="chips"></div>
-      <p class="dica">Digite a cidade e toque no balão sugerido se ela já tiver cadastro (não precisa escolher o estado). Para cidade nova, escolha o estado e toque em Adicionar. Se mora em mais de uma cidade (trabalha numa e mora em outra, tem casa de praia…), adicione todas (até 5). A localização serve só para achar a cidade: ela não fica guardada.</p>
+      <p class="dica">Digite <strong>Cidade/UF</strong> (ex.: Franca/SP) e toque em Adicionar — se a cidade já tiver cadastro, basta tocar no balão sugerido. Se mora em mais de uma cidade (trabalha numa e mora em outra, tem casa de praia…), adicione todas (até 5). A localização serve só para achar a cidade: ela não fica guardada.</p>
       <p id="msgCidade" class="dica" aria-live="polite"></p>
 
       <div id="blocoEnderecoEnm" hidden style="margin-top:16px; padding-top:14px; border-top:1px dashed var(--line)">
@@ -1339,7 +1335,7 @@
 
   <footer>
     <div class="creditos">Criado por <strong>Saulo Henrique Fernandes</strong> · <a href="https://www.instagram.com/saulohenriquef" target="_blank" rel="noopener">@saulohenriquef</a></div>
-    Cadastro de Músicos · Lista de Contatos de Músicos · v28.2
+    Cadastro de Músicos · Lista de Contatos de Músicos · v28.3
   </footer>
 </div>
 
@@ -1848,7 +1844,7 @@ const reduzMovimento = () => !!(window.matchMedia && matchMedia("(prefers-reduce
 const rolarPara = (el, bloco) => el.scrollIntoView({block: bloco || "center", behavior: reduzMovimento() ? "auto" : "smooth"});
 
 /* ---------- ajustes ---------- */
-const VERSAO = "v28.2";
+const VERSAO = "v28.3";
 const PAGINA = "Cadastro_Musicos_" + VERSAO;
 // Firebase = o banco onde os cadastros chegam (Firestore). Estes dois dados NÃO são segredos: qualquer página que usa o Firebase os mostra.
 // Quem protege o banco são as regras do Firestore (arquivo Firestore_Regras_Cadastros_v14.rules: publique-as ANTES desta página).
@@ -2725,7 +2721,6 @@ function buscarSugestoesCidades(texto){
   if(!q) return [];
   const fora = $("fFora").checked;
   const pais = fora ? ($("fPais").value || "") : "BR";
-  const ufSel = !fora ? ($("fUf").value || "") : "";
   const base = !fora
     ? cidadesConhecidas
     : (pais ? cidadesDeFora.filter(k => partesCidade(k).pais === pais) : cidadesDeFora);
@@ -2744,7 +2739,6 @@ function buscarSugestoesCidades(texto){
     else if(nCid.split(/\s+/).some(w => w.startsWith(q))) score = 70;
     else if(nSem.includes(q) || nTex.includes(q)) score = 50;
     if(score > 0){
-      if(ufSel && p.regiao === ufSel) score += 5;
       vistos.add(ch);
       pontuados.push({chave: k, score});
     }
@@ -2845,7 +2839,7 @@ function lerCidade(){
     const final = chaveCidadeExterior(nome, regiao, pais);
     return {cidade: mapaConhecidas.get(norm(final)) || final};
   }
-  let nome = bruto, uf = $("fUf").value;
+  let nome = bruto, uf = "";
   const comSep = bruto.match(/^(.+?)\s*[\/,\-–]\s*([A-Za-z]{2})$/);
   const semSep = bruto.match(/^(.+?)\s+([A-Za-z]{2})$/);
   const m = comSep || semSep;
@@ -2854,7 +2848,7 @@ function lerCidade(){
     if(UFS.includes(sigla)){ nome = m[1].trim(); uf = sigla; }
     else if(comSep) return {erro: "“" + m[2] + "” não é a sigla de um estado. Exemplo: Franca/SP. Mora fora do Brasil? Marque “Moro fora do Brasil”."};
   }
-  if(!uf) return {erro: "Escolha o estado (UF) da cidade."};
+  if(!uf) return {erro: "Informe a cidade e o estado no formato Cidade/UF (ex.: Franca/SP)."};
   if(nome.length < 2 || !/^[\p{L}][\p{L}\p{M}'’ .\-]*$/u.test(nome)) return {erro: "Escreva só o nome da cidade, com letras (sem números ou símbolos)."};
   if(nome.length > MAX_NOME_CIDADE) return {erro: "O nome da cidade está grande demais."};
   if(nome === nome.toLowerCase() || nome === nome.toUpperCase()) nome = titulo(nome);
@@ -2888,9 +2882,8 @@ function desenharCidades(){
 // v10.0: outro país: some a UF e aparece o estado/região (opcional); as sugestões passam a ser as cidades desse país
 function aoTrocarPais(){
   const fora = ($("fPais").value || "BR") !== "BR";
-  $("fUf").hidden = fora;
   $("fRegiao").hidden = !fora;
-  $("fCidade").placeholder = fora ? "Ex.: Pompano Beach" : "Ex.: Franca";
+  $("fCidade").placeholder = fora ? "Ex.: Pompano Beach" : "Ex.: Franca/SP";
   document.querySelector(".linha-cidade").classList.toggle("fora", fora);
   desenharSugestoes();
   atualizarNotaWhatsFora();
@@ -5953,7 +5946,7 @@ function zerarTudo(){
   if($("boxAchouInicio")) $("boxAchouInicio").hidden = true;
   if($("botoesAchouInicio")) limparPreviasExtras($("botoesAchouInicio"));
   desenharCategoriasEmpresa(); desenharTagsBusca(); renderCoordEnm();
-  $("fUf").value = ""; $("fRegiao").value = ""; $("fFora").checked = false; $("boxPais").hidden = true; $("fPais").value = "BR"; aoTrocarPais();
+  $("fRegiao").value = ""; $("fFora").checked = false; $("boxPais").hidden = true; $("fPais").value = "BR"; aoTrocarPais();
   $("confirmaLocal").hidden = true; cidadeDaLocal = "";
   if($("fDispTotal")) $("fDispTotal").checked = false;
   if($("fFmm")) $("fFmm").checked = false;
@@ -6190,7 +6183,6 @@ $("addVideo").addEventListener("click", () => {
   mudou();
 });
 $("fCidade").addEventListener("input", () => { avisar("msgCidade", ""); atualizarSugestoesCidades(); });
-$("fUf").addEventListener("change", () => atualizarSugestoesCidades());
 $("fOutroInstr").addEventListener("input", () => { avisar("msgInstr", ""); atualizarSugestoesAtuacao(false); });
 $("fOutraFuncao").addEventListener("input", () => { avisar("msgInstr", ""); atualizarSugestoesAtuacao(true); });
 $("addInstr").addEventListener("click", () => adicionarInstrumentoDigitado("fOutroInstr"));
@@ -7077,8 +7069,7 @@ if($("limparCoordEnm")) $("limparCoordEnm").addEventListener("click", () => { lo
 function iniciar(){
   $("avisoDemo").hidden = !DEMO;
   $("textoAutoriza").textContent = TEXTO_AUTORIZACAO;
-  UFS.forEach(uf => { const o = document.createElement("option"); o.value = uf; o.textContent = uf; $("fUf").appendChild(o); });
-  preencherPaises($("fPais"));
+    preencherPaises($("fPais"));
   $("fPais").insertBefore(new Option("Escolha o país…", ""), $("fPais").firstChild);
   desenharSugestoes();
   desenharTiposArtista();
@@ -7122,4 +7113,4 @@ funilCadastro.iniciar();
 </script>
 </body>
 </html>
-<!-- Arquivo: Cadastro_Musicos_v28.2.html -->
+<!-- Arquivo: Cadastro_Musicos_v28.3.html -->
