@@ -291,6 +291,22 @@
     white-space:nowrap; overflow:hidden; text-overflow:ellipsis; pointer-events:none;
   }
   .palco-atual[hidden]{display:none}
+  .btn-foto-ig{display:inline-flex; align-items:center; gap:7px}
+  .btn-foto-ig svg{width:1.1em; height:1.1em; flex:none; color:#d62976}
+  .btn-foto-ig[aria-pressed="true"]{border-color:#d62976; background:#fdf2f8; color:#9d174d; font-weight:650}
+  .palco.foto-ig-ativa{background:linear-gradient(135deg,#2a1625 0%,#1d172b 100%)}
+  .palco.foto-ig-ativa .mascara{border-color:#f472b6}
+  .box-foto-insta{margin-top:10px; padding:12px 14px; border-radius:12px; border:1px solid #f472b6; background:#fdf2f8; color:#831843; font-size:.87rem; line-height:1.5}
+  .box-foto-insta[hidden]{display:none}
+  .box-foto-insta p{margin:0 0 6px}
+  .box-foto-insta p:last-child{margin-bottom:0}
+  .box-foto-insta .aviso-falta-ig{margin-top:8px; padding:7px 10px; border-radius:8px; background:#fffbeb; border:1px solid #f59e0b; color:#92400e; font-size:.83rem}
+  .box-foto-insta .aviso-falta-ig[hidden]{display:none}
+  @media (prefers-color-scheme:dark){
+    .btn-foto-ig[aria-pressed="true"]{background:#3b162a; border-color:#f472b6; color:#fbcfe8}
+    .box-foto-insta{background:#2d1423; border-color:#be185d; color:#fce7f3}
+    .box-foto-insta .aviso-falta-ig{background:#2b2110; border-color:#d97706; color:#fde68a}
+  }
   @media (hover:none){ .palco-vazio small{display:none} }
   .zoom{display:flex; align-items:center; gap:10px; margin-top:12px}
   .zoom input{flex:1; accent-color:var(--accent); min-height:32px}
@@ -1143,9 +1159,16 @@
 
       <div class="acoes" style="justify-content:center">
         <label class="btn" id="rotuloArquivo"><input id="arquivo" type="file" accept="image/*"><span id="textoEscolher">📷 Escolher ou tirar foto</span></label>
+        <button id="btnUsarFotoInsta" class="btn btn-foto-ig" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-ig"/></svg><span id="textoFotoInsta">Usar foto do Instagram</span></button>
         <button id="tirarFoto" class="btn" type="button" hidden>Remover foto</button>
       </div>
       <p id="erroFoto" role="alert" hidden></p>
+      <div id="boxFotoInsta" class="box-foto-insta" role="status" hidden>
+        <p><strong>📷 Você escolheu usar a foto do seu Instagram.</strong></p>
+        <p><strong>Sem pré-visualização aqui:</strong> esta página não consegue carregar a foto direto do Instagram agora, então ela não aparece no círculo acima — mas a sua escolha será enviada junto com o cadastro.</p>
+        <p>Depois que você enviar, o organizador colocará a foto do seu perfil do Instagram no seu cartão da lista, <strong>desde que ela cumpra as regras</strong> (rosto visível, boa nitidez e sem texto ou marca d'água). Se quiser escolher outra foto da galeria, basta tocar em <em>Escolher ou tirar foto</em>.</p>
+        <p id="avisoFaltaInstaFoto" class="aviso-falta-ig" hidden>⚠️ Você ainda não informou seu <strong>@instagram</strong> em <em>Redes sociais e internet</em> acima. Preencha o seu Instagram para que possamos pegar a foto do perfil.</p>
+      </div>
 
       <div id="editorFoto" hidden>
         <p class="dica centro">Arraste a foto no círculo para enquadrar. Para ampliar, use o controle abaixo (ou dois dedos).</p>
@@ -1335,7 +1358,7 @@
 
   <footer>
     <div class="creditos">Criado por <strong>Saulo Henrique Fernandes</strong> · <a href="https://www.instagram.com/saulohenriquef" target="_blank" rel="noopener">@saulohenriquef</a></div>
-    Cadastro de Músicos · Lista de Contatos de Músicos · v28.3
+    Cadastro de Músicos · Lista de Contatos de Músicos · v28.4
   </footer>
 </div>
 
@@ -1844,7 +1867,7 @@ const reduzMovimento = () => !!(window.matchMedia && matchMedia("(prefers-reduce
 const rolarPara = (el, bloco) => el.scrollIntoView({block: bloco || "center", behavior: reduzMovimento() ? "auto" : "smooth"});
 
 /* ---------- ajustes ---------- */
-const VERSAO = "v28.3";
+const VERSAO = "v28.4";
 const PAGINA = "Cadastro_Musicos_" + VERSAO;
 // Firebase = o banco onde os cadastros chegam (Firestore). Estes dois dados NÃO são segredos: qualquer página que usa o Firebase os mostra.
 // Quem protege o banco são as regras do Firestore (arquivo Firestore_Regras_Cadastros_v14.rules: publique-as ANTES desta página).
@@ -1921,6 +1944,7 @@ let edit = null;                 // null = cadastro novo; senão a edição em a
                                  //   publicado = WhatsApp do contato que já está na lista; docId = nome do documento carregado do banco;
                                  //   anterior = o "telefoneAnterior" que esse documento já tinha
 let fotoLista = "";              // endereço da foto que já está na lista (só em edição; vazio = não tem)
+let usarFotoInstagram = false;   // v28.4: pessoa escolheu usar a foto do perfil do Instagram (enviado em meta.pagina sem mudar regras do Firestore)
 let logoNova = "", logoLista = "", logoRemovida = false;   // v13.0: logo nova (data:), a da lista (endereço) e o pedido de tirar a da lista
 let fotoRemovida = false;        // true = a pessoa pediu para tirar a foto da lista
 const CIDADE_UF = /^([\p{L}][\p{L}\p{M}'’ .\-]{1,59})\/([A-Z]{2})$/u;   // "Cidade/UF" como a página guarda
@@ -3240,9 +3264,28 @@ function atualizarFotoUI(){
   $("tirarFoto").hidden = !(nova || daLista);
   $("textoEscolher").textContent = (nova || daLista) ? "📷 Trocar foto" : "📷 Escolher ou tirar foto";
   if(daLista && $("fotoListaImg").getAttribute("src") !== fotoLista) $("fotoListaImg").src = fotoLista;
+  const igAtiva = !nova && usarFotoInstagram;
+  if($("btnUsarFotoInsta")){
+    $("btnUsarFotoInsta").setAttribute("aria-pressed", String(igAtiva));
+    if($("textoFotoInsta")) $("textoFotoInsta").textContent = igAtiva ? "✓ Usando foto do Instagram" : "Usar foto do Instagram";
+  }
+  if($("boxFotoInsta")){
+    $("boxFotoInsta").hidden = !igAtiva;
+    if(igAtiva && $("avisoFaltaInstaFoto")){
+      const temIg = !!(instaDoCampo($("fInsta").value).valor);
+      $("avisoFaltaInstaFoto").hidden = temIg;
+    }
+  }
+  if($("fotoVazia")) $("fotoVazia").hidden = nova || daLista || removida || igAtiva;
   if($("palco")){
     $("palco").classList.toggle("vazio", !nova);
-    if($("palcoVazio")) $("palcoVazio").hidden = nova || daLista;
+    $("palco").classList.toggle("foto-ig-ativa", igAtiva);
+    if($("palcoVazio")){
+      $("palcoVazio").hidden = nova || daLista;
+      $("palcoVazio").innerHTML = igAtiva
+        ? '<span class="ico-cam" aria-hidden="true">✨</span><span>Foto do Instagram selecionada</span><small>Sem prévia aqui — será colocada depois</small>'
+        : '<span class="ico-cam" aria-hidden="true">📷</span><span>Toque para colocar foto</span><small>ou arraste a imagem aqui</small>';
+    }
     if($("palcoListaImg")){
       $("palcoListaImg").hidden = !daLista;
       if(daLista && $("palcoListaImg").getAttribute("src") !== fotoLista) $("palcoListaImg").src = fotoLista;
@@ -3267,6 +3310,7 @@ function usarImagem(origem, restaurada){
   iw = fonte.width; ih = fonte.height;
   z = 1; $("zoom").value = 1;
   fotoRemovida = false;
+  usarFotoInstagram = false;
   atualizarFotoUI();               // mostra o enquadramento: o palco precisa estar visível para ser medido
   ajustarCanvas();
   cx = S / 2; cy = S / 2;
@@ -3303,7 +3347,20 @@ $("tirarFoto").addEventListener("click", () => {
   mudou();
   $("arquivo").focus({preventScroll: true});
 });
-$("manterFoto").addEventListener("click", () => { fotoRemovida = false; atualizarFotoUI(); mudou(); $("arquivo").focus({preventScroll: true}); });
+  $("manterFoto").addEventListener("click", () => { fotoRemovida = false; usarFotoInstagram = false; atualizarFotoUI(); mudou(); $("arquivo").focus({preventScroll: true}); });
+if($("btnUsarFotoInsta")) $("btnUsarFotoInsta").addEventListener("click", () => {
+  if(usarFotoInstagram && !fonte){
+    usarFotoInstagram = false;
+    atualizarFotoUI();
+    mudou();
+    return;
+  }
+  if(fonte) limparFoto();
+  fotoRemovida = false;
+  usarFotoInstagram = true;
+  atualizarFotoUI();
+  mudou();
+});
 
 // arrastar um arquivo de imagem e soltar em qualquer parte da página (soltar fora do lugar nunca abre a imagem no lugar do cadastro)
 const sFoto = $("sFoto");
@@ -4022,7 +4079,7 @@ function estadoAtual(){
       letra: edit.letra, letraLista: edit.letraLista, letraAnterior: edit.letraAnterior, secao: edit.secao} : null,
     fotoLista, fotoRemovida,
     logo: logoNova || null, logoLista, logoRemovida,
-    foto: fonte ? fotoAtual() : null
+    foto: fonte ? fotoAtual() : null, usarFotoInstagram
   };
 }
 function salvarRascunho(){
@@ -4122,6 +4179,7 @@ function restaurarRascunho(){
     }
     desenharInstrumentos(); desenharCidades(); desenharTelefones(); desenharLinks(); desenharVideos();
     dicaNome(); dicaWhats(false); dicaInsta(false); dicaObs(); dicaHashtags(); dicaBio(); dicaServicos();
+    usarFotoInstagram = e.usarFotoInstagram === true;
     if(typeof e.foto === "string" && /^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(e.foto) && e.foto.length < 400000){
       const im = new Image();
       im.onload = () => { if(!finalizado) usarImagem(im, e.foto); };
@@ -5609,7 +5667,7 @@ function montarPayload(c, fotoUrl, segundos){
     tipo: edit && (edit.publicado || edit.instagram) ? "edicao" : "novo",
     contato: c,
     autorizacao: {aceita: true, texto: TEXTO_AUTORIZACAO},
-    meta: {pagina: PAGINA, segundos}
+    meta: {pagina: (!fotoUrl && usarFotoInstagram) ? (PAGINA + " | foto:instagram") : PAGINA, segundos}
   };
   const anterior = telefoneAnteriorPara(c.whatsapp || "");
   if(anterior) p.telefoneAnterior = anterior;
@@ -5928,7 +5986,7 @@ function zerarTudo(){
   clearTimeout(temporizadorRascunho);
   instr = []; cidades = []; telefones = []; links = []; videos = [];
   catsEmpresa = []; tagsBusca = []; localizacaoEnm = null; catEnmOutroAberto = false;
-  edit = null; fotoLista = ""; fotoRemovida = false; tipoWhatsOriginalVazio = false;
+  edit = null; fotoLista = ""; fotoRemovida = false; usarFotoInstagram = false; tipoWhatsOriginalVazio = false;
   logoNova = ""; logoLista = ""; logoRemovida = false; atualizarLogoUI();
   previaFoneAberto = false; previaPerfilAberto = false;
   funcoesDigitadas = new Set(); tipoOutroAberto = false;
@@ -6155,7 +6213,7 @@ $("fWhats").addEventListener("blur", () => {
   mudou();
   conferirNumero();                                          // o número já tem cadastro?
 });
-$("fInsta").addEventListener("input", () => { dicaInsta(false); mudou(); clearTimeout(relogioInsta); relogioInsta = setTimeout(conferirInstagram, 800); });
+$("fInsta").addEventListener("input", () => { dicaInsta(false); if(usarFotoInstagram) atualizarFotoUI(); mudou(); clearTimeout(relogioInsta); relogioInsta = setTimeout(conferirInstagram, 800); });
 $("fInsta").addEventListener("blur", () => {
   const r = instaDoCampo($("fInsta").value);
   if(r.valor) $("fInsta").value = "@" + r.valor;
@@ -7113,4 +7171,4 @@ funilCadastro.iniciar();
 </script>
 </body>
 </html>
-<!-- Arquivo: Cadastro_Musicos_v28.3.html -->
+<!-- Arquivo: Cadastro_Musicos_v28.4.html -->
