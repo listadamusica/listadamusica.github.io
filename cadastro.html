@@ -294,7 +294,10 @@
   .btn-foto-ig{display:inline-flex; align-items:center; gap:7px}
   .btn-foto-ig svg{width:1.1em; height:1.1em; flex:none; color:#d62976}
   .btn-foto-ig[aria-pressed="true"]{border-color:#d62976; background:#fdf2f8; color:#9d174d; font-weight:650}
-  .palco.foto-ig-ativa{background:linear-gradient(135deg,#2a1625 0%,#1d172b 100%)}
+  .palco.foto-ig-ativa{background:linear-gradient(135deg,#feda75 0%,#fa7e1e 26%,#d62976 58%,#962fbf 82%,#4f5bd5 100%)}
+  .palco.foto-ig-ativa .palco-vazio{color:#fff; text-shadow:0 1px 3px rgba(0,0,0,.35)}
+  .palco.foto-ig-ativa .palco-vazio small{color:rgba(255,255,255,.9)}
+  .ico-ig-palco{width:46px; height:46px; display:block; color:#fff; filter:drop-shadow(0 2px 4px rgba(0,0,0,.28)); margin-bottom:2px}
   .palco.foto-ig-ativa .mascara{border-color:#f472b6}
   .box-foto-insta{margin-top:10px; padding:12px 14px; border-radius:12px; border:1px solid #f472b6; background:#fdf2f8; color:#831843; font-size:.87rem; line-height:1.5}
   .box-foto-insta[hidden]{display:none}
@@ -1357,8 +1360,8 @@
   </section>
 
   <footer>
-    <div class="creditos">Criado por <strong>Saulo Henrique Fernandes</strong> · <a href="https://www.instagram.com/saulohenriquef" target="_blank" rel="noopener">@saulohenriquef</a></div>
-    Cadastro de Músicos · Lista de Contatos de Músicos · v28.4
+    <div id="creditosRodape" class="creditos">Criado por <strong>Saulo Henrique Fernandes</strong> · <a href="https://www.instagram.com/saulohenriquef" target="_blank" rel="noopener">@saulohenriquef</a></div>
+    Cadastro de Músicos · Lista de Contatos de Músicos · v28.7
   </footer>
 </div>
 
@@ -1867,7 +1870,7 @@ const reduzMovimento = () => !!(window.matchMedia && matchMedia("(prefers-reduce
 const rolarPara = (el, bloco) => el.scrollIntoView({block: bloco || "center", behavior: reduzMovimento() ? "auto" : "smooth"});
 
 /* ---------- ajustes ---------- */
-const VERSAO = "v28.4";
+const VERSAO = "v28.7";
 const PAGINA = "Cadastro_Musicos_" + VERSAO;
 // Firebase = o banco onde os cadastros chegam (Firestore). Estes dois dados NÃO são segredos: qualquer página que usa o Firebase os mostra.
 // Quem protege o banco são as regras do Firestore (arquivo Firestore_Regras_Cadastros_v14.rules: publique-as ANTES desta página).
@@ -3283,7 +3286,7 @@ function atualizarFotoUI(){
     if($("palcoVazio")){
       $("palcoVazio").hidden = nova || daLista;
       $("palcoVazio").innerHTML = igAtiva
-        ? '<span class="ico-cam" aria-hidden="true">✨</span><span>Foto do Instagram selecionada</span><small>Sem prévia aqui — será colocada depois</small>'
+        ? '<svg class="ico-ig-palco" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-ig"/></svg><span>Foto do Instagram</span><small>Sem prévia aqui — será colocada depois</small>'
         : '<span class="ico-cam" aria-hidden="true">📷</span><span>Toque para colocar foto</span><small>ou arraste a imagem aqui</small>';
     }
     if($("palcoListaImg")){
@@ -3732,7 +3735,47 @@ function perfilDaPrevia(c){
   return alvo;
 }
 
-// fotoModo: "nova" (a que está no enquadramento), "lista" (a que já está na lista) ou "" (iniciais)
+let cacheLogoInstaPrevia = "";
+function imagemLogoInstagramPrevia(){
+  if(cacheLogoInstaPrevia) return cacheLogoInstaPrevia;
+  try{
+    const c = document.createElement("canvas");
+    c.width = c.height = 128;
+    const g = c.getContext("2d");
+    const gr = g.createLinearGradient(0, 128, 128, 0);
+    gr.addColorStop(0, "#feda75");
+    gr.addColorStop(0.28, "#fa7e1e");
+    gr.addColorStop(0.58, "#d62976");
+    gr.addColorStop(0.82, "#962fbf");
+    gr.addColorStop(1, "#4f5bd5");
+    g.fillStyle = gr;
+    g.fillRect(0, 0, 128, 128);
+    // Logo do Instagram centralizada em branco nítido
+    g.strokeStyle = "#ffffff";
+    g.lineWidth = 7.5;
+    g.lineJoin = "round";
+    const x = 30, y = 30, w = 68, h = 68, r = 18;
+    g.beginPath();
+    g.moveTo(x + r, y);
+    g.arcTo(x + w, y, x + w, y + h, r);
+    g.arcTo(x + w, y + h, x, y + h, r);
+    g.arcTo(x, y + h, x, y, r);
+    g.arcTo(x, y, x + w, y, r);
+    g.closePath();
+    g.stroke();
+    g.beginPath();
+    g.arc(64, 64, 16, 0, Math.PI * 2);
+    g.stroke();
+    g.fillStyle = "#ffffff";
+    g.beginPath();
+    g.arc(82.5, 45.5, 4.6, 0, Math.PI * 2);
+    g.fill();
+    cacheLogoInstaPrevia = c.toDataURL("image/png");
+  }catch(e){ cacheLogoInstaPrevia = ""; }
+  return cacheLogoInstaPrevia;
+}
+
+// fotoModo: "nova" (a que está no enquadramento), "lista" (a que já está na lista), "instagram" (logo IG na prévia) ou "" (iniciais)
 function montarCartao(c, fotoModo){
   const li = criar("li", "cartao");
   const av = criar("div", "avatar colorido");
@@ -3747,7 +3790,8 @@ function montarCartao(c, fotoModo){
     desenharAvatarPrevia();
   }else{
     av.textContent = c.nome ? iniciais(c.nome) : "?";
-    const srcFoto = fotoModo === "lista" ? fotoLista : (fotoModo && fotoModo !== "nova" ? fotoModo : "");
+    const srcFoto = fotoModo === "lista" ? fotoLista : fotoModo === "instagram" ? imagemLogoInstagramPrevia() : (fotoModo && fotoModo !== "nova" ? fotoModo : "");
+    if(fotoModo === "instagram") av.textContent = "";
     if(srcFoto){
       const img = criar("img");
       img.alt = "";
@@ -3867,7 +3911,7 @@ function atualizarPrevia(){
   if(previaLista.pronta){ enviarPreviaLista(c); return; }   // v11.0: a lista desenha a prévia
   const alvo = $("previa");
   alvo.textContent = "";
-  alvo.appendChild(montarCartao(c, fonte ? "nova" : (fotoLista && !fotoRemovida ? "lista" : "")));
+  alvo.appendChild(montarCartao(c, fonte ? "nova" : (fotoLista && !fotoRemovida ? "lista" : (usarFotoInstagram ? "instagram" : ""))));
 }
 
 /* ---------- v11.0: a prévia é desenhada pela própria lista ----------
@@ -3881,6 +3925,7 @@ function enviarPreviaLista(c){
   let foto = "";
   if(fonte){ try{ foto = saida.toDataURL("image/jpeg", 0.85); }catch(e){ foto = ""; } }
   else if(fotoLista && !fotoRemovida){ try{ contato.foto = new URL(fotoLista, location.href).href; }catch(e){ delete contato.foto; } }
+  else if(usarFotoInstagram){ foto = imagemLogoInstagramPrevia(); delete contato.foto; }
   else delete contato.foto;
   let logo = "";                                           // v13.0: a logo nova vai como imagem; a da lista, pelo endereço
   if(logoNova) logo = logoNova;
@@ -7144,6 +7189,7 @@ function iniciar(){
   atualizarPrevia();
   carregarCidadesDoSite();
   carregarAtuacoesDoSite();
+fetch("Lista_Contatos_Musicos_config.json", {cache: "no-store"}).then(r => r.ok ? r.json() : null).then(cfg => { if(cfg && typeof cfg.mostrarCreditos === "boolean" && $("creditosRodape")) $("creditosRodape").hidden = !cfg.mostrarCreditos; }).catch(() => {});
   carregarLista().then(r => { if(r && r.estado === "ok") atualizarMaisFrequentes(r.contatos); });
   if(location.hash === "#editar") irParaBusca();            // o link "Editar meu cadastro" da lista abre direto no cartão "Já tem cadastro?"
   // vindo do cadastro rápido (o que vem depois do # não vai para o servidor):
@@ -7171,4 +7217,4 @@ funilCadastro.iniciar();
 </script>
 </body>
 </html>
-<!-- Arquivo: Cadastro_Musicos_v28.4.html -->
+<!-- Arquivo: Cadastro_Musicos_v28.7.html -->

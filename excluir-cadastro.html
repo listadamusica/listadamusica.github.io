@@ -134,14 +134,14 @@
     </section>
 
   <footer>
-    <div>Criado por <strong>Saulo Henrique Fernandes</strong> · <a href="https://www.instagram.com/saulohenriquef" target="_blank" rel="noopener">@saulohenriquef</a></div>
-    Ocultar ou excluir cadastro · Lista de Contatos de Músicos · v4.0
+    <div id="creditosRodape">Criado por <strong>Saulo Henrique Fernandes</strong> · <a href="https://www.instagram.com/saulohenriquef" target="_blank" rel="noopener">@saulohenriquef</a></div>
+    Ocultar ou excluir cadastro · Lista de Contatos de Músicos · v4.2
   </footer>
 </div>
 <script>
 "use strict";
 const $ = id => document.getElementById(id);
-const VERSAO = "v4.0";
+const VERSAO = "v4.2";
 const PAGINA = "Excluir_Cadastro_Musicos_" + VERSAO;
 const ORGANIZADOR_WHATSAPP = "35988089192";   // WhatsApp do organizador, só dígitos com DDD; vazio = sem o botão "Falar com o organizador" e sem os pedidos de ocultar/excluir (v12.0)
 const FIREBASE = {projectId: "contatomusicos", apiKey: "AIzaSyCTDRjRPv_yIgXg2-yLyYnv31U3njzOPac"};
@@ -496,7 +496,8 @@ async function escolherCadastro(c){
 $("buscar").addEventListener("click", buscar);
 $("fBusca").addEventListener("keydown", e => { if(e.key === "Enter"){ e.preventDefault(); buscar(); } });
 $("fBusca").addEventListener("input", () => { esconderEscolha(); $("semWhatsBox").hidden = true; });
+fetch("Lista_Contatos_Musicos_config.json", {cache: "no-store"}).then(r => r.ok ? r.json() : null).then(cfg => { if(cfg && typeof cfg.mostrarCreditos === "boolean" && $("creditosRodape")) $("creditosRodape").hidden = !cfg.mostrarCreditos; }).catch(() => {});
 </script>
 </body>
 </html>
-<!-- Arquivo: Excluir_Cadastro_Musicos_v4.0.html -->
+<!-- Arquivo: Excluir_Cadastro_Musicos_v4.2.html -->

@@ -1196,8 +1196,8 @@
     <div class="sair-lista">Não quer ter seu nome nesta lista? <a id="linkSair" href="excluir-cadastro.html" rel="noopener">Ocultar ou excluir meu cadastro</a></div>
     <div id="status" class="status"></div>
     A ordem começa aleatória a cada abertura. Você pode ordenar por localização (ela fica só no seu aparelho) ou em ordem alfabética (A–Z).
-    <div class="creditos">Criado por <strong>Saulo Henrique Fernandes</strong> · <a href="https://www.instagram.com/saulohenriquef" target="_blank" rel="noopener">@saulohenriquef</a></div>
-    Lista de Contatos de Músicos · v42.0
+    <div id="creditosRodape" class="creditos">Criado por <strong>Saulo Henrique Fernandes</strong> · <a href="https://www.instagram.com/saulohenriquef" target="_blank" rel="noopener">@saulohenriquef</a></div>
+    Lista de Contatos de Músicos · v42.2
   </footer>
 </div>
 
@@ -2299,6 +2299,7 @@ function aplicarConfigLista(cfg){
   if(!cfg || typeof cfg !== "object") return;
   if(typeof cfg.logoMarcaDagua === "boolean") LOGO_MARCA_DAGUA = cfg.logoMarcaDagua;
   if(typeof cfg.corPorNome === "boolean") COR_POR_NOME = cfg.corPorNome;
+  if(typeof cfg.mostrarCreditos === "boolean" && $("creditosRodape")) $("creditosRodape").hidden = !cfg.mostrarCreditos;
   if(["integrado", "pilula", "balao"].includes(cfg.seloVinculoModo)) SELO_VINCULO_MODO = cfg.seloVinculoModo;
   const limitar = (v, min, max) => Number.isFinite(Number(v)) ? Math.min(max, Math.max(min, Number(v))) : null;
   const opClaro = limitar(cfg.opacidadeMarcaDagua, 3, 45);
@@ -2801,7 +2802,7 @@ function criarIcone(id){
    Para não contar os próprios toques (o dono, testando): abra a lista uma vez com ?naoContar=1 no fim do endereço,
    em cada aparelho (?contar=1 volta a contar). */
 const FIREBASE = {projectId: "contatomusicos", apiKey: "AIzaSyCTDRjRPv_yIgXg2-yLyYnv31U3njzOPac"};   // vazio = não registra nada
-const VERSAO_LISTA = "v42.0";
+const VERSAO_LISTA = "v42.2";
 let naoContarCliques = false;
 try{
   const q = new URLSearchParams(location.search);
@@ -5954,4 +5955,4 @@ iniciar();
 </script>
 </body>
 </html>
-<!-- Arquivo: Lista_Contatos_Musicos_v42.0.html -->
+<!-- Arquivo: Lista_Contatos_Musicos_v42.2.html -->

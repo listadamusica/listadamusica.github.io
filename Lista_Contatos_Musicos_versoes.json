@@ -1,7 +1,7 @@
 {
   "formato": "versoes-plataforma",
   "versao": 1,
-  "atualizadoEm": "2026-12-22T14:09:55-03:00",
+  "atualizadoEm": "2026-12-22T14:10:21-03:00",
   "atualizadoPor": "Painel_Contatos_v50.3",
   "painel": {
     "base": "Painel_Contatos",
@@ -14,15 +14,15 @@
     "Lista_Contatos_Musicos": {
       "caminho": "index.html",
       "nome": "Lista",
-      "versao": "v42.0",
-      "arquivo": "Lista_Contatos_Musicos_v42.0.html",
-      "atualizadoEm": "2026-12-21"
+      "versao": "v42.2",
+      "arquivo": "Lista_Contatos_Musicos_v42.2.html",
+      "atualizadoEm": "2026-12-22"
     },
     "Cadastro_Musicos": {
       "caminho": "cadastro.html",
       "nome": "Cadastro",
-      "versao": "v28.4",
-      "arquivo": "Cadastro_Musicos_v28.4.html",
+      "versao": "v28.7",
+      "arquivo": "Cadastro_Musicos_v28.7.html",
       "atualizadoEm": "2026-12-22"
     },
     "Cadastro_Rapido_Musicos": {
@@ -35,9 +35,9 @@
     "Excluir_Cadastro_Musicos": {
       "caminho": "excluir-cadastro.html",
       "nome": "Ocultar ou excluir",
-      "versao": "v4.0",
-      "arquivo": "Excluir_Cadastro_Musicos_v4.0.html",
-      "atualizadoEm": "2026-12-19"
+      "versao": "v4.2",
+      "arquivo": "Excluir_Cadastro_Musicos_v4.2.html",
+      "atualizadoEm": "2026-12-22"
     },
     "Lista_Contatos_Musicos_manifest": {
       "caminho": "manifest.webmanifest",
