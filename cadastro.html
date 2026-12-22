@@ -267,17 +267,34 @@
   /* foto */
   .foto-vazia{margin-top:10px; padding:14px; border:1px dashed var(--line); border-radius:12px; background:var(--bg); color:var(--muted); font-size:.88rem; line-height:1.45}
   .palco{
-    --S:min(320px, calc(100vw - 64px));
+    --S:min(196px, calc(100vw - 88px));
     position:relative; width:var(--S); height:var(--S); margin:12px auto 0; overflow:hidden;
     border-radius:12px; background:#222; touch-action:none; cursor:grab; user-select:none; -webkit-user-select:none;
   }
+  .palco.vazio{cursor:pointer}
   .palco:focus-visible{outline:3px solid var(--accent); outline-offset:3px}
   .palco.arrastando{cursor:grabbing}
   .palco canvas{display:block; width:100%; height:100%}
   .mascara{
     position:absolute; inset:0; border-radius:50%; pointer-events:none;
-    box-shadow:0 0 0 999px rgba(0,0,0,.5); border:2px solid rgba(255,255,255,.9);
+    box-shadow:0 0 0 999px rgba(0,0,0,.52); border:2px solid rgba(255,255,255,.92);
   }
+  .palco-vazio{
+    position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center;
+    text-align:center; color:#e5e7eb; font-size:.82rem; line-height:1.35; padding:22px; pointer-events:none; gap:4px;
+  }
+  .palco-vazio .ico-cam{font-size:1.55rem; line-height:1}
+  .palco-vazio small{font-size:.72rem; color:#bfc5ce}
+  .palco-vazio[hidden]{display:none}
+  .palco-lista-img{position:absolute; inset:0; width:100%; height:100%; object-fit:cover; pointer-events:none}
+  .palco-lista-img[hidden]{display:none}
+  .palco-atual{
+    position:absolute; left:50%; bottom:8px; transform:translateX(-50%); max-width:calc(100% - 16px);
+    padding:3px 9px; border-radius:999px; background:rgba(0,0,0,.68); color:#fff; font-size:.72rem; font-weight:600;
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis; pointer-events:none;
+  }
+  .palco-atual[hidden]{display:none}
+  @media (hover:none){ .palco-vazio small{display:none} }
   .zoom{display:flex; align-items:center; gap:10px; margin-top:12px}
   .zoom input{flex:1; accent-color:var(--accent); min-height:32px}
   .zoom span{color:var(--muted); font-size:1.1rem; width:14px; text-align:center}
@@ -776,6 +793,11 @@
       </div>
       <label class="campo" for="fReferencia">Referência ao lado do nome <span>(opcional)</span></label>
       <input id="fReferencia" class="entrada" type="text" maxlength="60" autocomplete="off" placeholder="Ex.: Banda Tequila ou Estruturas para Iluminação">
+    </section>
+
+    <section id="secAtuacoes" class="passo" aria-labelledby="rotInstr">
+      <h2 id="rotInstr"><span class="ico-sec" aria-hidden="true">🎸</span> <span id="rotInstrTexto">Onde aparecer, instrumentos e funções</span> <b id="obrigatorioInstr" aria-hidden="true">*</b></h2>
+
       <label class="campo" for="fCategoria">Onde quer aparecer na lista?</label>
       <select id="fCategoria" class="entrada">
         <option value="musico">Músicos e profissionais de música</option>
@@ -834,11 +856,8 @@
         <p>O seu cadastro de músico é separado deste, com o mesmo WhatsApp. Depois de enviar este, toque em <strong>Criar meu cadastro de músico</strong>: lá você escolhe os instrumentos e marca o selo <strong>Membro ABC</strong>.</p>
       </div>
 
-    </section>
-
-    <section id="secAtuacoes" class="passo" aria-labelledby="rotInstr">
-      <h2 id="rotInstr"><span class="ico-sec" aria-hidden="true">🎸</span> Instrumentos e funções <b id="obrigatorioInstr" aria-hidden="true">*</b></h2>
-      <p id="dicaInstr" class="dica">Digite seu instrumento ou função (os nomes aparecem automaticamente) ou abra a tabela de balões para escolher.</p>
+      <div id="blocoInstrFuncoes" style="margin-top:14px; padding-top:12px; border-top:1px solid var(--line)">
+      <p id="dicaInstr" class="dica" style="margin-top:0">Digite seu instrumento ou função (os nomes aparecem automaticamente) ou abra a tabela de balões para escolher.</p>
 
       <div id="boxSelecionadosInstr" class="selecionados-box" hidden>
         <p class="selecionados-rotulo">✨ Selecionados (toque para remover)</p>
@@ -885,6 +904,7 @@
           <small>Use as setas para definir o que aparece primeiro.</small>
         </p>
         <ol id="listaOrdem" class="ordem-lista" aria-labelledby="ordemTit"></ol>
+      </div>
       </div>
     </section>
 
@@ -1111,31 +1131,28 @@
     </section>
 
     <section id="sFoto" class="passo" aria-labelledby="t4">
-      <h2 id="t4"><span class="ico-sec" aria-hidden="true">📸</span> Foto e recado <small>(opcional)</small></h2>
+      <h2 id="t4"><span class="ico-sec" aria-hidden="true">📸</span> Foto e logo <small>(opcional)</small></h2>
 
-      <div id="fotoVazia" class="foto-vazia">Com foto, fica mais fácil te reconhecerem; sem foto, aparecem as suas iniciais, e tudo bem. A foto é enquadrada aqui, no seu aparelho: só uma versão pequena (256 px) é enviada, nunca a original.</div>
-
-      <div id="fotoListaBox" class="foto-lista" hidden>
-        <img id="fotoListaImg" alt="" width="64" height="64">
-        <p>Esta é a foto que está na lista agora. Para trocar, escolha outra. Para deixá-la como está, não mexa em nada.</p>
+      <div id="palco" class="palco vazio" tabindex="0" role="group" aria-label="Área da foto. Toque ou arraste uma foto para escolher; com foto carregada, arraste para enquadrar.">
+        <canvas id="cv"></canvas>
+        <img id="palcoListaImg" class="palco-lista-img" alt="" hidden>
+        <div class="mascara"></div>
+        <div id="palcoVazio" class="palco-vazio">
+          <span class="ico-cam" aria-hidden="true">📷</span>
+          <span>Toque para colocar foto</span>
+          <small>ou arraste a imagem aqui</small>
+        </div>
+        <div id="palcoAtualTag" class="palco-atual" hidden>Foto atual na lista</div>
       </div>
-      <div id="fotoRemovidaBox" class="foto-vazia" hidden>
-        A foto vai sair da lista quando o organizador atualizar o seu cadastro. Se preferir, escolha outra foto.
-        <div class="acoes"><button id="manterFoto" class="btn pequeno" type="button">Manter a foto atual</button></div>
-      </div>
 
-      <p id="erroFoto" role="alert" hidden></p>
-      <div class="acoes">
+      <div class="acoes" style="justify-content:center">
         <label class="btn" id="rotuloArquivo"><input id="arquivo" type="file" accept="image/*"><span id="textoEscolher">📷 Escolher ou tirar foto</span></label>
         <button id="tirarFoto" class="btn" type="button" hidden>Remover foto</button>
       </div>
+      <p id="erroFoto" role="alert" hidden></p>
 
       <div id="editorFoto" hidden>
-        <div id="palco" class="palco" tabindex="0" role="group" aria-label="Enquadramento da foto. Arraste para mover. Com o teclado, as setas movem e mais e menos ampliam.">
-          <canvas id="cv"></canvas>
-          <div class="mascara"></div>
-        </div>
-        <p class="dica centro">Arraste para mover. Para ampliar, use o controle abaixo (ou dois dedos). Deixe o rosto no meio do círculo.</p>
+        <p class="dica centro">Arraste a foto no círculo para enquadrar. Para ampliar, use o controle abaixo (ou dois dedos).</p>
         <div class="zoom-controles">
           <div class="zoom">
             <span aria-hidden="true">−</span>
@@ -1149,6 +1166,17 @@
           <canvas id="p48" width="96" height="96" style="width:48px;height:48px" aria-hidden="true"></canvas>
           <small>Assim ela aparece na lista<br>(tamanho real à direita).</small>
         </div>
+      </div>
+
+      <div id="fotoVazia" class="foto-vazia">Com foto, fica mais fácil te reconhecerem. <strong>Se você não adicionar uma foto aqui, será usada a foto do seu Instagram</strong>, desde que cumpra as regras (rosto visível, boa nitidez e sem texto ou marca d'água); sem foto válida, aparecem as suas iniciais. A foto é enquadrada no seu aparelho e só uma versão pequena (256 px) é enviada.</div>
+
+      <div id="fotoListaBox" class="foto-lista" hidden>
+        <img id="fotoListaImg" alt="" width="64" height="64">
+        <p>Esta é a foto que está na lista agora. Para trocar, toque no círculo acima ou em “Trocar foto”. Para deixá-la como está, não mexa em nada.</p>
+      </div>
+      <div id="fotoRemovidaBox" class="foto-vazia" hidden>
+        A foto vai sair da lista quando o organizador atualizar o seu cadastro. Se preferir, escolha outra foto.
+        <div class="acoes"><button id="manterFoto" class="btn pequeno" type="button">Manter a foto atual</button></div>
       </div>
 
       <div id="blocoLogo" class="bloco-logo">
@@ -1167,8 +1195,11 @@
         </div>
         <p id="infoLogo" class="dica" aria-live="polite"></p>
       </div>
+    </section>
 
-      <label class="campo" for="fObs">Recado para quem for te chamar <span>(opcional)</span></label>
+    <section id="sRecado" class="passo" aria-labelledby="tRecado">
+      <h2 id="tRecado"><span class="ico-sec" aria-hidden="true">💬</span> Recado <small>(opcional)</small></h2>
+      <label class="campo" for="fObs" style="margin-top:4px">Recado para quem for te chamar <span>(opcional)</span></label>
       <textarea id="fObs" class="entrada" rows="3" maxlength="300" placeholder="Ex.: toco só aos finais de semana; levo meu equipamento" aria-describedby="dicaObs"></textarea>
       <p id="dicaObs" class="dica">0/300</p>
     </section>
@@ -1308,7 +1339,7 @@
 
   <footer>
     <div class="creditos">Criado por <strong>Saulo Henrique Fernandes</strong> · <a href="https://www.instagram.com/saulohenriquef" target="_blank" rel="noopener">@saulohenriquef</a></div>
-    Cadastro de Músicos · Lista de Contatos de Músicos · v28.1
+    Cadastro de Músicos · Lista de Contatos de Músicos · v28.2
   </footer>
 </div>
 
@@ -1817,7 +1848,7 @@ const reduzMovimento = () => !!(window.matchMedia && matchMedia("(prefers-reduce
 const rolarPara = (el, bloco) => el.scrollIntoView({block: bloco || "center", behavior: reduzMovimento() ? "auto" : "smooth"});
 
 /* ---------- ajustes ---------- */
-const VERSAO = "v28.1";
+const VERSAO = "v28.2";
 const PAGINA = "Cadastro_Musicos_" + VERSAO;
 // Firebase = o banco onde os cadastros chegam (Firestore). Estes dois dados NÃO são segredos: qualquer página que usa o Firebase os mostra.
 // Quem protege o banco são as regras do Firestore (arquivo Firestore_Regras_Cadastros_v14.rules: publique-as ANTES desta página).
@@ -3216,6 +3247,15 @@ function atualizarFotoUI(){
   $("tirarFoto").hidden = !(nova || daLista);
   $("textoEscolher").textContent = (nova || daLista) ? "📷 Trocar foto" : "📷 Escolher ou tirar foto";
   if(daLista && $("fotoListaImg").getAttribute("src") !== fotoLista) $("fotoListaImg").src = fotoLista;
+  if($("palco")){
+    $("palco").classList.toggle("vazio", !nova);
+    if($("palcoVazio")) $("palcoVazio").hidden = nova || daLista;
+    if($("palcoListaImg")){
+      $("palcoListaImg").hidden = !daLista;
+      if(daLista && $("palcoListaImg").getAttribute("src") !== fotoLista) $("palcoListaImg").src = fotoLista;
+    }
+    if($("palcoAtualTag")) $("palcoAtualTag").hidden = !daLista;
+  }
 }
 
 function limparFoto(){
@@ -3300,6 +3340,9 @@ window.addEventListener("drop", e => {
 const ponteiros = new Map();
 let dist0 = 0;
 const distancia = () => { const [a, b] = [...ponteiros.values()]; return Math.hypot(a.x - b.x, a.y - b.y); };
+palco.addEventListener("click", () => {
+  if(!fonte) $("arquivo").click();
+});
 palco.addEventListener("pointerdown", e => {
   if(!fonte) return;
   palco.setPointerCapture(e.pointerId);
@@ -3338,7 +3381,10 @@ palco.addEventListener("wheel", e => {
   definirZoom(z * Math.exp(-e.deltaY * 0.0015));
 }, {passive: false});
 palco.addEventListener("keydown", e => {
-  if(!fonte) return;
+  if(!fonte){
+    if(e.key === "Enter" || e.key === " "){ e.preventDefault(); $("arquivo").click(); }
+    return;
+  }
   const passo = 10;
   if(e.key === "ArrowLeft") cx -= passo;
   else if(e.key === "ArrowRight") cx += passo;
@@ -6005,7 +6051,9 @@ function atualizarCamposCategoria(){
   if($("blocoEnderecoEnm")) $("blocoEnderecoEnm").hidden = !empresa;
   $("boxConviteMusico").hidden = !artista;  // v16.0: no lugar da pergunta do free-lance (o músico é outro cadastro, com o mesmo número)
   $("boxOcultarWhats").hidden = !artista;   // "Ocultar número de cadastro" é só para artista/banda (ABC)
-  if($("secAtuacoes")) $("secAtuacoes").hidden = !musico;                 // v25.1: Instrumentos e funções juntos num card próprio; Disponibilidade em outro card
+  if($("secAtuacoes")) $("secAtuacoes").hidden = false;                   // v28.2: #fCategoria fica no topo deste card (sempre visível)
+  if($("blocoInstrFuncoes")) $("blocoInstrFuncoes").hidden = !musico;
+  if($("rotInstrTexto")) $("rotInstrTexto").textContent = musico ? "Onde aparecer, instrumentos e funções" : artista ? "Onde aparecer e tipo de projeto" : "Onde aparecer e categorias da empresa";
   if($("secDisponibilidade")) $("secDisponibilidade").hidden = !musico;
   $("obrigatorioInstr").hidden = !musico;
   if($("boxDispTotal")) $("boxDispTotal").hidden = !musico;
@@ -7074,4 +7122,4 @@ funilCadastro.iniciar();
 </script>
 </body>
 </html>
-<!-- Arquivo: Cadastro_Musicos_v28.1.html -->
+<!-- Arquivo: Cadastro_Musicos_v28.2.html -->
