@@ -1361,5 +1361,19 @@
     "whatsapp": "35998741690",
     "tipoWhatsapp": "Pessoal",
     "observacoes": "◾ DJ Há + De 18 Anos · ◾ Técnico de Som P.A ou Monitor · Deus seja louvado"
+  },
+  {
+    "nome": "Seba Malo",
+    "categoria": "empresa",
+    "categoriasEmpresa": ["Luthieria"],
+    "foto": "seba-malo.jpg",
+    "cidades": ["Chile//CL"],
+    "instrumentos": [],
+    "selos": ["ENM"],
+    "instagram": "sebamalo_lutheria",
+    "youtube": "https://www.youtube.com/watch?v=jrm2Bogb_6U",
+    "whatsapp": "",
+    "observacoes": "Restauración/Modificación de acordeones 🪗",
+    "tagsBusca": ["afinação", "acordeon"]
   }
 ]
