@@ -1,7 +1,7 @@
 {
   "formato": "atuacoes-musica",
   "versao": 1,
-  "ajuda": "Instrumentos, funções e tipos de artista (ABC) usados pela página de cadastro, pelo painel e pela lista. Para incluir um, copie um item da lista certa e troque o nome. emoji = desenho do balão; matiz = cor (0 a 360); tom = 0 vivo, 1 pastel, 2 suave; cadastro: false = não aparece como balão na página de cadastro; emojiNaLista: true = exibe o emoji também na etiqueta do cartão na lista; apelidos = outros jeitos de escrever que viram este nome; nomeCompleto = nome por extenso de uma abreviação (ex.: T. Som = Técnico de Som), que aparece ao passar o mouse ou tocar. icone = chave do ícone SVG próprio em Lista_Contatos_Musicos_icones.json.",
+  "ajuda": "Instrumentos, funções, tipos de artista (ABC) e categorias de empresas (ENM) usados pela página de cadastro, pelo painel e pela lista. Para incluir um, copie um item da lista certa e troque o nome. emoji = desenho do balão; matiz = cor (0 a 360); tom = 0 vivo, 1 pastel, 2 suave; cadastro: false = não aparece como balão na página de cadastro; emojiNaLista: true = exibe o emoji também na etiqueta do cartão na lista; apelidos = outros jeitos de escrever que viram este nome; nomeCompleto = nome por extenso de uma abreviação (ex.: T. Som = Técnico de Som), que aparece ao passar o mouse ou tocar.",
   "instrumentos": [
     {
       "nome": "Acordeon",
@@ -62,85 +62,85 @@
       "emoji": "🎹",
       "matiz": 285,
       "tom": 2,
+      "icone": "piano",
       "apelidos": [
         "pianista"
-      ],
-      "icone": "piano"
+      ]
     },
     {
       "nome": "Órgão",
       "emoji": "🎹",
       "matiz": 342,
       "tom": 2,
+      "icone": "orgao",
       "apelidos": [
         "organista"
-      ],
-      "icone": "orgao"
+      ]
     },
     {
       "nome": "Violão",
       "emoji": "🎸",
       "matiz": 108,
       "tom": 0,
+      "icone": "violao",
       "apelidos": [
         "violoes",
         "violonista"
-      ],
-      "icone": "violao"
+      ]
     },
     {
       "nome": "Guitarra",
       "emoji": "🎸",
       "matiz": 72,
       "tom": 1,
+      "icone": "guitarra",
       "apelidos": [
         "guitarrista",
         "guitar"
-      ],
-      "icone": "guitarra"
+      ]
     },
     {
       "nome": "Baixo",
       "emoji": "🎸",
       "matiz": 262,
       "tom": 0,
+      "icone": "baixo",
       "apelidos": [
         "baixista",
         "baixo eletrico",
         "bass"
-      ],
-      "icone": "baixo"
+      ]
     },
     {
       "nome": "Cavaquinho",
       "emoji": "🎸",
       "matiz": 147,
       "tom": 1,
+      "icone": "cavaquinho",
       "apelidos": [
         "cavaco",
         "cavaquinista"
-      ],
-      "icone": "cavaquinho"
+      ]
     },
     {
       "nome": "Viola caipira",
       "emoji": "🎸",
       "matiz": 9,
       "tom": 1,
+      "icone": "viola_caipira",
       "apelidos": [
         "violeiro",
         "viola de dez cordas",
         "viola 10 cordas"
-      ],
-      "icone": "viola_caipira"
+      ]
     },
     {
       "nome": "Viola",
       "emoji": "🎸",
       "matiz": 9,
       "tom": 0,
-      "cadastro": false,
-      "icone": "viola_caipira"
+      "icone": "viola_caipira",
+      "cadastro": false
     },
     {
       "nome": "Bandolim",
@@ -224,33 +224,33 @@
       "emoji": "🥁",
       "matiz": 354,
       "tom": 0,
+      "icone": "bateria",
       "apelidos": [
         "baterista",
         "batera",
         "drums"
-      ],
-      "icone": "bateria"
+      ]
     },
     {
       "nome": "Cajon",
       "emoji": "🥁",
       "matiz": 175,
       "tom": 0,
+      "icone": "cajon",
       "apelidos": [
         "cajonista"
-      ],
-      "icone": "cajon"
+      ]
     },
     {
       "nome": "Percussão",
       "emoji": "🥁",
       "matiz": 294,
       "tom": 1,
+      "icone": "percussao",
       "apelidos": [
         "percussionista",
         "percussion"
-      ],
-      "icone": "percussao"
+      ]
     },
     {
       "nome": "Pandeiro",
@@ -426,6 +426,12 @@
       "apelidos": [
         "VS"
       ]
+    },
+    {
+      "nome": "Percuteria",
+      "emoji": "🎵",
+      "matiz": 2,
+      "tom": 1
     }
   ],
   "funcoes": [
@@ -623,6 +629,198 @@
       "nome": "DJ",
       "emoji": "🎧",
       "matiz": 60
+    }
+  ],
+  "categoriasEmpresa": [
+    {
+      "nome": "Agenciamento",
+      "emoji": "🤝",
+      "matiz": 28,
+      "apelidos": [
+        "agencia",
+        "escritorio artistico",
+        "booking",
+        "empresario"
+      ]
+    },
+    {
+      "nome": "Audiovisual",
+      "emoji": "🎬",
+      "matiz": 285,
+      "apelidos": [
+        "video",
+        "foto",
+        "fotografia",
+        "clipe",
+        "filmagem",
+        "midia fisica",
+        "transmissao"
+      ]
+    },
+    {
+      "nome": "Bar / Casa de Shows",
+      "emoji": "🍻",
+      "matiz": 14,
+      "apelidos": [
+        "bar",
+        "pub",
+        "casa de show",
+        "casa de shows",
+        "espaco de eventos"
+      ]
+    },
+    {
+      "nome": "Buffet / Cerimonial",
+      "emoji": "🥂",
+      "matiz": 336,
+      "apelidos": [
+        "buffet",
+        "cerimonial",
+        "casamento",
+        "festas"
+      ]
+    },
+    {
+      "nome": "Cases e Bags",
+      "emoji": "🧳",
+      "matiz": 42,
+      "apelidos": [
+        "case",
+        "hard case",
+        "bag",
+        "capa"
+      ]
+    },
+    {
+      "nome": "Eletrônica / Falantes",
+      "emoji": "🔌",
+      "matiz": 196,
+      "apelidos": [
+        "eletronica",
+        "falante",
+        "falantes",
+        "alto falante",
+        "reforma de falantes",
+        "conserto",
+        "amplificador"
+      ]
+    },
+    {
+      "nome": "Escola de Música",
+      "emoji": "🎓",
+      "matiz": 132,
+      "apelidos": [
+        "escola",
+        "curso",
+        "aulas",
+        "conservatorio"
+      ]
+    },
+    {
+      "nome": "Estúdio / Produção",
+      "emoji": "🎛️",
+      "matiz": 252,
+      "apelidos": [
+        "estudio",
+        "gravacao",
+        "ensaio",
+        "producao musical",
+        "mix",
+        "master",
+        "mixagem",
+        "masterizacao",
+        "acustica"
+      ]
+    },
+    {
+      "nome": "Iluminação / Palco",
+      "emoji": "💡",
+      "matiz": 52,
+      "apelidos": [
+        "iluminacao",
+        "luz",
+        "palco",
+        "estrutura",
+        "trelica",
+        "painel de led",
+        "led"
+      ]
+    },
+    {
+      "nome": "Loja de Música",
+      "emoji": "🏪",
+      "matiz": 214,
+      "apelidos": [
+        "loja",
+        "instrumentos",
+        "audio pro",
+        "equipamentos",
+        "acessorios"
+      ]
+    },
+    {
+      "nome": "Luthieria",
+      "emoji": "🛠️",
+      "matiz": 84,
+      "apelidos": [
+        "luthier",
+        "acordeon",
+        "acordeons",
+        "sanfona",
+        "piano",
+        "pianos",
+        "afinacao",
+        "manutencao",
+        "fabricacao"
+      ]
+    },
+    {
+      "nome": "Produtora de Eventos",
+      "emoji": "🎪",
+      "matiz": 312,
+      "apelidos": [
+        "produtora",
+        "eventos",
+        "producao de eventos",
+        "shows"
+      ]
+    },
+    {
+      "nome": "Selo / Rádio / Mídia",
+      "emoji": "📻",
+      "matiz": 168,
+      "apelidos": [
+        "gravadora",
+        "selo",
+        "radio",
+        "marketing",
+        "marketing musical",
+        "imprensa"
+      ]
+    },
+    {
+      "nome": "Sonorização",
+      "emoji": "🔊",
+      "matiz": 232,
+      "apelidos": [
+        "som",
+        "pa",
+        "backline",
+        "locacao de som",
+        "aluguel de som",
+        "audio"
+      ]
+    },
+    {
+      "nome": "Transporte",
+      "emoji": "🚐",
+      "matiz": 108,
+      "apelidos": [
+        "van",
+        "onibus",
+        "frete",
+        "logistica"
+      ]
     }
   ]
 }

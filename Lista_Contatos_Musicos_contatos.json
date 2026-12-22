@@ -1375,5 +1375,18 @@
     "whatsapp": "",
     "observacoes": "Restauración/Modificación de acordeones 🪗",
     "tagsBusca": ["afinação", "acordeon"]
+  },
+  {
+    "nome": "Willis (Will)",
+    "referencia": "Percussionista",
+    "categoria": "musico",
+    "foto": "willis-will.jpg",
+    "cidades": ["Passos/MG"],
+    "instrumentos": ["Percussão", "Cajon", "Percuteria", "Pandeiro", "Congas"],
+    "instagram": "Willisbeat",
+    "whatsapp": "35998819933",
+    "tipoWhatsapp": "Celular 2",
+    "telefones": [{ "numero": "35988351020", "rotulo": "Recuperação", "contato": "Esposa", "recuperacao": true }],
+    "observacoes": "Percussão\nOrgânico e eletronico"
   }
 ]
