@@ -1,13 +1,13 @@
 {
   "formato": "versoes-plataforma",
   "versao": 1,
-  "atualizadoEm": "2026-12-22T11:12:34-03:00",
-  "atualizadoPor": "Painel_Contatos_v50.2",
+  "atualizadoEm": "2026-12-22T14:09:55-03:00",
+  "atualizadoPor": "Painel_Contatos_v50.3",
   "painel": {
     "base": "Painel_Contatos",
     "nome": "Painel de Contatos",
-    "versao": "v50.2",
-    "arquivo": "Painel_Contatos_v50.2.html",
+    "versao": "v50.3",
+    "arquivo": "Painel_Contatos_v50.3.html",
     "atualizadoEm": "2026-12-22"
   },
   "paginas": {
