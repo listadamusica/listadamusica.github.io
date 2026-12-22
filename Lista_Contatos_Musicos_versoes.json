@@ -1,7 +1,7 @@
 {
   "formato": "versoes-plataforma",
   "versao": 1,
-  "atualizadoEm": "2026-12-22T14:26:25-03:00",
+  "atualizadoEm": "2026-12-22T14:26:40-03:00",
   "atualizadoPor": "Painel_Contatos_v50.4",
   "painel": {
     "base": "Painel_Contatos",
@@ -14,15 +14,15 @@
     "Lista_Contatos_Musicos": {
       "caminho": "index.html",
       "nome": "Lista",
-      "versao": "v42.2",
-      "arquivo": "Lista_Contatos_Musicos_v42.2.html",
+      "versao": "v42.3",
+      "arquivo": "Lista_Contatos_Musicos_v42.3.html",
       "atualizadoEm": "2026-12-22"
     },
     "Cadastro_Musicos": {
       "caminho": "cadastro.html",
       "nome": "Cadastro",
-      "versao": "v28.7",
-      "arquivo": "Cadastro_Musicos_v28.7.html",
+      "versao": "v28.8",
+      "arquivo": "Cadastro_Musicos_v28.8.html",
       "atualizadoEm": "2026-12-22"
     },
     "Cadastro_Rapido_Musicos": {

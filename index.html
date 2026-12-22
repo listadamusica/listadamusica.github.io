@@ -1197,7 +1197,7 @@
     <div id="status" class="status"></div>
     A ordem começa aleatória a cada abertura. Você pode ordenar por localização (ela fica só no seu aparelho) ou em ordem alfabética (A–Z).
     <div id="creditosRodape" class="creditos">Criado por <strong>Saulo Henrique Fernandes</strong> · <a href="https://www.instagram.com/saulohenriquef" target="_blank" rel="noopener">@saulohenriquef</a></div>
-    Lista de Contatos de Músicos · v42.2
+    Lista de Contatos de Músicos · v42.3
   </footer>
 </div>
 
@@ -1592,7 +1592,10 @@ const AJ = (() => {
     return t;
   }
   function iconeSvg(nome){
-    const id = ICONE_POR_CHAVE.get(chave(nome));
+    const k = chave(nome);
+    if(!k) return "";
+    const kUnder = k.replace(/\s+/g, "_");
+    const id = ICONE_POR_CHAVE.get(k) || (ICONES[k] ? k : (ICONES[kUnder] ? kUnder : ""));
     return (id && ICONES[id]) ? ICONES[id] : "";
   }
   function registrarIconeItem(x){
@@ -2802,7 +2805,7 @@ function criarIcone(id){
    Para não contar os próprios toques (o dono, testando): abra a lista uma vez com ?naoContar=1 no fim do endereço,
    em cada aparelho (?contar=1 volta a contar). */
 const FIREBASE = {projectId: "contatomusicos", apiKey: "AIzaSyCTDRjRPv_yIgXg2-yLyYnv31U3njzOPac"};   // vazio = não registra nada
-const VERSAO_LISTA = "v42.2";
+const VERSAO_LISTA = "v42.3";
 let naoContarCliques = false;
 try{
   const q = new URLSearchParams(location.search);
@@ -5955,4 +5958,4 @@ iniciar();
 </script>
 </body>
 </html>
-<!-- Arquivo: Lista_Contatos_Musicos_v42.2.html -->
+<!-- Arquivo: Lista_Contatos_Musicos_v42.3.html -->
