@@ -8,6 +8,7 @@
   "tamanhoLogoPequena": 100,
   "corPorNome": true,
   "seloVinculoModo": "balao",
+  "mostrarCreditos": false,
   "padraoOriginal": {
     "logoMarcaDagua": true,
     "opacidadeMarcaDagua": 10,
@@ -15,8 +16,9 @@
     "tamanhoMarcaDagua": 100,
     "tamanhoLogoPequena": 100,
     "corPorNome": true,
-    "seloVinculoModo": "integrado"
+    "seloVinculoModo": "integrado",
+    "mostrarCreditos": true
   },
-  "atualizadoEm": "2026-12-09T20:21:08-03:00",
-  "atualizadoPor": "Painel_Contatos_v44.1"
+  "atualizadoEm": "2026-12-22T14:10:34-03:00",
+  "atualizadoPor": "Painel_Contatos_v50.3"
 }
