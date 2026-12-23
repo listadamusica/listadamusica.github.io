@@ -1388,5 +1388,18 @@
     "tipoWhatsapp": "Celular 2",
     "telefones": [{ "numero": "35988351020", "rotulo": "Recuperação", "contato": "Esposa", "recuperacao": true }],
     "observacoes": "Percussão\nOrgânico e eletronico"
+  },
+  {
+    "nome": "Márcio & Murilo",
+    "categoria": "artista",
+    "tipoArtista": "Dupla sertaneja",
+    "foto": "marcio-murilo.jpg",
+    "cidades": ["São Sebastião do Paraíso/MG"],
+    "instrumentos": [],
+    "selos": ["ABC"],
+    "abcDisponibilidade": "nao",
+    "instagram": "marcioemurilo",
+    "whatsapp": "35999677995",
+    "bio": "Mineiros, cantadores, violeiros lá de São Tomás 🎤🤠\n📱 035 999677995\nOuça Clima Quente 🔥😉"
   }
 ]
