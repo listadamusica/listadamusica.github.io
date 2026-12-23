@@ -1,35 +1,35 @@
 {
   "formato": "versoes-plataforma",
   "versao": 1,
-  "atualizadoEm": "2026-12-23T16:34:53-03:00",
-  "atualizadoPor": "Painel_Contatos_v52.0",
+  "atualizadoEm": "2026-12-23T16:56:05-03:00",
+  "atualizadoPor": "Painel_Contatos_v53.0",
   "painel": {
     "base": "Painel_Contatos",
     "nome": "Painel de Contatos",
-    "versao": "v52.0",
-    "arquivo": "Painel_Contatos_v52.0.html",
+    "versao": "v53.0",
+    "arquivo": "Painel_Contatos_v53.0.html",
     "atualizadoEm": "2026-12-23"
   },
   "paginas": {
     "Lista_Contatos_Musicos": {
       "caminho": "index.html",
       "nome": "Lista",
-      "versao": "v43.2",
-      "arquivo": "Lista_Contatos_Musicos_v43.2.html",
+      "versao": "v44.0",
+      "arquivo": "Lista_Contatos_Musicos_v44.0.html",
       "atualizadoEm": "2026-12-23"
     },
     "Cadastro_Musicos": {
       "caminho": "cadastro.html",
       "nome": "Cadastro",
-      "versao": "v29.1",
-      "arquivo": "Cadastro_Musicos_v29.1.html",
+      "versao": "v30.0",
+      "arquivo": "Cadastro_Musicos_v30.0.html",
       "atualizadoEm": "2026-12-23"
     },
     "Cadastro_Rapido_Musicos": {
       "caminho": "cadastro-rapido.html",
       "nome": "Cadastro rápido",
-      "versao": "v8.3",
-      "arquivo": "Cadastro_Rapido_Musicos_v8.3.html",
+      "versao": "v9.0",
+      "arquivo": "Cadastro_Rapido_Musicos_v9.0.html",
       "atualizadoEm": "2026-12-23"
     },
     "Excluir_Cadastro_Musicos": {
@@ -49,8 +49,8 @@
     "Lista_Contatos_Musicos_sw": {
       "caminho": "sw.js",
       "nome": "Service Worker PWA",
-      "versao": "v6",
-      "arquivo": "Lista_Contatos_Musicos_sw_v6.js",
+      "versao": "v7",
+      "arquivo": "Lista_Contatos_Musicos_sw_v7.js",
       "atualizadoEm": "2026-12-23"
     },
     "Acordeonistas_index": {
@@ -64,8 +64,8 @@
   "extras": {
     "Firestore_Regras_Cadastros": {
       "nome": "Regras do Firestore",
-      "versao": "v20.1",
-      "arquivo": "Firestore_Regras_Cadastros_v20.1.rules",
+      "versao": "v21.0",
+      "arquivo": "Firestore_Regras_Cadastros_v21.0.rules",
       "atualizadoEm": "2026-12-23"
     }
   }
