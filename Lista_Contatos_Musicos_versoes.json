@@ -1,36 +1,36 @@
 {
   "formato": "versoes-plataforma",
   "versao": 1,
-  "atualizadoEm": "2026-12-22T14:26:40-03:00",
-  "atualizadoPor": "Painel_Contatos_v50.4",
+  "atualizadoEm": "2026-12-23T16:13:19-03:00",
+  "atualizadoPor": "Painel_Contatos_v51.1",
   "painel": {
     "base": "Painel_Contatos",
     "nome": "Painel de Contatos",
-    "versao": "v50.4",
-    "arquivo": "Painel_Contatos_v50.4.html",
-    "atualizadoEm": "2026-12-22"
+    "versao": "v51.1",
+    "arquivo": "Painel_Contatos_v51.1.html",
+    "atualizadoEm": "2026-12-23"
   },
   "paginas": {
     "Lista_Contatos_Musicos": {
       "caminho": "index.html",
       "nome": "Lista",
-      "versao": "v42.3",
-      "arquivo": "Lista_Contatos_Musicos_v42.3.html",
-      "atualizadoEm": "2026-12-22"
+      "versao": "v43.2",
+      "arquivo": "Lista_Contatos_Musicos_v43.2.html",
+      "atualizadoEm": "2026-12-23"
     },
     "Cadastro_Musicos": {
       "caminho": "cadastro.html",
       "nome": "Cadastro",
-      "versao": "v28.8",
-      "arquivo": "Cadastro_Musicos_v28.8.html",
-      "atualizadoEm": "2026-12-22"
+      "versao": "v29.1",
+      "arquivo": "Cadastro_Musicos_v29.1.html",
+      "atualizadoEm": "2026-12-23"
     },
     "Cadastro_Rapido_Musicos": {
       "caminho": "cadastro-rapido.html",
       "nome": "Cadastro rápido",
-      "versao": "v8.1",
-      "arquivo": "Cadastro_Rapido_Musicos_v8.1.html",
-      "atualizadoEm": "2026-12-20"
+      "versao": "v8.2",
+      "arquivo": "Cadastro_Rapido_Musicos_v8.2.html",
+      "atualizadoEm": "2026-12-23"
     },
     "Excluir_Cadastro_Musicos": {
       "caminho": "excluir-cadastro.html",
@@ -49,9 +49,9 @@
     "Lista_Contatos_Musicos_sw": {
       "caminho": "sw.js",
       "nome": "Service Worker PWA",
-      "versao": "v5",
-      "arquivo": "Lista_Contatos_Musicos_sw_v5.js",
-      "atualizadoEm": "2026-12-21"
+      "versao": "v6",
+      "arquivo": "Lista_Contatos_Musicos_sw_v6.js",
+      "atualizadoEm": "2026-12-23"
     },
     "Acordeonistas_index": {
       "caminho": "acordeonistas/index.html",
