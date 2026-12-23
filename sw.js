@@ -1,5 +1,5 @@
-/* Arquivo: Lista_Contatos_Musicos_sw_v6.js */
-const VERSAO = "43.0";
+/* Arquivo: Lista_Contatos_Musicos_sw_v7.js */
+const VERSAO = "44.0";
 const CACHE = "contatomusicos-" + VERSAO;
 const PREFIXO_CACHE = "contatomusicos-";
 const PRAZO_REDE_MS = 3000;
