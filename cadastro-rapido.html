@@ -57,6 +57,7 @@
   .cc-texto{font-size:.93rem; opacity:.96}
   .cc-lista{display:flex; flex-wrap:wrap; gap:6px; margin-top:2px}
   .cc-lista span{padding:4px 10px; border-radius:999px; background:rgba(255,255,255,.2); font-size:.85rem; font-weight:600}
+  .cc-aviso{font-size:.88rem; line-height:1.38; padding:8px 11px; border-radius:10px; background:rgba(0,0,0,.15)}
   .cc-botao{justify-self:start; margin-top:6px; padding:11px 18px; border-radius:12px; background:#fff; color:#a8471a; font-weight:800}
   .cc-tempo{font-size:.8rem; opacity:.92}
   .ou-rapido{display:flex; align-items:center; gap:10px; color:var(--muted); font-weight:700; font-size:.9rem; margin:18px 0 0}
@@ -149,16 +150,6 @@
     <p class="ver-lista"><a href="index.html">📋 Ver a lista de contatos</a></p>
   </header>
 
-  <a id="linkCompletoTopo" class="card-completo" href="cadastro.html">
-    <span class="cc-selo">⭐ RECOMENDADO</span>
-    <strong class="cc-titulo">Faça o cadastro completo</strong>
-    <span class="cc-texto">Quem tem cadastro completo aparece melhor para os contratantes:</span>
-    <span class="cc-lista"><span>📸 sua foto</span><span>🎵 o que você toca</span><span>🎬 vídeos e links</span><span>✍️ sua bio</span></span>
-    <span class="cc-botao">Fazer o cadastro completo →</span>
-    <span class="cc-tempo">Leva uns 3 minutos.</span>
-  </a>
-
-  <p class="ou-rapido">ou faça o rápido agora</p>
   <p id="avisoDemo" class="demo" hidden>Modo demonstração: nada é enviado (a página só mostra o que seria enviado).</p>
 
   <form id="form" novalidate>
@@ -219,29 +210,33 @@
     </section>
   </form>
 
-  <section id="cardFim" class="card-fim" aria-labelledby="tFim">
-    <strong id="tFim">Quer aproveitar e já fazer o cadastro completo?</strong>
-    <span>O que você preencheu aqui (WhatsApp, Instagram e cidade) já vai junto. Nada é enviado até você terminar lá.</span>
-    <a id="linkCompletoFim" class="btn destaque" href="cadastro.html">Continuar no cadastro completo →</a>
-  </section>
+  <a id="cardFim" class="card-completo" href="cadastro.html">
+    <span class="cc-selo">⭐ RECOMENDADO</span>
+    <strong class="cc-titulo">Faça o cadastro completo</strong>
+    <span class="cc-texto">Quem tem cadastro completo aparece melhor para os contratantes:</span>
+    <span class="cc-lista"><span>📸 sua foto</span><span>🎵 o que você toca</span><span>🎬 vídeos e links</span><span>✍️ sua bio</span></span>
+    <span class="cc-aviso">✅ O que você já colocou aqui (WhatsApp, Instagram e cidade) já vai preenchido automaticamente lá. Nada é enviado até você terminar.</span>
+    <span class="cc-botao">Fazer o cadastro completo →</span>
+    <span class="cc-tempo">Leva uns 3 minutos.</span>
+  </a>
 
   <section id="pronto" class="cartao pronto" role="status" hidden>
     <h2>✅ Pronto, recebemos o seu pedido!</h2>
     <p>O organizador vai completar o seu cadastro (nome e o que você toca) e colocar você na lista.</p>
     <p>Quer completar você mesmo agora? Leva uns 3 minutos e você escolhe tudo: nome, instrumentos, foto, outros contatos.</p>
     <a id="completarAgora" class="btn principal" href="cadastro.html">Completar meu cadastro agora</a>
-    <p class="dica" style="font-size:.78rem; opacity:.85; margin-top:12px">🔐 Guarde esta senha exclusiva de cadastrados para desbloquear números restritos ou de recuperação na lista quando precisar: <code>musicosunidos123</code> (não divulgue fora da rede).</p>
+    <p class="dica" style="margin-top:12px">🔐 Alguns telefones da lista são restritos a quem é cadastrado. Quando o seu cadastro for aprovado, o organizador te manda a senha pelo WhatsApp.</p>
     <pre id="demoPayload" hidden></pre>
   </section>
 
-  <footer>Cadastro rápido · Lista de Contatos de Músicos · v8.1</footer>
+  <footer>Cadastro rápido · Lista de Contatos de Músicos · v8.3</footer>
 </main>
 
 <script>
 const $ = id => document.getElementById(id);
 
 /* ---------- ajustes ---------- */
-const VERSAO = "v8.1";
+const VERSAO = "v8.3";
 const PAGINA = "Cadastro_Rapido_Musicos_" + VERSAO;
 // o mesmo Firebase da página de cadastro completo (estes dados não são segredo; quem protege o banco são as regras do Firestore,
 // arquivo Firestore_Regras_Cadastros_v14.rules: publique-as ANTES desta página). Vazio, ou ?demo=1 no endereço = modo demonstração.
@@ -604,8 +599,8 @@ function linkCompletar(){
   const s = q.toString();
   return PAGINA_COMPLETA + (s ? "#completar?" + s : "");
 }
-["linkCompletoTopo", "linkCompletoFim", "linkCriarMusico"].forEach(id => ["pointerdown", "focus", "click"].forEach(ev =>
-  $(id).addEventListener(ev, () => { $(id).href = linkCompletar(); })));
+["cardFim", "linkCriarMusico"].forEach(id => { const el = $(id); if(!el) return; ["pointerdown", "focus", "click"].forEach(ev =>
+  el.addEventListener(ev, () => { el.href = linkCompletar(); })); });
 function mostrarJaExiste(texto, busca, outraSecao){
   $("textoJaExiste").textContent = texto;
   $("linkJaExiste").href = linkCompleto(busca);
@@ -639,6 +634,7 @@ async function conferirWhats(){
   else if(doc.estado === "achou" && doc.status === "pendente" && ["artista", "empresa"].includes(doc.categoria)) s = {tipo: "secao", nome: doc.nome, secao: doc.categoria, pendente: true};
   else if(doc.estado === "achou" && doc.status === "pendente") s = {tipo: "completo"};
   else if(doc.estado === "achou") s = {tipo: "outro"};
+  else if(doc.estado === "negado") s = {tipo: "completo"};      // v8.2: existe, mas o banco não abre para visitante (regras v20.0)
   if(s.tipo === "lista") mostrarJaExiste("Você já está na lista" + (s.nome ? " como " + s.nome : "") + "! Para atualizar os seus dados, use o cadastro completo.", w);
   else if(s.tipo === "secao") mostrarJaExiste("Este número já tem o cadastro" + (s.nome ? " de " + s.nome : "") + " (" + SECOES[s.secao] +
     (s.pendente ? ", esperando a conferência" : "") + "). Cada número pode ter um cadastro em cada seção: para fazer também o seu cadastro de músico com ele, use o cadastro completo.", w, true);
@@ -1045,4 +1041,4 @@ funilRapido.iniciar();
 </script>
 </body>
 </html>
-<!-- Arquivo: Cadastro_Rapido_Musicos_v8.1.html -->
+<!-- Arquivo: Cadastro_Rapido_Musicos_v8.3.html -->

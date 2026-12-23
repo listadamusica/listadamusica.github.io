@@ -1,7 +1,7 @@
 {
   "formato": "versoes-plataforma",
   "versao": 1,
-  "atualizadoEm": "2026-12-23T16:13:19-03:00",
+  "atualizadoEm": "2026-12-23T16:14:06-03:00",
   "atualizadoPor": "Painel_Contatos_v51.1",
   "painel": {
     "base": "Painel_Contatos",
@@ -28,8 +28,8 @@
     "Cadastro_Rapido_Musicos": {
       "caminho": "cadastro-rapido.html",
       "nome": "Cadastro rápido",
-      "versao": "v8.2",
-      "arquivo": "Cadastro_Rapido_Musicos_v8.2.html",
+      "versao": "v8.3",
+      "arquivo": "Cadastro_Rapido_Musicos_v8.3.html",
       "atualizadoEm": "2026-12-23"
     },
     "Excluir_Cadastro_Musicos": {

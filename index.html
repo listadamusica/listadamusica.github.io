@@ -54,8 +54,12 @@
   }
   .search:focus{border-color:var(--accent)}
   .abas,.subabas{display:flex; gap:6px; flex-wrap:wrap; margin:7px 0 0}
-  .aba{border:1px solid var(--line); border-radius:999px; padding:6px 10px; background:var(--card); color:var(--muted); font:inherit; font-size:.82rem; cursor:pointer}
-  .aba[aria-pressed="true"]{background:var(--accent-soft); border-color:var(--accent); color:var(--accent); font-weight:700}
+  /* v43.1: as três seções numa peça só, diferente dos outros botões; os nomes são os de sempre (o comprido quebra a linha) */
+  .abas{display:grid; grid-template-columns:1.12fr 1.12fr .86fr; gap:2px; padding:3px; background:var(--card); border:1px solid var(--line); border-radius:12px}
+  .aba{min-width:0; min-height:40px; border:0; border-radius:9px; padding:4px 3px; background:transparent; color:var(--muted); font:inherit; font-size:.86rem; line-height:1.18; text-align:center; cursor:pointer}
+  .aba[aria-pressed="true"]{background:var(--accent-soft); color:#a34a15; font-weight:700}
+  .aba:focus-visible{outline:2px solid var(--accent); outline-offset:1px}
+  @media (prefers-color-scheme: dark){ .aba[aria-pressed="true"]{color:var(--accent)} }
   .resultados{min-width:0}
   .titulo-lista{margin:4px 0 12px; font-size:1.2rem}
   .grupo-area{grid-column:1 / -1; margin:10px 0 0; padding:0 3px; color:var(--muted)}
@@ -1095,7 +1099,7 @@
     <div id="sugestoes" class="sugestoes" role="group" aria-label="Sugestões de instrumentos e funções" hidden></div>
     <nav class="abas" aria-label="Categorias da lista">
       <button id="abaMusicos" class="aba" type="button" aria-pressed="true">Instrumentos e Funções</button>
-      <button id="abaArtistas" class="aba" type="button" aria-pressed="false">Artistas/Bandas</button>
+      <button id="abaArtistas" class="aba" type="button" aria-pressed="false">Artistas/<wbr>Bandas</button>
       <button id="abaEmpresas" class="aba" type="button" aria-pressed="false">Empresas</button>
     </nav>
     <div id="atuacoes" class="filtros" hidden>
@@ -1197,7 +1201,7 @@
     <div id="status" class="status"></div>
     A ordem começa aleatória a cada abertura. Você pode ordenar por localização (ela fica só no seu aparelho) ou em ordem alfabética (A–Z).
     <div id="creditosRodape" class="creditos">Criado por <strong>Saulo Henrique Fernandes</strong> · <a href="https://www.instagram.com/saulohenriquef" target="_blank" rel="noopener">@saulohenriquef</a></div>
-    Lista de Contatos de Músicos · v42.3
+    Lista de Contatos de Músicos · v43.2
   </footer>
 </div>
 
@@ -2119,7 +2123,7 @@ function resumoMiniCard(alvo){
   if(!alvo) return "";
   const partes = [];
   const tags = alvo.categoria === "empresa"
-    ? ((Array.isArray(alvo.categoriasEnm) && alvo.categoriasEnm.length) ? alvo.categoriasEnm : (alvo.instrumentos || []))
+    ? ((Array.isArray(alvo.categoriasEmpresa) && alvo.categoriasEmpresa.length) ? alvo.categoriasEmpresa : (alvo.instrumentos || []))
     : (alvo.instrumentos || []);
   const listaTags = Array.isArray(tags) ? tags.filter(Boolean).slice(0, 2) : [];
   if(listaTags.length) partes.push(listaTags.join(", "));
@@ -2805,7 +2809,7 @@ function criarIcone(id){
    Para não contar os próprios toques (o dono, testando): abra a lista uma vez com ?naoContar=1 no fim do endereço,
    em cada aparelho (?contar=1 volta a contar). */
 const FIREBASE = {projectId: "contatomusicos", apiKey: "AIzaSyCTDRjRPv_yIgXg2-yLyYnv31U3njzOPac"};   // vazio = não registra nada
-const VERSAO_LISTA = "v42.3";
+const VERSAO_LISTA = "v43.2";
 let naoContarCliques = false;
 try{
   const q = new URLSearchParams(location.search);
@@ -3345,6 +3349,14 @@ function carregarFavs(){
   try{
     const arr = JSON.parse(localStorage.getItem(FAVS_CHAVE) || "[]");
     if(Array.isArray(arr)) arr.forEach(s => { if(typeof s === "string" && s) favs.add(s); });
+    // v43.0: o código do contato muda quando a pessoa ganha outro cadastro com o mesmo @ (ou perde): o favorito acompanha
+    let mudou = false;
+    [...favs].forEach(s => {
+      if(mapaSlug.has(s)) return;
+      const c = acharContatoPorSlug(s) || CONTATOS.find(x => slugSimples(x.nome) === s);
+      if(c && c._slug){ favs.delete(s); favs.add(c._slug); mudou = true; }
+    });
+    if(mudou) salvarFavs();
   }catch(e){}
 }
 function salvarFavs(){
@@ -3724,7 +3736,7 @@ const modalProt = (() => {
   $("mpForm").addEventListener("submit", async e => {
     e.preventDefault();
     if(!ctx || ocupado) return;
-    const {c, t, aoRevelar} = ctx;
+    const minha = ctx, {c, t, aoRevelar} = ctx;   // v43.0: se a pessoa fechar e abrir outro contato, a resposta deste não aparece lá
     const ehRec = !!t.recuperacao;
     const usarCpf = ehRec && aba === "cpf";
     const bt = $("mpConfirmar");
@@ -3798,17 +3810,19 @@ const modalProt = (() => {
 
       const chave = chaveDesbloqueio(c, t);
       telefonesDesbloqueados.set(chave, numeroFinal);
+      if(typeof aoRevelar === "function") aoRevelar(numeroFinal);
+      if(ctx !== minha) return;
       const telFmt = formatarTel(numeroFinal) || numeroFinal;
       $("mpNumero").textContent = telFmt;
       $("mpRevelado").hidden = false;
       bt.hidden = true;
       setMsg("Número liberado (somente cópia — sem WhatsApp direto). Acesso registrado com sucesso.", "ok");
-      if(typeof aoRevelar === "function") aoRevelar(numeroFinal);
     }catch(err){
+      if(ctx !== minha) return;
       setMsg(err && err.message ? err.message : "Não foi possível liberar o número.", "erro");
       bt.disabled = false; bt.textContent = "🔓 Confirmar e exibir número";
     }finally{
-      ocupado = false;
+      if(ctx === minha) ocupado = false;
     }
   });
   return {abrir, fechar};
@@ -5400,7 +5414,7 @@ function render(){
       contatosVisiveis = ordem.filter(c => {
         if(ehFmm(c)){
           // v40.1: FMM (Fora do Mercado da Música) não aparece na lista comum — só pesquisando pelo nome (ou link direto destacado)
-          if(contatoDestacado && c === contatoDestacado) return true;
+          if(contatoDestacado && c === contatoDestacado && !buscaObj && naAba(c, categoriaAtiva)) return true;   // v43.0: só na aba dele
           if(!buscaObj || !naAba(c, categoriaAtiva)) return false;
           return bateBuscaNomeFmm(c, buscaObj);
         }
@@ -5958,4 +5972,4 @@ iniciar();
 </script>
 </body>
 </html>
-<!-- Arquivo: Lista_Contatos_Musicos_v42.3.html -->
+<!-- Arquivo: Lista_Contatos_Musicos_v43.2.html -->

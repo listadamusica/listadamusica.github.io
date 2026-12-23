@@ -1,5 +1,5 @@
-/* Arquivo: Lista_Contatos_Musicos_sw_v5.js */
-const VERSAO = "41.2";
+/* Arquivo: Lista_Contatos_Musicos_sw_v6.js */
+const VERSAO = "43.0";
 const CACHE = "contatomusicos-" + VERSAO;
 const PREFIXO_CACHE = "contatomusicos-";
 const PRAZO_REDE_MS = 3000;
@@ -51,24 +51,28 @@ function chaveLimpa(reqUrl) {
   return u.href;
 }
 
-/* rede com prazo de 3 s; se falhar ou demorar, usa a copia guardada */
+/* rede com prazo de 3 s; se falhar ou demorar, usa a copia guardada.
+   v6: a resposta que chega depois do prazo ainda atualiza a copia (antes, com internet lenta, ela nunca mudava);
+   cada pagina tem a sua copia (antes, a ultima pagina aberta tomava o lugar da lista) */
 async function redeComPrazo(req, chaveFallback) {
   const cache = await caches.open(CACHE);
   const chave = chaveLimpa(req.url);
   try {
+    const rede = fetch(req).then((r) => {
+      if (r && r.ok) cache.put(chaveFallback || chave, r.clone());
+      return r;
+    });
+    rede.catch(() => {});
     const resp = await Promise.race([
-      fetch(req),
+      rede,
       new Promise((_, rejeita) => setTimeout(() => rejeita(new Error("prazo")), PRAZO_REDE_MS))
     ]);
-    if (resp && resp.ok) {
-      cache.put(chaveFallback || chave, resp.clone());
-      return resp;
-    }
+    if (resp && resp.ok) return resp;
     throw new Error("resposta " + (resp && resp.status));
   } catch (err) {
     const guardada = await cache.match(chave)
       || (chaveFallback ? await cache.match(chaveFallback) : null)
-      || (req.mode === "navigate" ? await cache.match("./") : null);
+      || (req.mode === "navigate" && chaveFallback === "./" ? await cache.match("./index.html") : null);
     if (guardada) return guardada;
     throw err;
   }
@@ -103,7 +107,9 @@ self.addEventListener("fetch", (e) => {
   if (url.origin !== self.location.origin) return;
 
   if (req.mode === "navigate") {
-    e.respondWith(redeComPrazo(req, "./index.html"));
+    const pagina = url.pathname.replace(/index\.html$/, "");
+    const ehLista = pagina === new URL("./", self.location.href).pathname;
+    e.respondWith(redeComPrazo(req, ehLista ? "./" : url.origin + url.pathname));
     return;
   }
 
