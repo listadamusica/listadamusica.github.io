@@ -114,9 +114,12 @@
   .line{color:var(--muted); font-size:.88rem; margin-top:3px}
   .tags{display:flex; flex-wrap:wrap; gap:6px; margin-top:8px}
   .tag{
-    display:inline-block; background:var(--accent-soft); color:var(--accent);
+    display:inline-flex; align-items:center; gap:4px; background:var(--accent-soft); color:var(--accent);
     font-size:.78rem; font-weight:600; padding:3px 10px; border-radius:999px;
   }
+  .tag .emoji-svg{width:1.18em; height:1.18em; vertical-align:middle}
+  .tag-emoji{display:inline-flex; align-items:center; line-height:1}
+  .balao-tags{margin-top:6px}
   /* etiquetas de instrumento: cada instrumento tem a sua cor (--h = matiz, definido no script) e o seu tom:
      sem classe = vivo, .tom1 = pastel, .tom2 = suave. Os botões de filtro (.chip-qtd) usam as mesmas variáveis. */
   .tag, .chip-qtd{--bs:72%; --bl:85%; --ts:75%; --tl:20%}
@@ -345,7 +348,8 @@
     box-shadow:0 8px 28px rgba(0,0,0,.25); font-size:.88rem; line-height:1.45; font-weight:400;
   }
   .balao[hidden]{display:none}
-  .balao-titulo{font-weight:700; margin-bottom:5px; color:#9a6c00}
+  .balao-titulo{display:flex; align-items:center; gap:6px; flex-wrap:wrap; font-weight:700; margin-bottom:5px; color:#9a6c00}
+  .balao-titulo .emoji-svg{width:1.22em; height:1.22em; vertical-align:middle}
   .balao-seta{
     position:absolute; left:var(--seta,50%); top:-7px; width:12px; height:12px; background:var(--card);
     border:1px solid #d6a62b; border-right:0; border-bottom:0; transform:translateX(-50%) rotate(45deg);
@@ -1201,7 +1205,7 @@
     <div id="status" class="status"></div>
     A ordem começa aleatória a cada abertura. Você pode ordenar por localização (ela fica só no seu aparelho) ou em ordem alfabética (A–Z).
     <div id="creditosRodape" class="creditos">Criado por <strong>Saulo Henrique Fernandes</strong> · <a href="https://www.instagram.com/saulohenriquef" target="_blank" rel="noopener">@saulohenriquef</a></div>
-    Lista de Contatos de Músicos · v46.0
+    Lista de Contatos de Músicos · v47.1
   </footer>
 </div>
 
@@ -2212,13 +2216,42 @@ function alternarBalao(btn, selo){
   fecharBalao();
   const bal = $("balao");
   if(selo.tom) bal.classList.add("balao-" + selo.tom);
-  $("balao-titulo").textContent = selo.sigla + (selo.nome ? " · " + selo.nome : "");
+  const titEl = $("balao-titulo");
+  titEl.textContent = "";
+  if(selo.iconeNome){
+    const svgTit = AJ.iconeSvg(selo.iconeNome);
+    const infoTit = AJ.infoInstrumento(selo.iconeNome);
+    if(svgTit){
+      const sp = document.createElement("span"); sp.className = "tag-emoji"; sp.setAttribute("aria-hidden", "true"); sp.innerHTML = svgTit;
+      titEl.appendChild(sp);
+    }else if(infoTit && infoTit.emoji){
+      const sp = document.createElement("span"); sp.className = "tag-emoji"; sp.setAttribute("aria-hidden", "true"); sp.textContent = infoTit.emoji;
+      titEl.appendChild(sp);
+    }
+  }
+  titEl.appendChild(document.createTextNode(selo.sigla + (selo.nome ? " · " + selo.nome : "")));
   const cor = $("balao-cor");   // "Selo VERDE", com a cor em negrito
   cor.textContent = "";
   cor.hidden = !selo.cor;
   if(selo.cor){ const forte = document.createElement("strong"); forte.textContent = selo.cor.toUpperCase(); cor.append("Selo ", forte); }
-  $("balao-texto").textContent = selo.texto;
-  if(selo.destaque){ const d = document.createElement("strong"); d.textContent = String(selo.destaque).toUpperCase(); $("balao-texto").appendChild(d); }   // v39.2: em caixa alta e nova linha, na cor do selo
+  const txtEl = $("balao-texto");
+  txtEl.textContent = "";
+  if(selo.texto) txtEl.appendChild(document.createTextNode(selo.texto));
+  if(Array.isArray(selo.tags) && selo.tags.length){
+    const wrapTags = document.createElement("div");
+    wrapTags.className = "tags balao-tags";
+    selo.tags.forEach(nomeItem => {
+      const infoItem = AJ.infoInstrumento(nomeItem);
+      const pill = document.createElement("span");
+      pill.className = "tag" + (infoItem.tom ? " tom" + infoItem.tom : "");
+      pill.style.setProperty("--h", infoItem.matiz);
+      if(infoItem.completo) pill.title = infoItem.completo;
+      preencherEtiquetaLista(pill, nomeItem, infoItem);
+      wrapTags.appendChild(pill);
+    });
+    txtEl.appendChild(wrapTags);
+  }
+  if(selo.destaque){ const d = document.createElement("strong"); d.textContent = String(selo.destaque).toUpperCase(); txtEl.appendChild(d); }   // v39.2: em caixa alta e nova linha, na cor do selo
   const vincEl = $("balao-vinculos");
   const temVinculos = !!(vincEl && selo.vinculosSecao && Array.isArray(selo.vinculosSecao.itens) && selo.vinculosSecao.itens.length);
   if(vincEl){
@@ -2819,7 +2852,7 @@ function criarIcone(id){
    Para não contar os próprios toques (o dono, testando): abra a lista uma vez com ?naoContar=1 no fim do endereço,
    em cada aparelho (?contar=1 volta a contar). */
 const FIREBASE = {projectId: "contatomusicos", apiKey: "AIzaSyCTDRjRPv_yIgXg2-yLyYnv31U3njzOPac"};   // vazio = não registra nada
-const VERSAO_LISTA = "v46.0";
+const VERSAO_LISTA = "v47.1";
 let naoContarCliques = false;
 try{
   const q = new URLSearchParams(location.search);
@@ -4077,6 +4110,24 @@ const passaVista = c => {
 };
 const rotuloArea = area => area === "instrumentos" ? "Instrumentos" : "Apenas funções";
 
+// v47.0: quando o item ou grupo tem emojiNaLista: true (como VS Player), exibe o ícone SVG próprio (se tiver) ou o emoji comum na etiqueta do cartão
+function preencherEtiquetaLista(el, rotulo, info){
+  el.textContent = "";
+  if(info && info.emojiNaLista){
+    const svg = AJ.iconeSvg(rotulo);
+    if(svg){
+      const sp = document.createElement("span");
+      sp.className = "tag-emoji"; sp.setAttribute("aria-hidden", "true"); sp.innerHTML = svg;
+      el.appendChild(sp);
+    }else if(info.emoji){
+      const sp = document.createElement("span");
+      sp.className = "tag-emoji"; sp.setAttribute("aria-hidden", "true"); sp.textContent = info.emoji;
+      el.appendChild(sp);
+    }
+  }
+  el.appendChild(document.createTextNode(rotulo));
+}
+
 // v39.6: lê ícones SVG customizados dinamicamente do Lista_Contatos_Musicos_atuacoes.json (via AJ.iconeSvg)
 function criarChip(rotulo, qtd, matizCor, emoji, tom){
   const b = document.createElement("button");
@@ -4609,31 +4660,50 @@ function criarCartao(c, estado = abertos, noBalao = false){
     const t = document.createElement("span");
     t.className = "tag";
     t.style.setProperty("--h", info.matiz);
-    t.textContent = (info.emojiNaLista && info.emoji) ? (info.emoji + " " + cat) : cat;
+    preencherEtiquetaLista(t, cat, info);
     tags.appendChild(t);
   });
-  // v46.0: instrumentos/funções agrupados (agruparEm) viram uma etiqueta clicável única do grupo (como T. Som), listando no balão os selecionados
+  // v46.0 / v47.1: instrumentos/funções agrupados (agruparEm) viram uma etiqueta clicável única do grupo (como T. Som)
+  // quando o músico tem 2 ou mais itens daquele grupo (ou o próprio grupo). Se tiver só 1 item do grupo (ex.: só "Surdo"),
+  // exibe o próprio instrumento no cartão (enquanto no painel de filtros continua somando sob o grupo).
   const gruposNoCartao = new Map();
-  const itensCartao = [];
-  const gruposEmitidos = new Set();
   const instrListaCard = c.instrumentos || [];
-  if(mostraTipo && c.tipoArtista) itensCartao.push({tipo: "artista", nome: c.tipoArtista});
   instrListaCard.forEach(inst => {
     const g = AJ.grupoFiltro(inst);
     if(g){
       const kg = chaveInstr(g);
       let rec = gruposNoCartao.get(kg);
-      if(!rec){ rec = {nomeGrupo: g, itens: []}; gruposNoCartao.set(kg, rec); }
+      if(!rec){ rec = {nomeGrupo: g, itens: [], temDireto: false}; gruposNoCartao.set(kg, rec); }
       if(!rec.itens.some(x => chaveInstr(x) === chaveInstr(inst))) rec.itens.push(inst);
-      if(!gruposEmitidos.has(kg)){
-        gruposEmitidos.add(kg);
-        itensCartao.push({tipo: "grupo", chaveGrupo: kg});
-      }
     }else{
       const k = chaveInstr(inst);
       if(instrListaCard.some(outro => chaveInstr(AJ.grupoFiltro(outro)) === k)){
         let rec = gruposNoCartao.get(k);
-        if(!rec){ rec = {nomeGrupo: inst, itens: []}; gruposNoCartao.set(k, rec); }
+        if(!rec){ rec = {nomeGrupo: inst, itens: [], temDireto: false}; gruposNoCartao.set(k, rec); }
+        rec.temDireto = true;
+      }
+    }
+  });
+  const itensCartao = [];
+  const gruposEmitidos = new Set();
+  if(mostraTipo && c.tipoArtista) itensCartao.push({tipo: "artista", nome: c.tipoArtista});
+  instrListaCard.forEach(inst => {
+    const g = AJ.grupoFiltro(inst);
+    if(g){
+      const kg = chaveInstr(g);
+      const rec = gruposNoCartao.get(kg);
+      if(rec && (rec.itens.length >= 2 || rec.temDireto)){
+        if(!gruposEmitidos.has(kg)){
+          gruposEmitidos.add(kg);
+          itensCartao.push({tipo: "grupo", chaveGrupo: kg});
+        }
+      }else{
+        itensCartao.push({tipo: "item", nome: inst});
+      }
+    }else{
+      const k = chaveInstr(inst);
+      const rec = gruposNoCartao.get(k);
+      if(rec && rec.temDireto){
         if(!gruposEmitidos.has(k)){
           gruposEmitidos.add(k);
           itensCartao.push({tipo: "grupo", chaveGrupo: k});
@@ -4654,11 +4724,11 @@ function criarCartao(c, estado = abertos, noBalao = false){
       t.type = "button";
       t.className = "tag" + (info.tom ? " tom" + info.tom : "") + " tag-abrev";
       t.style.setProperty("--h", info.matiz);
-      t.textContent = (info.emojiNaLista && info.emoji) ? (info.emoji + " " + nomeGrupo) : nomeGrupo;
+      preencherEtiquetaLista(t, nomeGrupo, info);
       t.title = (completo || nomeGrupo) + (listaSel ? ": " + listaSel : "");
       t.setAttribute("aria-label", nomeGrupo + (completo ? " (" + completo + ")" : "") + (listaSel ? ": " + listaSel : ""));
       t.setAttribute("aria-expanded", "false");
-      t.addEventListener("click", () => alternarBalao(t, {sigla: nomeGrupo, nome: completo, texto: listaSel}));
+      t.addEventListener("click", () => alternarBalao(t, {sigla: nomeGrupo, nome: completo, iconeNome: nomeGrupo, texto: "", tags: rec.itens}));
       tags.appendChild(t);
       return;
     }
@@ -4668,7 +4738,7 @@ function criarCartao(c, estado = abertos, noBalao = false){
     const t = document.createElement(completo ? "button" : "span");
     t.className = "tag" + (info.tom ? " tom" + info.tom : "") + (completo ? " tag-abrev" : "");
     t.style.setProperty("--h", info.matiz);
-    t.textContent = (info.emojiNaLista && info.emoji) ? (info.emoji + " " + inst) : inst;
+    preencherEtiquetaLista(t, inst, info);
     if(completo){
       t.type = "button"; t.title = completo;
       t.setAttribute("aria-label", inst + ": " + completo);
@@ -5371,7 +5441,9 @@ function garantirSecaoSmartDom(secao){
     cab.className = "secao-smart-cab";
     cab.style.setProperty("--h", secao.matiz);
     const em = document.createElement("span");
-    em.className = "secao-smart-emoji"; em.setAttribute("aria-hidden", "true"); em.textContent = secao.emoji;
+    em.className = "secao-smart-emoji"; em.setAttribute("aria-hidden", "true");
+    const svgSec = AJ.iconeSvg(secao.nome);
+    if(svgSec) em.innerHTML = svgSec; else em.textContent = secao.emoji;
     const h = document.createElement("h3");
     h.className = "secao-smart-nome"; h.textContent = secao.nome;
     const qtd = document.createElement("span");
@@ -6039,4 +6111,4 @@ iniciar();
 </script>
 </body>
 </html>
-<!-- Arquivo: Lista_Contatos_Musicos_v46.0.html -->
+<!-- Arquivo: Lista_Contatos_Musicos_v47.1.html -->
