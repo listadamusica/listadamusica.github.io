@@ -271,7 +271,8 @@
       "matiz": 294,
       "tom": 2,
       "icone": "i_percussao",
-      "cadastro": false
+      "cadastro": false,
+      "emojiNaLista": true
     },
     {
       "nome": "Pandeiro",
