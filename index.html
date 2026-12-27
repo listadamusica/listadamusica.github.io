@@ -1201,7 +1201,7 @@
     <div id="status" class="status"></div>
     A ordem começa aleatória a cada abertura. Você pode ordenar por localização (ela fica só no seu aparelho) ou em ordem alfabética (A–Z).
     <div id="creditosRodape" class="creditos">Criado por <strong>Saulo Henrique Fernandes</strong> · <a href="https://www.instagram.com/saulohenriquef" target="_blank" rel="noopener">@saulohenriquef</a></div>
-    Lista de Contatos de Músicos · v44.0
+    Lista de Contatos de Músicos · v45.0
   </footer>
 </div>
 
@@ -1439,7 +1439,7 @@ const AJ = (() => {
   function montarMapa(){
     MAPA.clear();
     CATALOGO.forEach(l => {
-      const reg = {n: l[0], e: l[1], h: l[2], t: l[3], b: l[4], g: grupoDe(l), c: completoDe(l), el: !!l[8]};
+      const reg = {n: l[0], e: l[1], h: l[2], t: l[3], b: l[4], g: grupoDe(l), c: completoDe(l), el: !!l[8], of: !!l[9]};
       [l[0], ...(Array.isArray(l[5]) ? l[5] : []), reg.c].forEach(a => { const k = chave(a); if(k && !MAPA.has(k)) MAPA.set(k, reg); });
     });
   }
@@ -1474,6 +1474,7 @@ const AJ = (() => {
   // os balões que o cadastro oferece, em ordem alfabética ("i" = só instrumentos, "f" = só funções, sem nada = todos)
   const oferecidos = grupo => CATALOGO.filter(x => x[4] && (!grupo || grupoDe(x) === grupo)).map(x => x[0]).sort((a, b) => a.localeCompare(b, PT, {sensitivity: "base"}));
   const ehFuncao = nome => { const r = achar(chave(nome)); return !!r && r.g === "f"; };
+  const ocultoNoFiltro = nome => { const r = achar(chave(nome)); return !!(r && r.of); };
   const nomeCompleto = nome => { const r = achar(chave(nome)); return r && r.c && r.c !== r.n ? r.c : ""; };   // "T. Som" -> "Técnico de Som"
 
   /* ---------- tipos de artista (ABC): reserva; o atuacoes.json do site manda ---------- */
@@ -1580,7 +1581,7 @@ const AJ = (() => {
   const ARQ_ICONES = "Lista_Contatos_Musicos_icones.json";
   const AJUDA_ATUACOES = "Instrumentos, funções e tipos de artista (ABC) usados pela página de cadastro, pelo painel e pela lista. " +
     "Para incluir um, copie um item da lista certa e troque o nome. emoji = desenho do balão; matiz = cor (0 a 360); " +
-    "tom = 0 vivo, 1 pastel, 2 suave; cadastro: false = não aparece como balão na página de cadastro; emojiNaLista: true = exibe o emoji também na etiqueta do cartão na lista; apelidos = outros jeitos de escrever que viram este nome; " +
+    "tom = 0 vivo, 1 pastel, 2 suave; cadastro: false = não aparece como balão na página de cadastro; ocultarFiltro: true = não aparece no painel de filtros da lista pública (fica somente para pesquisa e na etiqueta do cartão); emojiNaLista: true = exibe o emoji também na etiqueta do cartão na lista; apelidos = outros jeitos de escrever que viram este nome; " +
     "nomeCompleto = nome por extenso de uma abreviação (ex.: T. Som = Técnico de Som), que aparece ao passar o mouse ou tocar.";
   const txtJ = (v, max) => typeof v === "string" ? limpo(v).slice(0, max) : "";
   const matizJ = (v, nome) => Number.isFinite(v) ? ((Math.round(v) % 360) + 360) % 360 : hashNome(nome) % 360;
@@ -1613,7 +1614,7 @@ const AJ = (() => {
     const n = txtJ(x.nome, 40);
     if(!n) return null;
     const ap = Array.isArray(x.apelidos) ? x.apelidos.map(a => txtJ(a, 40)).filter(Boolean).slice(0, 40) : [];
-    return [n, txtJ(x.emoji, 8) || (g === "f" ? "🧰" : "🎵"), matizJ(x.matiz, n), [0, 1, 2].includes(x.tom) ? x.tom : 0, x.cadastro === false ? 0 : 1, ap, g, txtJ(x.nomeCompleto, 60), x.emojiNaLista === true ? 1 : 0];
+    return [n, txtJ(x.emoji, 8) || (g === "f" ? "🧰" : "🎵"), matizJ(x.matiz, n), [0, 1, 2].includes(x.tom) ? x.tom : 0, x.cadastro === false ? 0 : 1, ap, g, txtJ(x.nomeCompleto, 60), x.emojiNaLista === true ? 1 : 0, x.ocultarFiltro === true ? 1 : 0];
   }
   function usarCatalogo(j){
     if(!j || typeof j !== "object" || j.formato !== "atuacoes-musica") return false;
@@ -1699,6 +1700,7 @@ const AJ = (() => {
       if(cpl && cpl !== l[0]) o.nomeCompleto = cpl;
       Object.assign(o, {emoji: l[1], matiz: l[2], tom: l[3]});
       if(!l[4]) o.cadastro = false;
+      if(l[9]) o.ocultarFiltro = true;
       if(l[8]) o.emojiNaLista = true;
       if(Array.isArray(l[5]) && l[5].length) o.apelidos = l[5].slice();
       return o;
@@ -1838,7 +1840,7 @@ const AJ = (() => {
 
   return {LIM, chave, formatarNome, instrumento, instrumentos, infoInstrumento, oferecidos, hashtags, servicos, bio, video, videos,
           digitos, telefonesDe, acharPorTelefone, limparContato, CATALOGO,
-          ehFuncao, tiposArtista, tipoConhecido, infoTipo,
+          ehFuncao, ocultoNoFiltro, tiposArtista, tipoConhecido, infoTipo,
           categoriasEmpresa, categoriaEmpresaConhecida, categoriaEmpresa, categoriasEmpresaLista, infoCategoriaEmpresa,
           tagsBusca, TAGS_BUSCA_SUGERIDAS, endereco, localizacao,
           ARQ_ATUACOES, ARQ_ICONES, usarCatalogo, usarIcones, carregarCatalogo, carregarIcones, adicionarAtuacao, catalogoJson, iconeSvg,
@@ -2809,7 +2811,7 @@ function criarIcone(id){
    Para não contar os próprios toques (o dono, testando): abra a lista uma vez com ?naoContar=1 no fim do endereço,
    em cada aparelho (?contar=1 volta a contar). */
 const FIREBASE = {projectId: "contatomusicos", apiKey: "AIzaSyCTDRjRPv_yIgXg2-yLyYnv31U3njzOPac"};   // vazio = não registra nada
-const VERSAO_LISTA = "v44.0";
+const VERSAO_LISTA = "v45.0";
 let naoContarCliques = false;
 try{
   const q = new URLSearchParams(location.search);
@@ -4260,7 +4262,7 @@ function montarFiltros(){
       const tags = AREAS_MUSICO.filter(area => areasMusicoAtivas.has(area)).flatMap(area => tagsDaArea(c, area));
       tags.forEach(i => {
         const nome = String(i == null ? "" : i).trim(), k = chaveInstr(nome);
-        if(!k || vistos.has(k)) return;
+        if(!k || vistos.has(k) || AJ.ocultoNoFiltro(nome)) return;   // v45.0: instrumento/função marcado com ocultarFiltro fica só na pesquisa e no cartão
         vistos.add(k);
         const e = mapa.get(k);
         if(e) e.qtd++; else mapa.set(k, {nome, qtd: 1});
@@ -5972,4 +5974,4 @@ iniciar();
 </script>
 </body>
 </html>
-<!-- Arquivo: Lista_Contatos_Musicos_v44.0.html -->
+<!-- Arquivo: Lista_Contatos_Musicos_v45.0.html -->
