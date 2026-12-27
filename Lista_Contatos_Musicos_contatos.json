@@ -1417,5 +1417,55 @@
     "tipoWhatsapp": "Pessoal",
     "enviadoEm": "2026-12-26T18:03:14-03:00",
     "cadastradoEm": "2026-12-26T18:07:03-03:00"
+  },
+  {
+    "nome": "Guilherme Maia",
+    "categoria": "artista",
+    "foto": "guilherme-maia.jpg",
+    "cidades": ["Passos/MG"],
+    "instrumentos": [],
+    "selos": ["ABC"],
+    "abcDisponibilidade": "nao",
+    "instagram": "guilhermemaiacantor",
+    "whatsapp": "",
+    "bio": "➕ de 1500 shows em 14 anos de carreira 🚀\n✨ Excelência musical em eventos sociais e corporativos...",
+    "cadastradoEm": "2026-12-27T01:40:48-03:00"
+  },
+  {
+    "nome": "Lidiane Alves",
+    "categoria": "empresa",
+    "categoriasEmpresa": ["Escola de Música"],
+    "foto": "lidiane-alves.jpg",
+    "cidades": ["Franca/SP"],
+    "instrumentos": [],
+    "selos": ["ENM"],
+    "instagram": "lidfono",
+    "whatsapp": "",
+    "links": [{ "rotulo": "Site", "url": "https://institutolidianealves.com" }],
+    "cadastradoEm": "2026-12-27T01:43:49-03:00"
+  },
+  {
+    "nome": "Thiago Santi",
+    "categoria": "artista",
+    "foto": "thiago-santi.jpg",
+    "cidades": ["Pratápolis/MG"],
+    "instrumentos": [],
+    "selos": ["ABC"],
+    "abcDisponibilidade": "nao",
+    "instagram": "thiagosantioficial",
+    "whatsapp": "",
+    "cadastradoEm": "2026-12-27T01:45:23-03:00"
+  },
+  {
+    "nome": "Carol Ryos",
+    "categoria": "artista",
+    "foto": "carol-ryos.jpg",
+    "cidades": ["Itaú de Minas/MG"],
+    "instrumentos": [],
+    "selos": ["ABC"],
+    "abcDisponibilidade": "nao",
+    "instagram": "carolryosoficial",
+    "whatsapp": "",
+    "cadastradoEm": "2026-12-27T01:45:56-03:00"
   }
 ]
