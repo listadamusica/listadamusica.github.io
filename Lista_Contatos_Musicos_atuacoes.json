@@ -451,7 +451,8 @@
       "emoji": "🥁",
       "matiz": 294,
       "tom": 2,
-      "cadastro": false
+      "cadastro": false,
+      "emojiNaLista": true
     }
   ],
   "funcoes": [
