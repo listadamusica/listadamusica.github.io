@@ -1467,5 +1467,18 @@
     "instagram": "carolryosoficial",
     "whatsapp": "",
     "cadastradoEm": "2026-12-27T01:45:56-03:00"
+  },
+  {
+    "nome": "Pedro Reis",
+    "referencia": "Baixista",
+    "categoria": "musico",
+    "foto": "pedro-reis.jpg",
+    "cidades": ["Cássia/MG"],
+    "instrumentos": ["Baixo"],
+    "instagram": "reispedroo",
+    "whatsapp": "35991617686",
+    "tipoWhatsapp": "Pessoal",
+    "enviadoEm": "2026-12-27T12:27:12-03:00",
+    "cadastradoEm": "2026-12-27T12:59:09-03:00"
   }
 ]
