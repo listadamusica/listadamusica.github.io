@@ -171,6 +171,10 @@
   }
   .chip-emoji{font-size:1.1rem; line-height:1; margin-left:-2px; display:inline-flex; align-items:center}
   .emoji-svg{display:inline-block; width:1.38em; height:1.38em; vertical-align:-.24em; flex:none}
+  /* v31.0: card pronto para Stories / Status do WhatsApp após concluir cadastro */
+  .box-stories-suc{margin:14px 0; padding:14px; border:1px solid color-mix(in srgb, var(--accent) 42%, var(--line)); border-radius:14px; background:color-mix(in srgb, var(--accent-soft) 55%, var(--card))}
+  .stories-previa-cad{margin:12px auto 6px; text-align:center}
+  .stories-previa-cad img{max-height:420px; max-width:100%; border-radius:14px; box-shadow:0 8px 24px rgba(0,0,0,.22); border:1px solid var(--line)}
   @media (hover:hover){ .chip:hover{border-color:hsl(var(--h) 45% 62%)} }
   .chip:active{transform:scale(.96)}
   .chip:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
@@ -1333,6 +1337,19 @@
     <h2 id="tsuc" class="ok-titulo" tabindex="-1">✅ <span id="tituloSucesso">Cadastro recebido!</span></h2>
     <p id="textoSucesso"></p>
     <p id="numeroCadastro" class="dica" hidden></p>
+    <div id="boxStoriesSucesso" class="box-stories-suc" hidden>
+      <p style="margin:0 0 4px"><strong>📸 Divulgue que você está na Lista da Música!</strong></p>
+      <p class="dica" style="margin:0 0 10px">Gere agora um card bonito (1080×1920) com sua foto, instrumentos e QR Code — pronto para postar nos Stories do Instagram ou Status do WhatsApp.</p>
+      <div class="acoes" style="margin-top:0">
+        <button id="btnGerarStoriesSuc" class="btn principal pequeno" type="button">📸 Gerar card para Stories / Status</button>
+        <button id="btnCompartilharStoriesSuc" class="btn pequeno" type="button" hidden>📤 Compartilhar</button>
+        <a id="btnBaixarStoriesSuc" class="btn pequeno" download="card-lista-da-musica.png" hidden>⬇️ Baixar imagem (PNG)</a>
+      </div>
+      <p id="stStoriesSuc" class="dica" style="margin:6px 0 0" aria-live="polite"></p>
+      <div id="storiesPreviaSucWrap" class="stories-previa-cad" hidden>
+        <img id="storiesPreviaSucImg" alt="Prévia do card para Stories">
+      </div>
+    </div>
     <div id="boxCriarMusico" class="caixa-aviso convite-musico" hidden>
       <p id="tituloRepetirSucesso"><strong>📋 Também atua em outra categoria?</strong></p>
       <p id="textoRepetirSucesso" style="margin:4px 0 8px">Você pode repetir seu cadastro em outra categoria com o mesmo WhatsApp (ex.: DJ em Artistas/Bandas e locação de som em Empresas ENM). Levamos seus dados básicos e já deixamos o vínculo @ sugerido com aviso ⚠️ para você conferir ou apagar se não quiser.</p>
@@ -1361,7 +1378,7 @@
 
   <footer>
     <div id="creditosRodape" class="creditos">Criado por <strong>Saulo Henrique Fernandes</strong> · <a href="https://www.instagram.com/saulohenriquef" target="_blank" rel="noopener">@saulohenriquef</a></div>
-    Cadastro de Músicos · Lista de Contatos de Músicos · v30.0
+    Cadastro de Músicos · Lista de Contatos de Músicos · v31.0
   </footer>
 </div>
 
@@ -1873,7 +1890,7 @@ const reduzMovimento = () => !!(window.matchMedia && matchMedia("(prefers-reduce
 const rolarPara = (el, bloco) => el.scrollIntoView({block: bloco || "center", behavior: reduzMovimento() ? "auto" : "smooth"});
 
 /* ---------- ajustes ---------- */
-const VERSAO = "v30.0";
+const VERSAO = "v31.0";
 const PAGINA = "Cadastro_Musicos_" + VERSAO;
 // Firebase = o banco onde os cadastros chegam (Firestore). Estes dois dados NÃO são segredos: qualquer página que usa o Firebase os mostra.
 // Quem protege o banco são as regras do Firestore (arquivo Firestore_Regras_Cadastros_v14.rules: publique-as ANTES desta página).
@@ -5988,6 +6005,14 @@ function concluir(payload){
   // guarda o que foi enviado (e de onde veio) antes de limpar o formulário
   ultimoEnviado = payload ? {payload, publicado: edit ? edit.publicado : null, letraLista: edit ? edit.letraLista : "", fotoLista, logoLista, rapido: !!(edit && edit.rapido)} : null;   // v13.2: e a logo
   $("corrigirCadastro").hidden = !payload;
+  if($("boxStoriesSucesso")){
+    $("boxStoriesSucesso").hidden = !payload;
+    if($("storiesPreviaSucWrap")) $("storiesPreviaSucWrap").hidden = true;
+    if($("btnBaixarStoriesSuc")) $("btnBaixarStoriesSuc").hidden = true;
+    if($("btnCompartilharStoriesSuc")) $("btnCompartilharStoriesSuc").hidden = true;
+    if($("stStoriesSuc")) $("stStoriesSuc").textContent = "";
+    storiesBlobCad = null;
+  }
   $("dicaCorrigir").hidden = !payload;
   // v16.0: o número do cadastro com a letra (o WhatsApp tem mais de um) e, depois do ABC, o convite para o cadastro de músico
   const letraEnviada = payload ? letraDoId(payload.id) : "";
@@ -6048,6 +6073,291 @@ function concluir(payload){
   window.scrollTo({top: 0, behavior: reduzMovimento() ? "auto" : "smooth"});
   $("tsuc").focus({preventScroll: true});
 }
+
+
+/* ---------- v31.0: Card pronto para Stories / Status (1080x1920 + QR Code puro JS 100% offline) ---------- */
+function gerarMatrizQrCad(texto){
+  const bytes = [...new TextEncoder().encode(String(texto || ""))];
+  const TAB = [
+    [1,21,16,10,1,16,0,0,[]],[2,25,28,16,1,28,0,0,[6,18]],[3,29,44,26,1,44,0,0,[6,22]],
+    [4,33,64,18,2,32,0,0,[6,26]],[5,37,86,24,2,43,0,0,[6,30]],[6,41,108,16,4,27,0,0,[6,34]],
+    [7,45,124,18,4,31,0,0,[6,22,38]],[8,49,154,22,2,38,2,39,[6,24,42]],
+    [9,53,182,22,3,36,2,37,[6,26,46]],[10,57,216,26,4,43,1,44,[6,28,50]]
+  ];
+  const cfg = TAB.find(t => bytes.length <= t[2] - (t[0] >= 10 ? 3 : 2));
+  if(!cfg) return null;
+  const [ver, N, dataTotal, ecLen, g1Cnt, g1Data, g2Cnt, g2Data, aligns] = cfg;
+  const EXP = new Uint8Array(512), LOG = new Uint8Array(256);
+  for(let i = 0, x = 1; i < 255; i++){ EXP[i] = x; LOG[x] = i; x <<= 1; if(x & 0x100) x ^= 0x11d; }
+  for(let i = 255; i < 512; i++) EXP[i] = EXP[i - 255];
+  const gfMul = (a, b) => (a && b) ? EXP[LOG[a] + LOG[b]] : 0;
+  const rsEncode = (data, deg) => {
+    let gen = [1];
+    for(let i = 0; i < deg; i++){
+      const q = new Array(gen.length + 1).fill(0), r = EXP[i];
+      for(let j = 0; j < gen.length; j++){ q[j] ^= gen[j]; q[j + 1] ^= gfMul(gen[j], r); }
+      gen = q;
+    }
+    const out = new Uint8Array(deg);
+    for(const b of data){
+      const f = b ^ out[0]; out.copyWithin(0, 1); out[deg - 1] = 0;
+      if(f) for(let j = 0; j < deg; j++) out[j] ^= gfMul(gen[j + 1], f);
+    }
+    return out;
+  };
+  const bits = [], push = (v, n) => { for(let i = n - 1; i >= 0; i--) bits.push((v >>> i) & 1); };
+  push(4, 4); push(bytes.length, ver >= 10 ? 16 : 8);
+  bytes.forEach(b => push(b, 8));
+  push(0, Math.min(4, dataTotal * 8 - bits.length));
+  while(bits.length % 8) bits.push(0);
+  const cw = [];
+  for(let i = 0; i < bits.length; i += 8){ let v = 0; for(let j = 0; j < 8; j++) v = (v << 1) | bits[i + j]; cw.push(v); }
+  for(let p = 0; cw.length < dataTotal; p++) cw.push(p % 2 === 0 ? 0xec : 0x11);
+  const dB = [], eB = []; let off = 0;
+  for(let i = 0; i < g1Cnt; i++){ const b = cw.slice(off, off + g1Data); off += g1Data; dB.push(b); eB.push(rsEncode(b, ecLen)); }
+  for(let i = 0; i < g2Cnt; i++){ const b = cw.slice(off, off + g2Data); off += g2Data; dB.push(b); eB.push(rsEncode(b, ecLen)); }
+  const fin = [], maxD = Math.max(g1Data, g2Data);
+  for(let i = 0; i < maxD; i++) dB.forEach(b => { if(i < b.length) fin.push(b[i]); });
+  for(let i = 0; i < ecLen; i++) eB.forEach(e => fin.push(e[i]));
+  const mat = Array.from({length: N}, () => new Int8Array(N).fill(-1));
+  const isF = Array.from({length: N}, () => new Uint8Array(N));
+  const setF = (r, c, v) => { if(r >= 0 && r < N && c >= 0 && c < N){ mat[r][c] = v ? 1 : 0; isF[r][c] = 1; } };
+  [[0, 0], [0, N - 7], [N - 7, 0]].forEach(([r0, c0]) => {
+    for(let dr = -1; dr <= 7; dr++) for(let dc = -1; dc <= 7; dc++){
+      const in7 = dr >= 0 && dr <= 6 && dc >= 0 && dc <= 6;
+      setF(r0 + dr, c0 + dc, in7 && (dr === 0 || dr === 6 || dc === 0 || dc === 6 || (dr >= 2 && dr <= 4 && dc >= 2 && dc <= 4)));
+    }
+  });
+  for(let i = 8; i < N - 8; i++){ setF(6, i, i % 2 === 0); setF(i, 6, i % 2 === 0); }
+  for(const r0 of aligns) for(const c0 of aligns){
+    if(isF[r0][c0]) continue;
+    for(let dr = -2; dr <= 2; dr++) for(let dc = -2; dc <= 2; dc++) setF(r0 + dr, c0 + dc, Math.max(Math.abs(dr), Math.abs(dc)) !== 1);
+  }
+  for(let i = 0; i <= 8; i++){ if(!isF[8][i]) setF(8, i, 0); if(!isF[i][8]) setF(i, 8, 0); }
+  for(let i = 0; i < 8; i++){ setF(8, N - 1 - i, 0); setF(N - 1 - i, 8, 0); }
+  setF(N - 8, 8, 1);
+  if(ver >= 7){
+    let rem = ver; for(let i = 0; i < 12; i++) rem = (rem << 1) ^ ((rem >>> 11) * 0x1f25);
+    const vb = (ver << 12) | rem;
+    for(let i = 0; i < 18; i++){ const b = (vb >>> i) & 1, r = Math.floor(i / 3), c = N - 11 + (i % 3); setF(r, c, b); setF(c, r, b); }
+  }
+  let bi = 0;
+  for(let col = N - 1; col >= 1; col -= 2){
+    if(col === 6) col--;
+    const up = ((col + 1) & 2) === 0;
+    for(let k = 0; k < N; k++){
+      const r = up ? N - 1 - k : k;
+      for(let dc = 0; dc < 2; dc++){
+        const c = col - dc; if(isF[r][c]) continue;
+        mat[r][c] = bi < fin.length * 8 ? ((fin[bi >>> 3] >>> (7 - (bi & 7))) & 1) : 0; bi++;
+      }
+    }
+  }
+  const MASKS = [
+    (r, c) => (r + c) % 2 === 0, (r, c) => r % 2 === 0, (r, c) => c % 3 === 0, (r, c) => (r + c) % 3 === 0,
+    (r, c) => (Math.floor(r / 2) + Math.floor(c / 3)) % 2 === 0, (r, c) => ((r * c) % 2 + (r * c) % 3) === 0,
+    (r, c) => (((r * c) % 2 + (r * c) % 3) % 2) === 0, (r, c) => (((r + c) % 2 + (r * c) % 3) % 2) === 0
+  ];
+  const cA = [[8,0],[8,1],[8,2],[8,3],[8,4],[8,5],[8,7],[8,8],[7,8],[5,8],[4,8],[3,8],[2,8],[1,8],[0,8]];
+  const cB = [[N-1,8],[N-2,8],[N-3,8],[N-4,8],[N-5,8],[N-6,8],[N-7,8],[8,N-8],[8,N-7],[8,N-6],[8,N-5],[8,N-4],[8,N-3],[8,N-2],[8,N-1]];
+  let best = null, bestPen = Infinity;
+  for(let m = 0; m < 8; m++){
+    const g = mat.map((row, r) => row.map((v, c) => isF[r][c] ? v : (MASKS[m](r, c) ? v ^ 1 : v)));
+    let rem = m; for(let i = 0; i < 10; i++) rem = (rem << 1) ^ ((rem >>> 9) * 0x537);
+    const fmt = ((m << 10) | rem) ^ 0x5412;
+    for(let i = 0; i < 15; i++){ const bit = (fmt >>> (14 - i)) & 1; g[cA[i][0]][cA[i][1]] = bit; g[cB[i][0]][cB[i][1]] = bit; }
+    let pen = 0, dark = 0;
+    for(let r = 0; r < N; r++){
+      let rR = 1, rC = 1;
+      for(let c = 0; c < N; c++){
+        if(g[r][c]) dark++;
+        if(c > 0){ if(g[r][c] === g[r][c-1]) rR++; else { if(rR >= 5) pen += rR - 2; rR = 1; } }
+        if(c > 0){ if(g[c][r] === g[c-1][r]) rC++; else { if(rC >= 5) pen += rC - 2; rC = 1; } }
+        if(r > 0 && c > 0 && g[r][c] === g[r-1][c] && g[r][c] === g[r][c-1] && g[r][c] === g[r-1][c-1]) pen += 3;
+      }
+      if(rR >= 5) pen += rR - 2; if(rC >= 5) pen += rC - 2;
+    }
+    pen += Math.floor(Math.abs(dark * 100 / (N * N) - 50) / 5) * 10;
+    if(pen < bestPen){ bestPen = pen; best = g; }
+  }
+  return best;
+}
+let storiesBlobCad = null, storiesUrlCad = "", storiesArqCad = "card-lista-da-musica.png";
+async function gerarCardStoriesSucesso(){
+  if(!ultimoEnviado || !ultimoEnviado.payload || !ultimoEnviado.payload.contato) return;
+  const c = ultimoEnviado.payload.contato;
+  const stEl = $("stStoriesSuc"), wrap = $("storiesPreviaSucWrap"), imgEl = $("storiesPreviaSucImg");
+  const btBx = $("btnBaixarStoriesSuc"), btCp = $("btnCompartilharStoriesSuc");
+  stEl.textContent = "Gerando imagem 1080×1920…";
+  const W = 1080, H = 1920;
+  const cv = document.createElement("canvas");
+  cv.width = W; cv.height = H;
+  const ctx = cv.getContext("2d");
+  const rr = (x, y, w, h, r) => {
+    ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+  };
+  const cat = c.categoria || "musico";
+  const pal = cat === "artista"
+    ? {bg1: "#1b102c", bg2: "#2e1650", bg3: "#130b20", glow: "rgba(168,85,247,.34)", acc: "#c084fc", sub: "Estamos na Lista da Música!"}
+    : cat === "empresa"
+    ? {bg1: "#0c1830", bg2: "#162d59", bg3: "#091020", glow: "rgba(79,115,232,.34)", acc: "#60a5fa", sub: "Nossa empresa está na Lista da Música!"}
+    : {bg1: "#1c130d", bg2: "#342012", bg3: "#120c08", glow: "rgba(217,107,31,.36)", acc: "#f59e0b", sub: "Acabei de entrar na Lista da Música!"};
+
+  const grad = ctx.createLinearGradient(0, 0, W, H);
+  grad.addColorStop(0, pal.bg1); grad.addColorStop(.52, pal.bg2); grad.addColorStop(1, pal.bg3);
+  ctx.fillStyle = grad; ctx.fillRect(0, 0, W, H);
+  const rad = ctx.createRadialGradient(W / 2, 540, 40, W / 2, 540, 520);
+  rad.addColorStop(0, pal.glow); rad.addColorStop(1, "rgba(0,0,0,0)");
+  ctx.fillStyle = rad; ctx.fillRect(0, 0, W, H);
+  ctx.strokeStyle = "rgba(255,255,255,.12)"; ctx.lineWidth = 3;
+  rr(48, 48, W - 96, H - 96, 48); ctx.stroke();
+
+  ctx.font = "800 32px system-ui,-apple-system,Segoe UI,sans-serif";
+  const tit = "🎶 LISTA DA MÚSICA";
+  const wt = ctx.measureText(tit).width + 64;
+  ctx.fillStyle = "rgba(255,255,255,.1)";
+  rr((W - wt) / 2, 118, wt, 68, 34); ctx.fill();
+  ctx.strokeStyle = pal.acc; ctx.lineWidth = 2; ctx.stroke();
+  ctx.fillStyle = "#fff"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  ctx.fillText(tit, W / 2, 154);
+  ctx.font = "600 34px system-ui,-apple-system,Segoe UI,sans-serif";
+  ctx.fillStyle = "rgba(255,255,255,.84)";
+  ctx.fillText(pal.sub, W / 2, 240);
+
+  const cx = W / 2, cy = 490, rAv = 175;
+  ctx.save();
+  ctx.beginPath(); ctx.arc(cx, cy, rAv + 12, 0, Math.PI * 2);
+  ctx.strokeStyle = pal.acc; ctx.lineWidth = 7; ctx.stroke();
+  ctx.beginPath(); ctx.arc(cx, cy, rAv, 0, Math.PI * 2); ctx.clip();
+  const srcFoto = ultimoEnviado.payload.fotoJpegBase64
+    ? ("data:image/jpeg;base64," + ultimoEnviado.payload.fotoJpegBase64)
+    : (ultimoEnviado.fotoLista ? ("fotos/" + encodeURIComponent(ultimoEnviado.fotoLista)) : "");
+  const imgFoto = await new Promise(res => {
+    if(!srcFoto){ res(null); return; }
+    const im = new Image(); im.crossOrigin = "anonymous";
+    im.onload = () => res(im); im.onerror = () => res(null); im.src = srcFoto;
+  });
+  if(imgFoto){
+    const esc = Math.max((rAv * 2) / imgFoto.width, (rAv * 2) / imgFoto.height);
+    const dw = imgFoto.width * esc, dh = imgFoto.height * esc;
+    ctx.drawImage(imgFoto, cx - dw / 2, cy - dh / 2, dw, dh);
+  }else{
+    ctx.fillStyle = "hsl(24 65% 32%)"; ctx.fillRect(cx - rAv, cy - rAv, rAv * 2, rAv * 2);
+    const partes = String(c.nome || "?").replace(/\(.*?\)/g, "").trim().split(/\s+/).filter(Boolean);
+    const ini = ((partes[0] || "?")[0] + (partes.length > 1 ? partes[partes.length - 1][0] : "")).toUpperCase();
+    ctx.fillStyle = "#fff"; ctx.font = "800 132px system-ui,-apple-system,Segoe UI,sans-serif";
+    ctx.fillText(ini, cx, cy + 6);
+  }
+  ctx.restore();
+
+  let yCur = 740;
+  ctx.fillStyle = "#fff"; ctx.font = "800 66px system-ui,-apple-system,Segoe UI,sans-serif";
+  const palNome = String(c.nome || "").trim().split(/\s+/);
+  const linhasN = []; let curN = "";
+  for(const p of palNome){
+    const t = curN ? curN + " " + p : p;
+    if(ctx.measureText(t).width <= W - 160) curN = t;
+    else { if(curN) linhasN.push(curN); curN = p; if(linhasN.length >= 1) break; }
+  }
+  if(curN && linhasN.length < 2) linhasN.push(curN);
+  linhasN.forEach(l => { ctx.fillText(l, W / 2, yCur); yCur += 78; });
+  if(c.referencia){
+    ctx.font = "500 36px system-ui,-apple-system,Segoe UI,sans-serif";
+    ctx.fillStyle = "rgba(255,255,255,.78)";
+    ctx.fillText(String(c.referencia).slice(0, 48), W / 2, yCur + 4);
+    yCur += 56;
+  }
+  const cids = (c.cidades || []).join(" · ");
+  if(cids){
+    ctx.font = "600 36px system-ui,-apple-system,Segoe UI,sans-serif";
+    ctx.fillStyle = pal.acc;
+    ctx.fillText("📍 " + cids.slice(0, 48), W / 2, yCur + 16);
+    yCur += 76;
+  }else yCur += 24;
+
+  const tagsCard = cat === "empresa"
+    ? (c.categoriasEmpresa || []).map(n => ({nome: n, h: AJ.infoCategoriaEmpresa(n).matiz}))
+    : cat === "artista"
+    ? [c.tipoArtista, ...(c.instrumentos || [])].filter(Boolean).map((n, i) => ({nome: n, h: i === 0 && c.tipoArtista ? AJ.infoTipo(n).matiz : AJ.infoInstrumento(n).matiz}))
+    : (c.instrumentos || []).map(n => ({nome: n, h: AJ.infoInstrumento(n).matiz}));
+  if(tagsCard.length){
+    ctx.font = "700 32px system-ui,-apple-system,Segoe UI,sans-serif";
+    const gap = 16, alt = 60, maxW = W - 180, linhas = [[]]; let curW = 0;
+    tagsCard.slice(0, 8).forEach(tg => {
+      const tw = ctx.measureText(tg.nome).width + 48;
+      if(curW && curW + gap + tw > maxW && linhas.length < 3){ linhas.push([]); curW = 0; }
+      if(linhas.length <= 3){ linhas[linhas.length - 1].push({...tg, w: tw}); curW += (curW ? gap : 0) + tw; }
+    });
+    linhas.forEach(linha => {
+      const totW = linha.reduce((s, x) => s + x.w, 0) + gap * Math.max(0, linha.length - 1);
+      let x = (W - totW) / 2;
+      linha.forEach(tg => {
+        ctx.fillStyle = "hsl(" + tg.h + " 62% 28%)";
+        ctx.strokeStyle = "hsl(" + tg.h + " 75% 62%)"; ctx.lineWidth = 2.5;
+        rr(x, yCur, tg.w, alt, 30); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = "#fff"; ctx.fillText(tg.nome, x + tg.w / 2, yCur + alt / 2 + 2);
+        x += tg.w + gap;
+      });
+      yCur += alt + 18;
+    });
+  }
+  if(c.instagram){
+    yCur += 22;
+    ctx.font = "600 34px system-ui,-apple-system,Segoe UI,sans-serif";
+    ctx.fillStyle = "rgba(255,255,255,.88)";
+    ctx.fillText("@" + String(c.instagram).replace(/^@/, ""), W / 2, yCur);
+  }
+
+  const urlLista = /^https?:$/i.test(location.protocol) ? new URL("./", location.href).href : "https://listadamusica.github.io/";
+  const boxY = 1360, boxW = W - 180, boxH = 420, boxX = 90;
+  ctx.fillStyle = "#ffffff"; rr(boxX, boxY, boxW, boxH, 36); ctx.fill();
+  const qr = gerarMatrizQrCad(urlLista);
+  if(qr){
+    const N = qr.length, quiet = 2, qrTam = 316, cell = qrTam / (N + quiet * 2);
+    const qx = boxX + 52, qy = boxY + (boxH - qrTam) / 2;
+    ctx.fillStyle = "#111827";
+    for(let r = 0; r < N; r++) for(let col = 0; col < N; col++)
+      if(qr[r][col]) ctx.fillRect(qx + (col + quiet) * cell, qy + (r + quiet) * cell, Math.ceil(cell), Math.ceil(cell));
+  }
+  const txX = boxX + 410;
+  ctx.textAlign = "left";
+  ctx.fillStyle = "#18181b"; ctx.font = "800 38px system-ui,-apple-system,Segoe UI,sans-serif";
+  ctx.fillText("Conheça a Lista da Música", txX, boxY + 132);
+  ctx.font = "500 30px system-ui,-apple-system,Segoe UI,sans-serif"; ctx.fillStyle = "#52525b";
+  ctx.fillText("Aponte a câmera para o QR Code", txX, boxY + 194);
+  ctx.fillText("ou acesse pelo navegador:", txX, boxY + 236);
+  ctx.font = "700 31px system-ui,-apple-system,Segoe UI,sans-serif"; ctx.fillStyle = "#d96b1f";
+  ctx.fillText((location.hostname || "listadamusica.github.io"), txX, boxY + 306);
+
+  ctx.textAlign = "center"; ctx.font = "500 26px system-ui,-apple-system,Segoe UI,sans-serif";
+  ctx.fillStyle = "rgba(255,255,255,.55)";
+  ctx.fillText("Músicos · Artistas & Bandas · Empresas da Música", W / 2, H - 84);
+
+  try{
+    if(storiesUrlCad){ URL.revokeObjectURL(storiesUrlCad); storiesUrlCad = ""; }
+    const blob = await new Promise(res => cv.toBlob(res, "image/png"));
+    storiesBlobCad = blob;
+    storiesArqCad = "card-stories-" + (slug(c.nome) || "lista-da-musica") + ".png";
+    storiesUrlCad = URL.createObjectURL(blob);
+    imgEl.src = storiesUrlCad;
+    wrap.hidden = false;
+    btBx.href = storiesUrlCad; btBx.download = storiesArqCad; btBx.hidden = false;
+    const podeShare = !!(navigator.share && navigator.canShare && typeof File === "function" &&
+      navigator.canShare({files: [new File([blob], storiesArqCad, {type: "image/png"})]}));
+    btCp.hidden = !podeShare;
+    stEl.textContent = "Card pronto! Baixe ou compartilhe nos Stories do Instagram ou Status do WhatsApp.";
+  }catch(e){
+    stEl.textContent = "Não consegui gerar a imagem neste navegador.";
+  }
+}
+if($("btnGerarStoriesSuc")) $("btnGerarStoriesSuc").addEventListener("click", gerarCardStoriesSucesso);
+if($("btnCompartilharStoriesSuc")) $("btnCompartilharStoriesSuc").addEventListener("click", async () => {
+  if(!storiesBlobCad || !navigator.share) return;
+  try{
+    await navigator.share({title: "Estou na Lista da Música!", files: [new File([storiesBlobCad], storiesArqCad, {type: "image/png"})]});
+  }catch(e){}
+});
 
 function zerarTudo(){
   idSemWhats = ""; idTentado = "";
@@ -7241,4 +7551,4 @@ funilCadastro.iniciar();
 </script>
 </body>
 </html>
-<!-- Arquivo: Cadastro_Musicos_v30.0.html -->
+<!-- Arquivo: Cadastro_Musicos_v31.0.html -->
