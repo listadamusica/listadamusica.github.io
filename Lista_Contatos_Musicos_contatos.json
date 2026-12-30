@@ -1480,5 +1480,18 @@
     "tipoWhatsapp": "Pessoal",
     "enviadoEm": "2026-12-27T12:27:12-03:00",
     "cadastradoEm": "2026-12-27T12:59:09-03:00"
+  },
+  {
+    "nome": "Alan Queiroz",
+    "categoria": "artista",
+    "foto": "alan-queiroz.jpg",
+    "cidades": ["Itaú de Minas/MG"],
+    "instrumentos": [],
+    "selos": ["ABC"],
+    "abcDisponibilidade": "nao",
+    "instagram": "alantqueiroz",
+    "whatsapp": "35991834536",
+    "tipoWhatsapp": "Comercial",
+    "cadastradoEm": "2026-12-30T13:43:54-03:00"
   }
 ]
