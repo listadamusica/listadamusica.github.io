@@ -1346,7 +1346,7 @@
     <div id="status" class="status"></div>
     A ordem começa aleatória a cada abertura. Você pode ordenar por localização (ela fica só no seu aparelho) ou em ordem alfabética (A–Z).
     <div id="creditosRodape" class="creditos">Criado por <strong>Saulo Henrique Fernandes</strong> · <a href="https://www.instagram.com/saulohenriquef" target="_blank" rel="noopener">@saulohenriquef</a></div>
-    Lista de Contatos de Músicos · v49.1
+    Lista de Contatos de Músicos · v50.0
   </footer>
 </div>
 
@@ -2075,21 +2075,61 @@ function distanciaDe(c){
   return Math.min(...c.coords.map(p => distKm([ref.lat, ref.lon], p)));
 }
 
-// v39.0: ordem alfabética (A–Z) quando ativa; senão sorteia e, se houver localização (GPS ou cidade de referência), ordena por distância
+// v50.0: ordenação leve por disponibilidade dentro da mesma cidade (ou na abertura sem GPS)
+// - Faixa 0: Livres (sem selo IFC/ABC) misturados com Verdes (IFC/ABC verde), com leve priorização para Livres (PESO_VERDE_ORDEM = 0.22 -> ~70% livres na frente, mas verdes continuam aparecendo no topo de forma orgânica)
+// - Faixa 1: Amarelos (IFC/ABC raramente), embaralhados entre si — sempre antes dos Vermelhos
+// - Faixa 2: Vermelhos (IFC/ABC não aceita free-lance), embaralhados entre si — sempre por último dentro da mesma cidade
+const PESO_VERDE_ORDEM = 0.22;   // 0 = totalmente igual; 0.22 = leve prioridade para não-IFC sem criar barreira artificial
+function aleatorio01(){
+  const buf = new Uint32Array(1);
+  crypto.getRandomValues(buf);
+  return buf[0] / 4294967296;
+}
+function faixaDisponibilidadeOrdem(c){
+  if(!c) return {faixa: 0, bias: 0};
+  const selos = Array.isArray(c.selos) ? c.selos : [];
+  const ehMusico = c.categoria === "musico";
+  const ehArtFreelance = c.categoria === "artista" && (c.instrumentos || []).length > 0 && ["sim", "raramente"].includes(c.abcDisponibilidade);
+  if(!ehMusico && !ehArtFreelance) return {faixa: 0, bias: 0};
+
+  const temIfc = ehMusico && selos.includes("IFC");
+  const temAbcMembro = ehMusico && selos.includes("ABC");
+  const dIfc = temIfc ? (c.ifcDisponibilidade || "sim") : "";
+  const dAbc = (temAbcMembro || ehArtFreelance) ? (c.abcDisponibilidade || "sim") : "";
+
+  // Vermelho ("nao") sempre por último dentro da mesma cidade
+  if(dIfc === "nao" || dAbc === "nao") return {faixa: 2, bias: 0};
+  // Amarelo ("raramente") sempre depois dos livres/verdes e antes dos vermelhos
+  if(dIfc === "raramente" || dAbc === "raramente") return {faixa: 1, bias: 0};
+  // Verde ("sim"): misturado com os livres, apenas com uma leve priorização pros não-IFC
+  if(dIfc === "sim" || dAbc === "sim") return {faixa: 0, bias: PESO_VERDE_ORDEM};
+  // Disponibilidade Total (livre)
+  return {faixa: 0, bias: 0};
+}
+
+// v39.0 / v50.0: ordem alfabética (A–Z) quando ativa; senão sorteia com ordenação leve por disponibilidade dentro da mesma cidade
 function ordenar(){
   if(ordemAlfabetica){
     return CONTATOS.slice().sort((a, b) => String(a.nome || "").localeCompare(String(b.nome || ""), "pt-BR", {sensitivity: "base"}));
   }
   const base = embaralhar(CONTATOS);
-  if(!pontoRef()) return base;
-  const chave = c => {
+  const temRef = !!pontoRef();
+  const chaveDist = c => {
+    if(!temRef) return 0;
     const d = distanciaDe(c);
-    return (FAIXA_KM > 0 && isFinite(d)) ? Math.floor(d / FAIXA_KM) : d;
+    if(!isFinite(d)) return Infinity;
+    if(FAIXA_KM > 0) return Math.floor(d / FAIXA_KM);
+    return c.coordsExatas ? d : Math.round(d * 100);   // mesma cidade empata exatamente (precisão de ~10 m)
   };
-  const k = new Map(base.map(c => [c, chave(c)]));
+  const meta = new Map(base.map(c => {
+    const disp = faixaDisponibilidadeOrdem(c);
+    return [c, {d: chaveDist(c), faixa: disp.faixa, score: aleatorio01() + disp.bias}];
+  }));
   return base.sort((x, y) => {
-    const a = k.get(x), b = k.get(y);
-    return a === b ? 0 : (a < b ? -1 : 1);
+    const a = meta.get(x), b = meta.get(y);
+    if(a.d !== b.d) return a.d < b.d ? -1 : 1;
+    if(a.faixa !== b.faixa) return a.faixa - b.faixa;
+    return a.score - b.score;
   });
 }
 
@@ -7020,4 +7060,4 @@ iniciar();
 </script>
 </body>
 </html>
-<!-- Arquivo: Lista_Contatos_Musicos_v49.1.html -->
+<!-- Arquivo: Lista_Contatos_Musicos_v50.0.html -->
