@@ -155,6 +155,93 @@
   .modal-stories{max-width:420px; text-align:center}
   .stories-previa-wrap{margin:10px auto; max-height:60vh; display:flex; justify-content:center; align-items:center}
   .stories-previa-img{max-height:58vh; max-width:100%; width:auto; border-radius:14px; box-shadow:0 10px 30px rgba(0,0,0,.28); border:1px solid var(--line)}
+
+  /* ---------- v49.0 #4: selo discreto "Novo" (cadastros dos últimos 7 dias) ---------- */
+  .selo-novo{
+    display:inline-flex; align-items:center; gap:3px; vertical-align:middle; margin-left:5px;
+    padding:1px 8px; border-radius:999px; font-size:.69rem; font-weight:800; letter-spacing:.02em;
+    background:#dcfce7; color:#15803d; border:1px solid #86efac;
+  }
+  @media (prefers-color-scheme: dark){
+    .selo-novo{background:#123524; color:#86efac; border-color:#22643d}
+  }
+
+  /* ---------- v49.0 #2: Modo Cartão de Visita / Link na Bio (?c=usuario) ---------- */
+  html.modo-cartao-visita .lateral,
+  html.modo-cartao-visita #tituloLista,
+  html.modo-cartao-visita #bannerCompartilhado{display:none !important}
+  html.modo-cartao-visita .wrap{
+    display:block !important; max-width:580px !important; margin:0 auto; padding:18px 14px 44px !important;
+  }
+  html.modo-cartao-visita .resultados{max-width:560px; margin:0 auto}
+  html.modo-cartao-visita #lista{display:block !important}
+  .visita-topo{
+    display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;
+    margin:0 0 12px; padding:0 4px;
+  }
+  .visita-marca{
+    display:inline-flex; align-items:center; gap:6px; padding:4px 11px; border-radius:999px;
+    background:var(--accent-soft); color:var(--accent); border:1px solid color-mix(in srgb, var(--accent) 32%, var(--line));
+    font-size:.78rem; font-weight:800; letter-spacing:.03em; text-decoration:none;
+  }
+  .visita-ver-todos-topo{
+    border:1px solid var(--line); background:var(--card); color:var(--muted); border-radius:999px;
+    padding:5px 12px; font:inherit; font-size:.8rem; font-weight:650; cursor:pointer;
+  }
+  .visita-ver-todos-topo:hover{border-color:var(--accent); color:var(--accent)}
+  li.card.card-visita{
+    position:relative;
+    grid-template-columns:1fr !important; justify-items:center; text-align:center;
+    padding:26px 20px 22px !important; border-radius:22px !important;
+    border:1.5px solid color-mix(in srgb, var(--accent) 35%, var(--line)) !important;
+    box-shadow:0 12px 34px rgba(29,27,22,.10);
+  }
+  li.card.card-visita .coluna-foto{display:flex; flex-direction:column; align-items:center; width:auto}
+  li.card.card-visita .avatar{
+    width:112px !important; height:112px !important; font-size:2.2rem !important;
+    box-shadow:0 0 0 4px var(--card), 0 0 0 7px color-mix(in srgb, var(--accent) 45%, var(--line)), 0 8px 20px rgba(0,0,0,.14);
+  }
+  li.card.card-visita > div:nth-of-type(2){width:100%}
+  li.card.card-visita .name{font-size:1.38rem !important; padding-right:0 !important; justify-content:center}
+  li.card.card-visita .line{justify-content:center; font-size:.95rem; margin-top:6px}
+  li.card.card-visita .tags{justify-content:center; margin-top:11px; gap:7px}
+  li.card.card-visita .tag{font-size:.84rem; padding:4px 12px}
+  li.card.card-visita .hashtags{justify-content:center; margin-top:10px}
+  li.card.card-visita .obs{text-align:left; margin-top:12px}
+  li.card.card-visita .actions{justify-content:center; margin-top:16px; gap:9px}
+  li.card.card-visita .actions .btn{min-height:42px; padding:9px 15px; font-size:.94rem}
+  li.card.card-visita .fones{text-align:left; width:100%}
+  li.card.card-visita .perfil{text-align:left; width:100%; margin-top:14px}
+  li.card.card-visita .perfil-btn-foto{display:none !important}
+  li.card.card-visita .card-topo{justify-content:center}
+  li.card.card-visita .card-util{position:absolute; top:14px; right:14px}
+  .visita-extras{
+    grid-column:1 / -1; width:100%; display:flex; flex-wrap:wrap; justify-content:center; gap:8px;
+    margin-top:14px; padding-top:14px; border-top:1px dashed var(--line);
+  }
+  .visita-extra-btn{
+    display:inline-flex; align-items:center; justify-content:center; gap:6px;
+    padding:8px 13px; border-radius:11px; border:1px solid var(--line); background:var(--bg);
+    color:var(--text); font:inherit; font-size:.84rem; font-weight:650; cursor:pointer;
+  }
+  .visita-extra-btn:hover{border-color:var(--accent); color:var(--accent); background:var(--accent-soft)}
+  .visita-extra-btn svg{width:15px; height:15px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round}
+  .visita-rodape{
+    margin:16px 0 8px; padding:16px 18px; border-radius:16px;
+    border:1px solid var(--line); background:var(--card); text-align:center;
+    display:grid; gap:10px; justify-items:center;
+  }
+  .visita-rodape p{margin:0; font-size:.88rem; color:var(--muted); line-height:1.45}
+  .visita-rodape-acoes{display:flex; flex-wrap:wrap; justify-content:center; gap:8px}
+  .visita-rodape-btn{
+    border:1px solid var(--accent); background:var(--accent); color:#fff; border-radius:999px;
+    padding:9px 18px; font:inherit; font-size:.88rem; font-weight:700; cursor:pointer; text-decoration:none;
+  }
+  .visita-rodape-btn.sec{background:transparent; color:var(--accent)}
+  .visita-rodape-btn:hover{filter:brightness(.95)}
+  @media (prefers-color-scheme: dark){
+    li.card.card-visita{box-shadow:0 12px 34px rgba(0,0,0,.38)}
+  }
   .btn-stories-share{width:100%; margin-top:6px}
   .destaque-editar-acoes{display:flex; flex-wrap:wrap; gap:8px; align-items:center}
   /* etiquetas de instrumento: cada instrumento tem a sua cor (--h = matiz, definido no script) e o seu tom:
@@ -1220,8 +1307,19 @@
       <button id="sairEquipe" class="shuffle" type="button">Ver a lista inteira</button>
     </span>
   </div>
+  <div id="visitaTopo" class="visita-topo" hidden>
+    <a class="visita-marca" href="./" id="visitaMarcaLink">🎶 LISTA DA MÚSICA · Cartão de Visita</a>
+    <button id="visitaVerTodosTopo" class="visita-ver-todos-topo" type="button">📋 Ver lista completa</button>
+  </div>
   <p id="outrasAbas" class="outras-abas" hidden></p>
   <ul id="lista"></ul>
+  <div id="visitaRodape" class="visita-rodape" hidden>
+    <p>Este perfil faz parte da <strong>Lista de Contatos de Músicos</strong> — encontre músicos, artistas, bandas e empresas da música na sua região.</p>
+    <div class="visita-rodape-acoes">
+      <button id="visitaVerLista" class="visita-rodape-btn" type="button">📋 Ver a lista completa</button>
+      <a id="visitaEditar" class="visita-rodape-btn sec" href="cadastro.html#editar" rel="noopener">✏️ É você? Editar cadastro</a>
+    </div>
+  </div>
   <div id="maisBox" class="mais-box" hidden>
     <button id="btnMais" class="shuffle" type="button">Mostrar mais</button>
     <div id="maisSentinela" aria-hidden="true" style="height:1px;width:100%"></div>
@@ -1246,7 +1344,7 @@
     <div id="status" class="status"></div>
     A ordem começa aleatória a cada abertura. Você pode ordenar por localização (ela fica só no seu aparelho) ou em ordem alfabética (A–Z).
     <div id="creditosRodape" class="creditos">Criado por <strong>Saulo Henrique Fernandes</strong> · <a href="https://www.instagram.com/saulohenriquef" target="_blank" rel="noopener">@saulohenriquef</a></div>
-    Lista de Contatos de Músicos · v48.0
+    Lista de Contatos de Músicos · v49.0
   </footer>
 </div>
 
@@ -3430,7 +3528,10 @@ window.addEventListener("resize", () => { if(window.innerWidth !== larguraShare)
 function sairContatoCompartilhado(atualizarUrl = true){
   if(!contatoCompartilhado) return;
   contatoCompartilhado = null;
+  document.documentElement.classList.remove("modo-cartao-visita");
   $("bannerCompartilhado").hidden = true;
+  if($("visitaTopo")) $("visitaTopo").hidden = true;
+  if($("visitaRodape")) $("visitaRodape").hidden = true;
   if(atualizarUrl){
     try{
       const u = new URL(location.href);
@@ -4223,6 +4324,18 @@ let nomesInstr = new Map();
 let infoFiltros = new Map();   // chave -> {nome, qtd} dos botões de filtro da aba (as sugestões da busca usam)
 let categoriaAtiva = "musico";
 let soNaoFixos = false;        // v27.4: mostra só músicos livres (remove quem tem selo IFC ou ABC)
+let soNovos7d = false;         // v49.0 #4: mostra apenas cadastros dos últimos 7 dias
+const MS_NOVO_7D = 7 * 86400000;
+function ehNovo7d(c){
+  if(!c || ehFmm(c)) return false;
+  const ref = c.cadastradoEm || c.enviadoEm;
+  if(!ref) return false;
+  const ts = Date.parse(ref);
+  if(!Number.isFinite(ts)) return false;
+  const diff = Date.now() - ts;
+  return diff >= -3600000 && diff <= MS_NOVO_7D;
+}
+const passaNovo7d = c => !soNovos7d || ehNovo7d(c);
 const AREAS_MUSICO = ["instrumentos", "servicos"];
 const areasMusicoAtivas = new Set(AREAS_MUSICO);
 const ehServicoLista = nome => AJ.ehFuncao(nome);   // instrumento ou função: vem do catálogo (Lista_Contatos_Musicos_atuacoes.json; sem ele, a tabela do AJ)
@@ -4314,6 +4427,8 @@ function atualizarChips(){
   });
   const btnLivre = $("areas-rail").querySelector(".chip-livre");
   if(btnLivre) btnLivre.setAttribute("aria-pressed", String(soNaoFixos));
+  const btnNovo = $("areas-rail").querySelector(".chip-novos7d");
+  if(btnNovo) btnNovo.setAttribute("aria-pressed", String(soNovos7d));
 }
 
 function atualizarFades(rail = $("filtros-rail"), caixa = $("filtros")){   // sombra nas pontas da fileira quando ela rola para o lado (celular)
@@ -4347,6 +4462,7 @@ function limparTudo(){
   sairEquipeCompartilhada();
   soFavoritos = false;
   soNaoFixos = false;
+  soNovos7d = false;
   $("busca").value = "";
   filtroInstr.clear();
   AREAS_MUSICO.forEach(area => areasMusicoAtivas.add(area));
@@ -4462,9 +4578,30 @@ function montarFiltros(){
   });
   areaRail.appendChild(bLivre);
 
+  // v49.0 #4: filtro rápido "🆕 Novos" (apenas últimos 7 dias) — aparece em qualquer aba que tenha novos
+  const qtdNovos7d = contatos.filter(ehNovo7d).length;
+  if(categoriaAtiva !== "musico") areaRail.textContent = "";
+  if(qtdNovos7d > 0){
+    const bNovo = criarChip("🆕 Novos", qtdNovos7d, 145, "", 1);
+    bNovo.classList.add("chip-novos7d");
+    bNovo.title = "Mostra apenas cadastros dos últimos 7 dias";
+    bNovo.addEventListener("click", () => {
+      sairContatoCompartilhado();
+      sairEquipeCompartilhada();
+      if(soFavoritos){ soFavoritos = false; atualizarUiFavs(); }
+      soNovos7d = !soNovos7d;
+      atualizarChips(); render(); voltarAoInicio();
+    });
+    areaRail.appendChild(bNovo);
+  }else if(soNovos7d){
+    soNovos7d = false;
+  }
+
   const rail = $("filtros-rail");
   rail.textContent = "";
-  $("atuacoes").hidden = categoriaAtiva !== "musico";
+  const titAtu = $("atuacoes").querySelector(".filtros-titulo");
+  if(titAtu) titAtu.textContent = categoriaAtiva === "musico" ? "Atuações" : "Destaques";
+  $("atuacoes").hidden = categoriaAtiva !== "musico" && qtdNovos7d === 0;
   const topoSpan = $("filtros").querySelector(".filtros-topo span");
 
   if(categoriaAtiva === "musico"){
@@ -4664,9 +4801,10 @@ function montarPerfil(c, alvo){
 // estado = quais cartões estão com o telefone ou o perfil aberto (o balão tem o seu, separado da lista)
 function criarCartao(c, estado = abertos, noBalao = false){
   const mostraTipo = (noBalao || soFavoritos || !!equipeCompartilhada || !!contatoCompartilhado) ? c.categoria === "artista" : categoriaAtiva === "artista";   // tipo de artista vira etiqueta
+  const ehVisita = !noBalao && !!contatoCompartilhado && c === contatoCompartilhado;
   const li = document.createElement("li");
   const destacado = !noBalao && !!contatoDestacado && c === contatoDestacado;
-  li.className = "card" + (destacado ? " destacado" : "");
+  li.className = "card" + (destacado ? " destacado" : "") + (ehVisita ? " card-visita" : "");
   const idCard = ++proximoId;
 
   const av = criarAvatar(c);
@@ -4731,6 +4869,13 @@ function criarCartao(c, estado = abertos, noBalao = false){
       });
     }
   });
+  if(ehNovo7d(c)){
+    const spNovo = document.createElement("span");
+    spNovo.className = "selo-novo";
+    spNovo.textContent = "✨ Novo";
+    spNovo.title = "Cadastrado na lista nos últimos 7 dias";
+    nome.appendChild(spNovo);
+  }
 
   const local = document.createElement("div");
   local.className = "line";
@@ -5292,7 +5437,7 @@ function criarCartao(c, estado = abertos, noBalao = false){
       if(aberto) montarPerfil(c, perfil);
       else if(videoAtivo && perfil.contains(videoAtivo.caixa)) fecharVideo();
     };
-    aplicarPerfil(estado.perfil.has(c));
+    aplicarPerfil(ehVisita || estado.perfil.has(c));
     bp.addEventListener("click", () => {
       const abrir = perfil.hidden;
       if(abrir) estado.perfil.add(c); else estado.perfil.delete(c);
@@ -5303,6 +5448,30 @@ function criarCartao(c, estado = abertos, noBalao = false){
   }
 
   li.append(colunaFoto, corpo);
+  if(ehVisita){
+    const ex = document.createElement("div");
+    ex.className = "visita-extras";
+    const temVcfVisita = !!whatsDoCartao(c) || (Array.isArray(c.telefones) && c.telefones.length > 0) || (c.categoria === "empresa" && !!(c.endereco || c.localizacao));
+    if(temVcfVisita){
+      const bVcf = document.createElement("button");
+      bVcf.type = "button"; bVcf.className = "visita-extra-btn";
+      bVcf.appendChild(criarIcone("i-vcard"));
+      bVcf.append("Salvar na agenda (.vcf)");
+      bVcf.addEventListener("click", () => baixarVCard(c));
+      ex.appendChild(bVcf);
+    }
+    const bSt = document.createElement("button");
+    bSt.type = "button"; bSt.className = "visita-extra-btn";
+    bSt.textContent = "📸 Card Stories";
+    bSt.addEventListener("click", () => abrirCardStories(c));
+    ex.appendChild(bSt);
+    const bSh = document.createElement("button");
+    bSh.type = "button"; bSh.className = "visita-extra-btn";
+    bSh.textContent = "🔗 Compartilhar";
+    bSh.addEventListener("click", () => abrirBalaoCompartilhar(bSh, c));
+    ex.appendChild(bSh);
+    li.append(ex);
+  }
   if(perfil) li.append(perfil);
   if(destacado && destaqueComEditar){
     const barEd = document.createElement("div");
@@ -5691,7 +5860,7 @@ function render(){
   $("filtros-rail").setAttribute("aria-label", categoriaAtiva === "artista"
     ? "Filtrar por tipo de projeto"
     : "Filtrar por instrumento ou função profissional");
-  $("atuacoes").hidden = categoriaAtiva !== "musico";
+  $("atuacoes").hidden = categoriaAtiva !== "musico" && !$("areas-rail").children.length;
   $("abaMusicos").setAttribute("aria-pressed", String(!modoEspecial && categoriaAtiva === "musico"));
   $("abaArtistas").setAttribute("aria-pressed", String(!modoEspecial && categoriaAtiva === "artista"));
   $("abaEmpresas").setAttribute("aria-pressed", String(!modoEspecial && categoriaAtiva === "empresa"));
@@ -5702,10 +5871,12 @@ function render(){
   atualizarAtalhosEnm(q, modoEspecial);
   if(contatoCompartilhado){
     contatosVisiveisUltimo = [contatoCompartilhado];
-    lista.classList.remove("modo-smart");
-    if(encaixeSuportado) lista.classList.add("encaixe");
-    $("bannerCompartilhado").hidden = false;
-    $("bannerCompartilhadoTexto").textContent = "🔗 Mostrando o contato compartilhado: " + contatoCompartilhado.nome;
+    document.documentElement.classList.add("modo-cartao-visita");
+    lista.classList.remove("modo-smart", "encaixe");
+    $("bannerCompartilhado").hidden = true;
+    if($("visitaTopo")) $("visitaTopo").hidden = false;
+    if($("visitaRodape")) $("visitaRodape").hidden = false;
+    if($("visitaEditar")) $("visitaEditar").href = urlEditarContato(contatoCompartilhado);
     $("barraFavs").hidden = true;
     $("barraEquipe").hidden = true;
     $("outrasAbas").hidden = true;
@@ -5713,10 +5884,13 @@ function render(){
     $("vazio").hidden = true;
     $("limpar").hidden = true;
     lista.appendChild(criarCartao(contatoCompartilhado));
-    $("contador").textContent = "1 contato compartilhado";
+    $("contador").textContent = "Cartão de visita · " + contatoCompartilhado.nome;
     return;
   }
+  document.documentElement.classList.remove("modo-cartao-visita");
   $("bannerCompartilhado").hidden = true;
+  if($("visitaTopo")) $("visitaTopo").hidden = true;
+  if($("visitaRodape")) $("visitaRodape").hidden = true;
 
   let contatosVisiveis;
   if(equipeCompartilhada){
@@ -5740,6 +5914,7 @@ function render(){
         if(!passaVista(c) || !naAba(c, categoriaAtiva)) return false;   // v23: travada (?so=acordeonistas): só eles
         if(categoriaAtiva === "musico" && !areasSelecionadas.some(area => tagsDaArea(c, area).length)) return false;
         if(!passaNaoFixo(c)) return false;
+        if(!passaNovo7d(c)) return false;
         if((categoriaAtiva === "musico" || categoriaAtiva === "artista" || categoriaAtiva === "empresa") && !passaInstr(c)) return false;
         if(!passaLocal(c)) return false;
         return bateBusca(c, buscaObj);
@@ -5797,10 +5972,11 @@ function render(){
   }
   const areasFiltradas = categoriaAtiva === "musico" && areasMusicoAtivas.size !== AREAS_MUSICO.length;
   const localFiltrado = !!(filtroRegiao || filtroCidade || filtroRaio);
-  $("limpar").hidden = !(filtroInstr.size || q || areasFiltradas || soNaoFixos || localFiltrado || modoEspecial);
+  $("limpar").hidden = !(filtroInstr.size || q || areasFiltradas || soNaoFixos || soNovos7d || localFiltrado || modoEspecial);
   const marcados = [...filtroInstr].map(k => nomesInstr.get(k) || k).sort((a, b) => a.localeCompare(b, "pt-BR", {sensitivity: "base"}));
   const extras = [];
   if(soNaoFixos && categoriaAtiva === "musico" && !modoEspecial) extras.push("não fixos");
+  if(soNovos7d && !modoEspecial) extras.push("novos (7 dias)");
   if(filtroCidade) extras.push(cidadeSemPais(filtroCidade));
   else if(filtroRegiao) extras.push(rotuloRegiao(filtroRegiao));
   if(Number(filtroRaio) > 0 && pontoRef()) extras.push("≤ " + filtroRaio + " km");
@@ -5942,6 +6118,10 @@ $("limparLocal").addEventListener("click", () => {
   if(pos) atualizarStatusLocal(); else status("");
   render();
 });
+const sairVisitaVerLista = () => { sairContatoCompartilhado(true); montarFiltros(); render(); voltarAoInicio(); };
+if($("visitaVerTodosTopo")) $("visitaVerTodosTopo").addEventListener("click", sairVisitaVerLista);
+if($("visitaVerLista")) $("visitaVerLista").addEventListener("click", sairVisitaVerLista);
+if($("visitaMarcaLink")) $("visitaMarcaLink").addEventListener("click", e => { e.preventDefault(); sairVisitaVerLista(); });
 $("verListaInteira").addEventListener("click", () => {
   sairContatoCompartilhado(true);
   montarFiltros();
@@ -6838,4 +7018,4 @@ iniciar();
 </script>
 </body>
 </html>
-<!-- Arquivo: Lista_Contatos_Musicos_v48.0.html -->
+<!-- Arquivo: Lista_Contatos_Musicos_v49.0.html -->
