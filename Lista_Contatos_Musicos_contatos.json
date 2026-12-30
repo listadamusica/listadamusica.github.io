@@ -1493,5 +1493,17 @@
     "whatsapp": "35991834536",
     "tipoWhatsapp": "Comercial",
     "cadastradoEm": "2026-12-30T13:43:54-03:00"
+  },
+  {
+    "nome": "Banda Os Coroné",
+    "categoria": "artista",
+    "foto": "banda-os-corone.jpg",
+    "cidades": ["Passos/MG"],
+    "instrumentos": [],
+    "selos": ["ABC"],
+    "abcDisponibilidade": "nao",
+    "instagram": "oscoronebanda",
+    "whatsapp": "",
+    "cadastradoEm": "2026-12-30T13:48:37-03:00"
   }
 ]
