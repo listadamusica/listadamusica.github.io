@@ -156,14 +156,15 @@
   .stories-previa-wrap{margin:10px auto; max-height:60vh; display:flex; justify-content:center; align-items:center}
   .stories-previa-img{max-height:58vh; max-width:100%; width:auto; border-radius:14px; box-shadow:0 10px 30px rgba(0,0,0,.28); border:1px solid var(--line)}
 
-  /* ---------- v49.0 #4: selo discreto "Novo" (cadastros dos últimos 7 dias) ---------- */
+  /* ---------- v50.1: mini selo discreto "NOVO" (branco, pequeno, abaixo de compartilhar e favoritos) ---------- */
   .selo-novo{
-    display:inline-flex; align-items:center; gap:3px; vertical-align:middle; margin-left:5px;
-    padding:1px 8px; border-radius:999px; font-size:.69rem; font-weight:800; letter-spacing:.02em;
-    background:#dcfce7; color:#15803d; border:1px solid #86efac;
+    display:inline-block; padding:1px 6px; border-radius:999px;
+    font-size:.58rem; font-weight:700; letter-spacing:.07em; text-transform:uppercase; line-height:1.35;
+    background:#ffffff; color:var(--muted); border:1px solid var(--line);
+    user-select:none;
   }
   @media (prefers-color-scheme: dark){
-    .selo-novo{background:#123524; color:#86efac; border-color:#22643d}
+    .selo-novo{background:rgba(255,255,255,.06); color:var(--muted); border-color:var(--line)}
   }
 
   /* ---------- v49.0 #2: Modo Cartão de Visita / Link na Bio (?c=usuario) ---------- */
@@ -763,7 +764,8 @@
   /* ---------- v27.1: botões de compartilhar e montar equipe menores no canto superior direito ---------- */
   .card-topo{display:flex; align-items:flex-start; justify-content:space-between; gap:8px}
   .card-topo .name{flex:1 1 auto; min-width:0}
-  .card-util{display:flex; align-items:center; gap:5px; flex:none; margin:-4px -4px 0 0}
+  .card-util{display:flex; flex-direction:column; align-items:flex-end; gap:4px; flex:none; margin:-4px -4px 0 0}
+  .card-util-btns{display:flex; align-items:center; gap:5px}
   .btn-util{
     position:relative; display:inline-flex; align-items:center; justify-content:center;
     width:23px; height:23px; padding:0; border-radius:7px;
@@ -1346,7 +1348,7 @@
     <div id="status" class="status"></div>
     A ordem começa aleatória a cada abertura. Você pode ordenar por localização (ela fica só no seu aparelho) ou em ordem alfabética (A–Z).
     <div id="creditosRodape" class="creditos">Criado por <strong>Saulo Henrique Fernandes</strong> · <a href="https://www.instagram.com/saulohenriquef" target="_blank" rel="noopener">@saulohenriquef</a></div>
-    Lista de Contatos de Músicos · v50.0
+    Lista de Contatos de Músicos · v50.1
   </footer>
 </div>
 
@@ -4911,14 +4913,6 @@ function criarCartao(c, estado = abertos, noBalao = false){
       });
     }
   });
-  if(ehNovo7d(c)){
-    const spNovo = document.createElement("span");
-    spNovo.className = "selo-novo";
-    spNovo.textContent = "✨ Novo";
-    spNovo.title = "Cadastrado na lista nos últimos 7 dias";
-    nome.appendChild(spNovo);
-  }
-
   const local = document.createElement("div");
   local.className = "line";
   const d = distanciaDe(c);
@@ -5160,13 +5154,15 @@ function criarCartao(c, estado = abertos, noBalao = false){
   if(!PREVIA){
     const util = document.createElement("div");
     util.className = "card-util";
+    const utilBtns = document.createElement("div");
+    utilBtns.className = "card-util-btns";
     const bSh = document.createElement("button");
     bSh.type = "button"; bSh.className = "btn-util btn-share";
     bSh.title = "Compartilhar contato";
     bSh.setAttribute("aria-label", "Compartilhar link direto de " + c.nome);
     bSh.appendChild(criarIcone("i-share"));
     bSh.addEventListener("click", () => compartilharContato(c, bSh));
-    util.appendChild(bSh);
+    utilBtns.appendChild(bSh);
 
     if(c._slug){
       const marcado = favs.has(c._slug);
@@ -5178,7 +5174,15 @@ function criarCartao(c, estado = abertos, noBalao = false){
       bFav.setAttribute("aria-label", (marcado ? "Remover " : "Salvar ") + c.nome + " nos favoritos");
       bFav.appendChild(criarIcone(marcado ? "i-star-fill" : "i-star"));
       bFav.addEventListener("click", () => alternarFav(c));
-      util.appendChild(bFav);
+      utilBtns.appendChild(bFav);
+    }
+    util.appendChild(utilBtns);
+    if(ehNovo7d(c)){
+      const spNovo = document.createElement("span");
+      spNovo.className = "selo-novo";
+      spNovo.textContent = "NOVO";
+      spNovo.title = "Cadastrado na lista nos últimos 7 dias";
+      util.appendChild(spNovo);
     }
     topo.appendChild(util);
   }
@@ -7060,4 +7064,4 @@ iniciar();
 </script>
 </body>
 </html>
-<!-- Arquivo: Lista_Contatos_Musicos_v50.0.html -->
+<!-- Arquivo: Lista_Contatos_Musicos_v50.1.html -->
