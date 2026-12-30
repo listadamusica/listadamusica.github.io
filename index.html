@@ -179,6 +179,8 @@
     display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;
     margin:0 0 12px; padding:0 4px;
   }
+  .visita-topo[hidden], .visita-rodape[hidden]{display:none !important}
+  html.modo-previa #visitaTopo, html.modo-previa #visitaRodape{display:none !important}
   .visita-marca{
     display:inline-flex; align-items:center; gap:6px; padding:4px 11px; border-radius:999px;
     background:var(--accent-soft); color:var(--accent); border:1px solid color-mix(in srgb, var(--accent) 32%, var(--line));
@@ -1344,7 +1346,7 @@
     <div id="status" class="status"></div>
     A ordem começa aleatória a cada abertura. Você pode ordenar por localização (ela fica só no seu aparelho) ou em ordem alfabética (A–Z).
     <div id="creditosRodape" class="creditos">Criado por <strong>Saulo Henrique Fernandes</strong> · <a href="https://www.instagram.com/saulohenriquef" target="_blank" rel="noopener">@saulohenriquef</a></div>
-    Lista de Contatos de Músicos · v49.0
+    Lista de Contatos de Músicos · v49.1
   </footer>
 </div>
 
@@ -7018,4 +7020,4 @@ iniciar();
 </script>
 </body>
 </html>
-<!-- Arquivo: Lista_Contatos_Musicos_v49.0.html -->
+<!-- Arquivo: Lista_Contatos_Musicos_v49.1.html -->
